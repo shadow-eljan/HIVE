@@ -7,7 +7,12 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\BookBrowseController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\SeatBrowseController;
+use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
+Route::post('/login', [LoginController::class, 'login']);
+Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::get('/', function () {
     return view('welcome');
