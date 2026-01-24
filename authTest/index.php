@@ -5,7 +5,7 @@ $client = new Google\Client;
 
 $client -> setClientId("675781384820-35k4q04tfdeecdv3qisdua194eptaab4.apps.googleusercontent.com");
 $client -> setClientSecret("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");
-$client -> setRedirectUri("http://localhost/redirect.php");
+$client -> setRedirectUri("http://localhost/authTest/redirect.php");
 
 $client -> addScope("email");
 $client -> addScope("profile");
