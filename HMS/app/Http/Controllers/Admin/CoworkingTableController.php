@@ -10,9 +10,9 @@ class CoworkingTableController extends Controller
 {
     public function index()
     {
-        $tables = CoworkingTable::withCount('seats')->get();
+        $tables = CoworkingTable::with('seats')->get();
 
-        return view('admin.tables.index', compact('tables'));
+        return view('admin.tables', compact('tables'));
     }
 
     public function create()
@@ -56,6 +56,12 @@ class CoworkingTableController extends Controller
         $table->delete();
 
         return redirect()->route('admin.tables.index')->with('success', 'Table deleted.');
+    }
+
+    public function toggleSeat(\App\Models\Seat $seat)
+    {
+        $seat->update(['is_booked' => !$seat->is_booked]);
+        return back()->with('success', 'Seat status updated successfully.');
     }
 }
 

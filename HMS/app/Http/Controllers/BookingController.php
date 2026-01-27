@@ -11,33 +11,95 @@ class BookingController extends Controller
 {
     public function bookSeat(Request $request, Seat $seat)
     {
-        $data = $request->validate([
-            'start_time' => ['required', 'date'],
-            'end_time'   => ['required', 'date', 'after:start_time'],
+        $request->validate([
+            'date'       => ['required', 'date'],
+            'start_time' => ['required'],
+            'end_time'   => ['required'],
         ]);
 
-        Booking::create([
-            'user_id'       => $request->user()->id,
-            'bookable_type' => Seat::class,
-            'bookable_id'   => $seat->id,
-            'status'        => 'pending',
-            'start_time'    => $data['start_time'],
-            'end_time'      => $data['end_time'],
+        $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
+        $end = \Carbon\Carbon::parse($request->date . ' ' . $request->end_time);
+
+        if ($end->lte($start)) {
+            return back()->with('error', 'End time must be after start time.');
+        }
+
+        try {
+            Booking::create([
+                'user_id'       => $request->user()->id,
+                'bookable_type' => Seat::class,
+                'bookable_id'   => $seat->id,
+                'status'        => 'pending',
+                'start_time'    => $start,
+                'end_time'      => $end,
+            ]);
+
+            return back()->with('success', 'Seat booking request sent to admin!');
+        } catch (\Exception $e) {
+            \Log::error('Booking Error: ' . $e->getMessage());
+            return back()->with('error', 'Something went wrong. Please try again.');
+        }
+    }
+
+    public function bookTable(Request $request, \App\Models\CoworkingTable $coworkingTable)
+    {
+        $request->validate([
+            'date'       => ['required', 'date'],
+            'start_time' => ['required'],
+            'end_time'   => ['required'],
         ]);
 
-        return back()->with('success', 'Seat booking request sent to admin.');
+        $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
+        $end = \Carbon\Carbon::parse($request->date . ' ' . $request->end_time);
+
+        try {
+            // Create a booking for the table itself
+            Booking::create([
+                'user_id'       => $request->user()->id,
+                'bookable_type' => \App\Models\CoworkingTable::class,
+                'bookable_id'   => $coworkingTable->id,
+                'status'        => 'pending',
+                'start_time'    => $start,
+                'end_time'      => $end,
+            ]);
+
+            return back()->with('success', 'Full table reservation request sent!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Table booking failed.');
+        }
     }
 
     public function bookBook(Request $request, Book $book)
     {
+        $request->validate([
+            'date'       => ['required', 'date'],
+            'start_time' => ['required'],
+            'end_time'   => ['required'],
+        ]);
+
         Booking::create([
             'user_id'       => $request->user()->id,
             'bookable_type' => Book::class,
             'bookable_id'   => $book->id,
             'status'        => 'pending',
+            'start_time'    => \Carbon\Carbon::parse($request->date . ' ' . $request->start_time),
+            'end_time'      => \Carbon\Carbon::parse($request->date . ' ' . $request->end_time),
         ]);
 
-        return back()->with('success', 'Book booking request sent to admin.');
+        return back()->with('success', 'Book borrowing request sent to admin.');
+    }
+    public function cancel(Request $request)
+    {
+        $request->validate(['booking_id' => 'required|exists:bookings,id']);
+        
+        $booking = Booking::where('id', $request->booking_id)
+            ->where('user_id', $request->user()->id)
+            ->where('status', 'pending')
+            ->firstOrFail();
+
+        $booking->delete();
+
+        return back()->with('success', 'Request cancelled successfully.');
     }
 }
 

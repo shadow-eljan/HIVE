@@ -11,10 +11,37 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
-        // In a real app, we'd fetch actual user bookings here
-        // For now, we'll pass the user to the view
-        return view('dashboard', [
-            'user' => $user,
-        ]);
+        $activeBookingsCount = \App\Models\Booking::where('user_id', $user->id)
+            ->where('status', 'approved')
+            ->where('end_time', '>', now())
+            ->count();
+
+        $borrowedBooksCount = \App\Models\Booking::where('user_id', $user->id)
+            ->where('bookable_type', \App\Models\Book::class)
+            ->where('status', 'approved')
+            ->count();
+
+        $pendingRequestsCount = \App\Models\Booking::where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->count();
+
+        $upcomingBookings = \App\Models\Booking::with('bookable')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['approved', 'pending'])
+            ->where('end_time', '>', now())
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recommendedBooks = \App\Models\Book::inRandomOrder()->take(3)->get();
+
+        return view('user.dashboard', compact(
+            'user', 
+            'activeBookingsCount', 
+            'borrowedBooksCount', 
+            'pendingRequestsCount', 
+            'upcomingBookings',
+            'recommendedBooks'
+        ));
     }
 }

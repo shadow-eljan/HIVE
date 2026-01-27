@@ -1,111 +1,65 @@
 @extends('layouts.app')
 
+@section('title', 'Welcome - HMS Platform')
+
 @section('content')
-<div class="relative overflow-hidden bg-white">
-    <!-- Grid Decoration -->
-    <div class="absolute inset-0 bg-grid opacity-20 pointer-events-none"></div>
-    
-    <!-- Hero Section -->
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 lg:py-32">
-        <div class="lg:grid lg:grid-cols-2 lg:gap-8 items-center">
-            <div class="z-10 text-center lg:text-left">
-                <h1 class="text-5xl lg:text-7xl font-bold tracking-tight text-slate-900 mb-6">
-                    Where Knowledge <br>
-                    <span class="text-gradient">Meets Collaboration</span>
-                </h1>
-                <p class="text-lg text-slate-600 mb-10 max-w-2xl mx-auto lg:mx-0">
-                    Discover a sanctuary for readers and a high-performance hub for professionals. 
-                    Manage your library and reserve your workspace in one seamless experience.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                    <a href="{{ route('login') }}" class="px-8 py-4 bg-indigo-600 text-white font-semibold rounded-2xl hover:bg-indigo-700 transition duration-300 shadow-lg shadow-indigo-200">
-                        Get Started
-                    </a>
-                    <a href="{{ route('member.books.index') }}" class="px-8 py-4 bg-white text-indigo-600 font-semibold rounded-2xl border border-indigo-100 hover:border-indigo-200 hover:bg-indigo-50 transition duration-300">
-                        Explore Library
-                    </a>
+<div class="min-h-screen flex flex-col">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-amber">⬡HIVE</span>
                 </div>
-            </div>
-            
-            <div class="mt-16 lg:mt-0 relative">
-                <div class="absolute -inset-4 bg-indigo-500/10 blur-3xl rounded-full"></div>
-                <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/20 glass">
-                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200" alt="Modern Library and Co-working Space" class="w-full h-auto transform hover:scale-105 transition duration-700">
+                <div>
+                    <a href="{{ route('google.login') }}" class="px-6 py-2 bg-charcoal text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition">
+                        Login With Google
+                    </a>
                 </div>
             </div>
         </div>
-    </div>
+    </header>
 
-    <!-- Features Bento Grid -->
-    <div class="bg-slate-50 py-24 sm:py-32">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center px-4 py-12">
+        <div class="max-w-6xl w-full">
             <div class="text-center mb-16">
-                <h2 class="text-3xl font-bold text-slate-900">Elevate Your Daily Workspace</h2>
-                <p class="mt-4 text-lg text-slate-600">Everything you need to focus, learn, and grow.</p>
+                <h1 class="text-5xl font-bold text-charcoal mb-4">HMS: Co-Working & Library</h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    A unified platform for managing workspace bookings and physical book borrowing workflows efficiently.
+                </p>
             </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Library Feature -->
-                <div class="md:col-span-2 relative group">
-                    <div class="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-900/40 to-transparent rounded-3xl"></div>
-                    <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 h-96 flex flex-col justify-end overflow-hidden group-hover:shadow-xl transition duration-300">
-                        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1200" class="absolute inset-0 w-full h-full object-cover opacity-10 group-hover:scale-110 transition duration-500" alt="Library">
-                        <div class="relative">
-                            <h3 class="text-2xl font-bold text-slate-900 mb-2">Smart Library Browsing</h3>
-                            <p class="text-slate-600 mb-6">Explore our curated collection of books and digital resources with ease. Check availability and reserve in seconds.</p>
-                            <a href="{{ route('member.books.index') }}" class="text-indigo-600 font-semibold flex items-center gap-2 hover:gap-3 transition-all">
-                                Browse Books 
-                                <span>&rarr;</span>
-                            </a>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Booking Feature -->
-                <div class="bg-indigo-600 p-8 rounded-3xl shadow-xl flex flex-col justify-center h-96 text-white overflow-hidden relative group">
-                    <div class="absolute top-0 right-0 p-8">
-                        <svg class="h-12 w-12 text-indigo-400 opacity-50 group-hover:scale-110 transition duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            <div class="flex justify-center mb-12">
+                <a href="{{ route('google.login') }}" class="px-8 py-4 bg-charcoal text-white rounded-lg text-lg font-medium hover:bg-opacity-90 transition shadow-lg">
+                    Login with Google OAuth
+                </a>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <!-- Co-working Card -->
+                <div class="bg-white border-2 border-dashed border-gray-300 rounded-xl p-8 hover:border-crimson transition-all cursor-pointer">
+                    <div class="w-20 h-20 bg-jack-grey rounded-lg flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10 text-charcoal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                         </svg>
                     </div>
-                    <h3 class="text-2xl font-bold mb-4">Instant Workspace Booking</h3>
-                    <p class="text-indigo-100 mb-8 leading-relaxed">Secure your favorite desk or meeting room. Live availability maps help you find the perfect spot instantly.</p>
-                    <a href="{{ route('member.seats.index') }}" class="inline-block px-6 py-3 bg-white text-indigo-600 font-bold rounded-xl hover:bg-slate-50 transition duration-300 text-center">
-                        Book a Seat
-                    </a>
+                    <h3 class="text-2xl font-bold text-charcoal mb-3 text-center">Co-working Space</h3>
+                    <p class="text-gray-600 text-center">Real-time table availability, slot booking, and seat reservation.</p>
                 </div>
 
-                <!-- Amenities List -->
-                <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-100 md:col-span-3">
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-                        <div>
-                            <div class="h-12 w-12 bg-indigo-50 border border-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span class="font-bold">Gb</span>
-                            </div>
-                            <h4 class="font-semibold text-slate-900">Gigabit WiFi</h4>
-                        </div>
-                        <div>
-                            <div class="h-12 w-12 bg-purple-50 border border-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span class="font-bold">☕</span>
-                            </div>
-                            <h4 class="font-semibold text-slate-900">Premium Coffee</h4>
-                        </div>
-                        <div>
-                            <div class="h-12 w-12 bg-blue-50 border border-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span class="font-bold">🔇</span>
-                            </div>
-                            <h4 class="font-semibold text-slate-900">Quiet Zones</h4>
-                        </div>
-                        <div>
-                            <div class="h-12 w-12 bg-amber-50 border border-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <span class="font-bold">🏪</span>
-                            </div>
-                            <h4 class="font-semibold text-slate-900">24/7 Access</h4>
-                        </div>
+                <!-- Library Card -->
+                <div class="bg-white border-2 border-dashed border-gray-300 rounded-xl p-8 hover:border-crimson transition-all cursor-pointer">
+                    <div class="w-20 h-20 bg-jack-grey rounded-lg flex items-center justify-center mx-auto mb-6">
+                        <svg class="w-10 h-10 text-charcoal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
                     </div>
+                    <h3 class="text-2xl font-bold text-charcoal mb-3 text-center">Library Management</h3>
+                    <p class="text-gray-600 text-center">Browse catalog, request books, and track physical holdings status.</p>
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 @endsection

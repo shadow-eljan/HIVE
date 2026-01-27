@@ -9,19 +9,50 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $stats = Booking::selectRaw('DATE(created_at) as date, COUNT(*) as total')
-            ->where('status', 'approved')
-            ->where('created_at', '>=', now()->subDays(30))
+        $oneWeekAgo = now()->subWeek();
+        
+        // Group by day and type
+        $bookStats = Booking::where('bookable_type', \App\Models\Book::class)
+            ->where('created_at', '>=', $oneWeekAgo)
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
             ->groupBy('date')
-            ->orderBy('date')
-            ->get();
+            ->pluck('count', 'date');
 
-        $dates = $stats->pluck('date')->map(fn($d) => $d->format('Y-m-d'));
-        $totals = $stats->pluck('total');
+        $tableStats = Booking::where('bookable_type', '!=', \App\Models\Book::class)
+            ->where('created_at', '>=', $oneWeekAgo)
+            ->selectRaw('DATE(created_at) as date, COUNT(*) as count')
+            ->groupBy('date')
+            ->pluck('count', 'date');
+
+        $dates = [];
+        $bookData = [];
+        $tableData = [];
+
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->format('Y-m-d');
+            $dates[] = $date;
+            $bookData[] = $bookStats[$date] ?? 0;
+            $tableData[] = $tableStats[$date] ?? 0;
+        }
+
+        $pendingBookingsCount = Booking::where('status', 'pending')->count();
+        $totalTables = \App\Models\CoworkingTable::count();
+        $totalBooks = \App\Models\Book::count();
+
+        // Low stock alerts - with safety check
+        $lowStockBooks = [];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('books', 'stock')) {
+            $lowStockBooks = \App\Models\Book::where('stock', '<=', 2)->get();
+        }
 
         return view('admin.dashboard', [
             'dates'  => $dates,
-            'totals' => $totals,
+            'bookData' => $bookData,
+            'tableData' => $tableData,
+            'pendingBookingsCount' => $pendingBookingsCount,
+            'totalTables' => $totalTables,
+            'totalBooks' => $totalBooks,
+            'lowStockBooks' => $lowStockBooks
         ]);
     }
 }

@@ -12,7 +12,7 @@ class BookController extends Controller
     {
         $books = Book::all();
 
-        return view('admin.books.index', compact('books'));
+        return view('admin.books', compact('books'));
     }
 
     public function create()

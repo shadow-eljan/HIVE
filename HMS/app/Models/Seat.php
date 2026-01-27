@@ -23,5 +23,18 @@ class Seat extends Model
     {
         return $this->morphMany(Booking::class, 'bookable');
     }
+
+    /**
+     * Determine if the seat is currently booked.
+     *
+     * @return bool
+     */
+    public function getIsBookedAttribute(): bool
+    {
+        return $this->bookings()
+            ->whereIn('status', ['approved', 'pending'])
+            ->where('end_time', '>', now())
+            ->exists();
+    }
 }
 

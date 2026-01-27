@@ -10,7 +10,7 @@ class SeatBrowseController extends Controller
     {
         $tables = CoworkingTable::with('seats')->get();
 
-        return view('member.seats.index', compact('tables'));
+        return view('user.bookings', compact('tables'));
     }
 }
 

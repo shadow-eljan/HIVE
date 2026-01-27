@@ -15,6 +15,9 @@ Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+Route::get('auth/google', [LoginController::class, 'redirectToGoogle'])->name('google.login');
+Route::get('auth/google/callback', [LoginController::class, 'handleGoogleCallback']);
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -22,20 +25,33 @@ Route::get('/', function () {
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
-    Route::get('/seats', [SeatBrowseController::class, 'index'])->name('member.seats.index');
-    Route::get('/books', [BookBrowseController::class, 'index'])->name('member.books.index');
+    // User Portal Routes
+    Route::prefix('user')->name('user.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/library', [BookBrowseController::class, 'index'])->name('library');
+        Route::get('/bookings', [SeatBrowseController::class, 'index'])->name('bookings');
+        Route::get('/my-requests', [\App\Http\Controllers\MyRequestsController::class, 'index'])->name('requests');
+    });
 
+    Route::post('/bookings/cancel', [BookingController::class, 'cancel'])->name('member.bookings.cancel');
     Route::post('/seats/{seat}/book', [BookingController::class, 'bookSeat'])->name('member.book.seat');
+    Route::post('/tables/{coworkingTable}/book', [BookingController::class, 'bookTable'])->name('member.book.table');
     Route::post('/books/{book}/book', [BookingController::class, 'bookBook'])->name('member.book.book');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/bookings', [BookingApprovalController::class, 'index'])->name('bookings');
+    Route::get('/tables', [CoworkingTableController::class, 'index'])->name('tables');
+    Route::post('/seats/{seat}/toggle', [CoworkingTableController::class, 'toggleSeat'])->name('tables.toggleSeat');
+    Route::get('/books', [AdminBookController::class, 'index'])->name('books');
+    
+    Route::get('/members', [\App\Http\Controllers\Admin\MemberController::class, 'index'])->name('members');
+    Route::post('/members/{user}/promote', [\App\Http\Controllers\Admin\MemberController::class, 'promote'])->name('members.promote');
 
-    Route::resource('tables', CoworkingTableController::class);
-    Route::resource('books', AdminBookController::class);
-
-    Route::get('bookings', [BookingApprovalController::class, 'index'])->name('bookings.index');
-    Route::patch('bookings/{booking}', [BookingApprovalController::class, 'update'])->name('bookings.update');
+    Route::post('bookings/{booking}/approve', [BookingApprovalController::class, 'approve'])->name('bookings.approve');
+    Route::post('bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
+    Route::post('bookings/{booking}/handover', [BookingApprovalController::class, 'handover'])->name('bookings.handover');
+    Route::get('export/bookings', [BookingApprovalController::class, 'exportCsv'])->name('export.bookings');
 });
 
