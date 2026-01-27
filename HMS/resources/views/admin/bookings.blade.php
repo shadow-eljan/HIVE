@@ -11,7 +11,8 @@
                 <p class="text-gray-500 font-medium italic">Review pending requests and manage physical asset handovers.</p>
             </div>
             <a href="{{ route('admin.export.bookings') }}" class="px-8 py-4 bg-charcoal text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-xl flex items-center">
-                <span class="mr-3">📂</span> Export History CSV
+                <svg class="w-4 h-4 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"></path></svg>
+                Export History CSV
             </a>
         </div>
 

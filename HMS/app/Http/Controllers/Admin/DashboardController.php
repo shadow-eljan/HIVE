@@ -39,11 +39,17 @@ class DashboardController extends Controller
         $totalTables = \App\Models\CoworkingTable::count();
         $totalBooks = \App\Models\Book::count();
 
-        // Low stock alerts - with safety check
-        $lowStockBooks = [];
-        if (\Illuminate\Support\Facades\Schema::hasColumn('books', 'stock')) {
-            $lowStockBooks = \App\Models\Book::where('stock', '<=', 2)->get();
-        }
+        // Urgent Alerts - Bookings ending soon or just finished
+        $urgentAlerts = \App\Models\Booking::with(['bookable', 'user'])
+            ->whereIn('status', ['approved', 'handover_pending', 'out'])
+            ->where(function($query) {
+                // Bookings ending within the next hour
+                $query->whereBetween('end_time', [now(), now()->addHour()])
+                      // OR bookings that ended in the last 30 minutes
+                      ->orWhereBetween('end_time', [now()->subMinutes(30), now()]);
+            })
+            ->orderBy('end_time', 'asc')
+            ->get();
 
         return view('admin.dashboard', [
             'dates'  => $dates,
@@ -52,7 +58,7 @@ class DashboardController extends Controller
             'pendingBookingsCount' => $pendingBookingsCount,
             'totalTables' => $totalTables,
             'totalBooks' => $totalBooks,
-            'lowStockBooks' => $lowStockBooks
+            'urgentAlerts' => $urgentAlerts
         ]);
     }
 }

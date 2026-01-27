@@ -25,11 +25,12 @@ class BookController extends Controller
         $data = $request->validate([
             'title'  => ['required', 'string', 'max:255'],
             'author' => ['required', 'string', 'max:255'],
+            'stock'  => ['required', 'integer', 'min:0'],
         ]);
 
         Book::create($data);
 
-        return redirect()->route('admin.books.index')->with('success', 'Book created.');
+        return redirect()->route('admin.books')->with('success', 'Book created.');
     }
 
     public function edit(Book $book)
@@ -42,18 +43,19 @@ class BookController extends Controller
         $data = $request->validate([
             'title'  => ['required', 'string', 'max:255'],
             'author' => ['required', 'string', 'max:255'],
+            'stock'  => ['required', 'integer', 'min:0'],
         ]);
 
         $book->update($data);
 
-        return redirect()->route('admin.books.index')->with('success', 'Book updated.');
+        return redirect()->route('admin.books')->with('success', 'Book updated.');
     }
 
     public function destroy(Book $book)
     {
         $book->delete();
 
-        return redirect()->route('admin.books.index')->with('success', 'Book deleted.');
+        return redirect()->route('admin.books')->with('success', 'Book deleted.');
     }
 }
 

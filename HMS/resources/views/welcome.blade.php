@@ -11,9 +11,12 @@
                 <div class="flex items-center">
                     <span class="text-2xl font-bold text-amber">⬡HIVE</span>
                 </div>
-                <div>
-                    <a href="{{ route('google.login') }}" class="px-6 py-2 bg-charcoal text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition">
-                        Login With Google
+                <div class="flex items-center gap-4">
+                    <a href="{{ route('google.login') }}" class="px-6 py-2 bg-white border-2 border-charcoal text-charcoal rounded-lg text-sm font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-sm">
+                        Sign in with Google
+                    </a>
+                    <a href="{{ route('dashboard') }}" class="px-6 py-2 bg-charcoal text-white rounded-lg text-sm font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-sm">
+                        Dashboard
                     </a>
                 </div>
             </div>
@@ -31,8 +34,8 @@
             </div>
 
             <div class="flex justify-center mb-12">
-                <a href="{{ route('google.login') }}" class="px-8 py-4 bg-charcoal text-white rounded-lg text-lg font-medium hover:bg-opacity-90 transition shadow-lg">
-                    Login with Google OAuth
+                <a href="{{ route('google.login') }}" class="px-8 py-4 bg-charcoal text-white rounded-lg text-lg font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-lg active:scale-95 group">
+                    Sign in with Google <span class="ml-2 transition-transform group-hover:translate-x-1 inline-block">→</span>
                 </a>
             </div>
 

@@ -24,8 +24,13 @@
             }
         }
     </script>
+    <style>
+        html { font-size: 90%; }
+        body { font-family: 'Inter', sans-serif; }
+    </style>
 </head>
 <body class="bg-jack-grey">
     @yield('content')
+    @include('components.toast')
 </body>
 </html>

@@ -72,7 +72,8 @@ class BookingController extends Controller
     public function bookBook(Request $request, Book $book)
     {
         $request->validate([
-            'date'       => ['required', 'date'],
+            'date'       => ['required', 'date', 'after_or_equal:today'],
+            'end_date'   => ['required', 'date', 'after:date'],
             'start_time' => ['required'],
             'end_time'   => ['required'],
         ]);
@@ -83,7 +84,7 @@ class BookingController extends Controller
             'bookable_id'   => $book->id,
             'status'        => 'pending',
             'start_time'    => \Carbon\Carbon::parse($request->date . ' ' . $request->start_time),
-            'end_time'      => \Carbon\Carbon::parse($request->date . ' ' . $request->end_time),
+            'end_time'      => \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time),
         ]);
 
         return back()->with('success', 'Book borrowing request sent to admin.');

@@ -39,12 +39,12 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" 
-                        class="w-full flex items-center p-4 rounded-2xl text-charcoal hover:bg-jack-grey transition active:scale-95 group"
+                        class="w-full flex items-center p-4 rounded-2xl text-crimson hover:bg-crimson/10 transition active:scale-95 group"
                         :class="sidebarMinimized ? 'justify-center' : ''">
                     <span class="transition-transform group-hover:-translate-x-1" :class="sidebarMinimized ? '' : 'mr-4'">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </span>
-                    <span x-show="!sidebarMinimized" x-transition.opacity class="text-[10px] font-black uppercase tracking-widest">Terminate Session</span>
+                    <span x-show="!sidebarMinimized" x-transition.opacity class="text-[10px] font-black uppercase tracking-widest">Log Out</span>
                 </button>
             </form>
         </div>

@@ -11,25 +11,27 @@
     borrowModal: false,
     selectedBook: null,
     selectedBookTitle: '',
+    selectedBookAuthor: '',
     borrowStep: 1,
     startDate: '{{ date('Y-m-d') }}',
     endDate: '{{ date('Y-m-d', strtotime('+7 days')) }}',
 
     get filteredBooks() {
-        return this.books.filter(book => {
+        let filtered = this.books.filter(book => {
             const matchesSearch = book.title.toLowerCase().includes(this.search.toLowerCase()) || 
-                                book.author.toLowerCase().includes(this.search.toLowerCase());
+                                 book.author.toLowerCase().includes(this.search.toLowerCase());
             const matchesAuthor = !this.authorFilter || book.author === this.authorFilter;
             const matchesAlpha = !this.alphaFilter || book.title.startsWith(this.alphaFilter);
             const matchesStatus = !this.statusFilter || 
-                                (this.statusFilter === 'available' ? !book.is_borrowed : book.is_borrowed);
+                                 (this.statusFilter === 'available' ? !book.is_out : book.is_out);
             
             return matchesSearch && matchesAuthor && matchesAlpha && matchesStatus;
-        }).sort((a, b) => {
-            if (this.alphaFilter === 'AZ') return a.title.localeCompare(b.title);
-            if (this.alphaFilter === 'ZA') return b.title.localeCompare(a.title);
-            return 0;
         });
+
+        if (this.alphaFilter === 'AZ') filtered.sort((a, b) => a.title.localeCompare(b.title));
+        else if (this.alphaFilter === 'ZA') filtered.sort((a, b) => b.title.localeCompare(a.title));
+        
+        return filtered;
     },
 
     books: [
@@ -39,25 +41,36 @@
             title: '{{ addslashes($book->title) }}',
             author: '{{ addslashes($book->author) }}',
             @php
-                $isPending = $userBookings->where('bookable_id', $book->id)->where('status', 'pending')->first();
-                $isApproved = $userBookings->where('bookable_id', $book->id)->where('status', 'approved')->first();
+                $isPending = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'pending')->first();
+                $isApproved = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'approved')->first();
                 $currentBookingId = $isPending ? $isPending->id : ($isApproved ? $isApproved->id : null);
             @endphp
             is_pending: {{ $isPending ? 'true' : 'false' }},
             is_approved: {{ $isApproved ? 'true' : 'false' }},
             booking_id: {{ $currentBookingId ?? 'null' }},
-            is_borrowed: {{ $book->bookings()->where('status', 'approved')->exists() ? 'true' : 'false' }}
+            is_out: {{ ($book->stock <= $book->bookings()->whereIn('status', ['approved', 'out'])->count()) ? 'true' : 'false' }}
         },
         @endforeach
-    ]
+    ],
+
+    openBorrow(book) {
+        this.selectedBook = book.id;
+        this.selectedBookTitle = book.title;
+        this.selectedBookAuthor = book.author;
+        this.borrowStep = 1;
+        this.borrowModal = true;
+    }
 }">
     <div class="max-w-7xl mx-auto">
         <!-- Header & Filters -->
-        <div class="mb-12">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div class="mb-10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div>
                     <h1 class="text-4xl font-black text-charcoal mb-2 tracking-tighter">Library Catalog</h1>
-                    <p class="text-gray-500 font-medium">Browse, discover, and reserve physical holdings.</p>
+                    <div class="flex items-center gap-2 text-gray-500 font-medium">
+                        <span class="w-2 h-2 bg-amber rounded-full"></span>
+                        <p>Browse and request physical holdings from our collection.</p>
+                    </div>
                 </div>
                 
                 <!-- Search & Filters Row -->
@@ -66,24 +79,18 @@
                         <input type="text" 
                                x-model="search"
                                placeholder="Search title or author..."
-                               class="w-64 px-5 py-3 bg-white border border-gray-200 rounded-2xl focus:ring-2 focus:ring-amber focus:border-transparent transition shadow-sm group-hover:shadow-md">
-                        <svg class="w-5 h-5 text-gray-400 absolute right-4 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                               class="w-72 px-5 py-3.5 bg-white border-2 border-transparent rounded-2xl focus:ring-4 focus:ring-amber/20 focus:border-amber transition shadow-sm group-hover:shadow-md">
+                        <svg class="w-5 h-5 text-gray-400 absolute right-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
 
-                    <select x-model="authorFilter" class="px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 focus:ring-2 focus:ring-amber shadow-sm">
+                    <select x-model="authorFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
                         <option value="">All Authors</option>
                         @foreach($books->pluck('author')->unique() as $author)
                             <option value="{{ $author }}">{{ $author }}</option>
                         @endforeach
                     </select>
 
-                    <select x-model="alphaFilter" class="px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 focus:ring-2 focus:ring-amber shadow-sm">
-                        <option value="">Sort Order</option>
-                        <option value="AZ">A-Z</option>
-                        <option value="ZA">Z-A</option>
-                    </select>
-
-                    <select x-model="statusFilter" class="px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-600 focus:ring-2 focus:ring-amber shadow-sm">
+                    <select x-model="statusFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none">
                         <option value="">All Status</option>
                         <option value="available">Available</option>
                         <option value="borrowed">Borrowed</option>
@@ -93,55 +100,78 @@
         </div>
 
         <!-- Book Cards Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8" x-show="filteredBooks.length > 0">
             <template x-for="book in filteredBooks" :key="book.id">
-                <div class="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-300 border border-gray-100 flex flex-col">
-                    <!-- Book Cover -->
-                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden">
-                        <span class="text-6xl group-hover:scale-110 transition duration-500 transform drop-shadow-lg">📖</span>
-                        <div class="absolute inset-0 bg-charcoal/0 group-hover:bg-charcoal/10 transition duration-300"></div>
+                <div class="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col relative">
+                    <!-- Book Cover Area -->
+                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden p-8">
+                        <!-- Decorative geometric background -->
+                        <div class="absolute inset-0 opacity-5 group-hover:opacity-10 transition duration-500">
+                            <div class="absolute -right-4 -top-4 w-32 h-32 bg-amber rounded-full"></div>
+                            <div class="absolute -left-4 -bottom-4 w-32 h-32 bg-crimson rounded-full"></div>
+                        </div>
+
+                        <div class="text-charcoal group-hover:scale-110 transition duration-500 transform drop-shadow-2xl relative z-10">
+                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
                         
-                        <!-- Status Badge Overlay -->
-                        <div class="absolute top-4 right-4">
-                            <span :class="book.is_borrowed ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'" 
-                                  class="px-3 py-1 text-[10px] font-black uppercase rounded-full shadow-sm" 
-                                  x-text="book.is_borrowed ? 'BORROWED' : 'AVAILABLE'"></span>
+                        <!-- Status Badge -->
+                        <div class="absolute top-6 left-6">
+                            <template x-if="book.is_out">
+                                <span class="px-4 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md">Out of Stock</span>
+                            </template>
+                            <template x-if="!book.is_out">
+                                <span class="px-4 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md">In Stock</span>
+                            </template>
                         </div>
                     </div>
 
                     <!-- Book Details -->
-                    <div class="p-6 flex-1 flex flex-col">
+                    <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-20">
                         <div class="flex-1">
-                            <h3 class="font-black text-charcoal text-lg mb-1 leading-tight line-clamp-2" x-text="book.title"></h3>
-                            <p class="text-sm text-gray-500 font-bold italic mb-4" x-text="'by ' + book.author"></p>
+                            <div class="flex items-center gap-2 mb-2">
+                                <span class="px-2 py-0.5 bg-jack-grey text-[9px] font-bold text-gray-500 rounded uppercase">Physical</span>
+                                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                                <span class="text-[9px] font-bold text-gray-400 uppercase">Archive ID: <span x-text="'#' + (1000 + book.id)"></span></span>
+                            </div>
+                            <h3 class="font-black text-charcoal text-xl mb-1 leading-tight line-clamp-2 h-14" x-text="book.title"></h3>
+                            <p class="text-sm text-gray-400 font-bold italic mb-6" x-text="'by ' + book.author"></p>
                         </div>
 
                         <!-- Action Buttons -->
-                        <div class="mt-auto">
+                        <div class="mt-auto pt-4">
                             <!-- Step 1: Request -->
                             <template x-if="!book.is_pending && !book.is_approved">
-                                <button @click="borrowModal = true; selectedBook = book.id; selectedBookTitle = book.title; borrowStep = 1;" 
-                                        class="w-full py-3.5 bg-charcoal text-white rounded-2xl text-sm font-black uppercase tracking-widest hover:bg-amber transition shadow-lg active:scale-95">
-                                    Request Borrow
+                                <button @click="openBorrow(book)" 
+                                        :disabled="book.is_out"
+                                        :class="book.is_out ? 'opacity-50 cursor-not-allowed bg-gray-200 text-gray-400' : 'bg-charcoal text-white hover:bg-amber hover:text-charcoal shadow-lg hover:shadow-amber/20'"
+                                        class="w-full py-4 rounded-2xl text-xs font-black uppercase tracking-widest transition duration-300 active:scale-95 flex items-center justify-center gap-2">
+                                    <span x-text="book.is_out ? 'Waitlisted' : 'Request Loan'"></span>
+                                    <template x-if="!book.is_out">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                                    </template>
                                 </button>
                             </template>
 
-                            <!-- Step 2: Pending (Toggle to Cancel) -->
+                            <!-- Step 2: Pending -->
                             <template x-if="book.is_pending">
                                 <div class="space-y-2" x-data="{ confirmCancel: false }">
                                     <button x-show="!confirmCancel" @click="confirmCancel = true" 
-                                            class="w-full py-3.5 bg-amber/20 text-amber font-black rounded-2xl text-sm uppercase tracking-widest border-2 border-amber/30">
-                                        PENDING...
+                                            class="w-full py-4 bg-amber text-charcoal font-black rounded-2xl text-xs uppercase tracking-widest border-2 border-amber/20 shadow-lg shadow-amber/10 flex items-center justify-center gap-2">
+                                        <svg class="w-4 h-4 animate-spin-slow" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        Pending Review
                                     </button>
                                     <div x-show="confirmCancel" class="flex flex-col gap-2">
-                                        <div class="text-[10px] text-center font-black text-red-500 uppercase tracking-widest">Cancel this request?</div>
+                                        <div class="text-[10px] text-center font-black text-red-500 uppercase tracking-widest mb-1">Confirm Cancellation?</div>
                                         <div class="flex gap-2">
                                             <form action="/bookings/cancel" method="POST" class="w-full">
                                                 @csrf
                                                 <input type="hidden" name="booking_id" :value="book.booking_id">
-                                                <button type="submit" class="w-full py-2 bg-red-500 text-white rounded-xl text-[10px] font-black uppercase">YES</button>
+                                                <button type="submit" class="w-full py-2.5 bg-red-500 text-white rounded-xl text-[10px] font-black uppercase hover:bg-red-600 transition">Kill Request</button>
                                             </form>
-                                            <button @click="confirmCancel = false" class="w-full py-2 bg-gray-200 text-gray-600 rounded-xl text-[10px] font-black uppercase text-center">NO</button>
+                                            <button @click="confirmCancel = false" class="w-full py-2.5 bg-gray-100 text-gray-600 rounded-xl text-[10px] font-black uppercase text-center hover:bg-gray-200 transition">Keep It</button>
                                         </div>
                                     </div>
                                 </div>
@@ -149,8 +179,9 @@
 
                             <!-- Step 3: Approved -->
                             <template x-if="book.is_approved">
-                                <button class="w-full py-3.5 bg-green-500 text-white rounded-2xl text-sm font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20">
-                                    APPROVED
+                                <button class="w-full py-4 bg-green-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20 flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                    Active Loan
                                 </button>
                             </template>
                         </div>
@@ -159,75 +190,111 @@
             </template>
         </div>
 
+        <!-- Empty State -->
+        <div x-show="filteredBooks.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-[3rem] border-2 border-dashed border-gray-200">
+            <div class="w-20 h-20 bg-jack-grey rounded-full flex items-center justify-center mb-6 text-gray-300">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-black text-charcoal mb-2">No Holdings Found</h3>
+            <p class="text-gray-400 font-medium max-w-xs text-center">We couldn't find any books matching your current search or status criteria.</p>
+        </div>
+
         <!-- Borrowing Modal -->
         <div x-show="borrowModal" 
-             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-charcoal/80 backdrop-blur-sm"
+             class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
-             @click.self="borrowModal = false; borrowStep = 1; selectedBook = null;">
-            <div class="bg-white rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all"
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click.self="borrowModal = false">
+            
+            <div class="bg-white rounded-[3rem] w-full max-w-lg overflow-hidden shadow-2xl relative"
                  x-show="borrowModal"
                  x-transition:enter="ease-out duration-300"
-                 x-transition:enter-start="opacity-0 scale-95"
-                 x-transition:enter-end="opacity-100 scale-100"
+                 x-transition:enter-start="opacity-0 scale-90 translate-y-10"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
                  x-transition:leave="ease-in duration-200"
-                 x-transition:leave-start="opacity-100 scale-100"
-                 x-transition:leave-end="opacity-0 scale-95">
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-90 translate-y-10">
                 
-                <div class="p-8">
+                <div class="p-10">
                     <!-- Step 1: Confirmation -->
                     <div x-show="borrowStep === 1">
-                        <div class="flex justify-between items-center mb-8">
-                            <h3 class="text-3xl font-black text-charcoal tracking-tighter">Reserve Item</h3>
-                            <button @click="borrowModal = false" class="text-gray-400 hover:text-charcoal transition">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <div class="flex justify-between items-center mb-10">
+                            <div>
+                                <h3 class="text-3xl font-black text-charcoal tracking-tighter">Reserve Asset</h3>
+                                <p class="text-gray-400 font-bold uppercase text-[10px] tracking-widest mt-1">Review your selection</p>
+                            </div>
+                            <button @click="borrowModal = false" class="w-12 h-12 flex items-center justify-center rounded-2xl bg-jack-grey text-gray-400 hover:text-charcoal hover:bg-gray-200 transition">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         </div>
 
-                        <div class="bg-jack-grey rounded-2xl p-6 mb-8 text-center border border-gray-100">
-                            <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Selected Asset</div>
-                            <div class="text-xl font-black text-charcoal leading-tight" x-text="selectedBookTitle"></div>
-                            <div class="mt-4 flex justify-center items-center gap-2">
-                                <span class="px-3 py-1 bg-charcoal text-white text-[10px] font-black rounded-full uppercase tracking-tighter">Library Holding</span>
+                        <div class="bg-jack-grey/50 rounded-[2rem] p-8 mb-10 text-center border-2 border-white relative overflow-hidden">
+                            <div class="relative z-10">
+                                <div class="w-16 h-16 bg-charcoal text-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl">
+                                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                </div>
+                                <div class="text-2xl font-black text-charcoal leading-tight mb-2" x-text="selectedBookTitle"></div>
+                                <div class="text-sm font-bold text-gray-400 italic mb-6 shadow-sm" x-text="'by ' + selectedBookAuthor"></div>
+                                <div class="inline-flex items-center px-4 py-2 bg-charcoal/5 rounded-full text-[10px] font-black text-charcoal uppercase tracking-tighter border border-charcoal/10">
+                                    Standard Library Asset
+                                </div>
                             </div>
+                            
+                            <!-- background decoration -->
+                            <div class="absolute -right-10 -bottom-10 w-40 h-40 bg-amber/10 rounded-full blur-3xl"></div>
                         </div>
 
-                        <button @click="borrowStep = 2" class="w-full py-5 bg-charcoal text-white rounded-2xl font-black uppercase tracking-widest hover:bg-amber transition shadow-xl active:scale-95 group">
-                            Define Period <span class="ml-2 group-hover:translate-x-1 inline-block transition">→</span>
+                        <button @click="borrowStep = 2" class="w-full py-5 bg-charcoal text-white rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition-all duration-300 shadow-xl shadow-charcoal/10 active:scale-95 group flex items-center justify-center gap-3">
+                            Define Loan Period 
+                            <svg class="w-5 h-5 group-hover:translate-x-1 transition duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                         </button>
                     </div>
 
                     <!-- Step 2: Date Selection -->
                     <div x-show="borrowStep === 2" x-transition>
-                        <div class="flex justify-between items-center mb-6">
-                            <button @click="borrowStep = 1" class="text-gray-400 hover:text-charcoal transition flex items-center gap-2 text-xs font-black uppercase">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        <div class="flex justify-between items-center mb-8">
+                            <button @click="borrowStep = 1" class="text-gray-400 hover:text-charcoal transition flex items-center gap-2 text-[10px] font-black uppercase tracking-widest">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
                                 Back
                             </button>
-                            <h3 class="text-xl font-black text-charcoal uppercase">Loan Period</h3>
+                            <h3 class="text-xl font-black text-charcoal uppercase tracking-tighter">Loan Schedule</h3>
                             <button @click="borrowModal = false" class="text-gray-400 hover:text-charcoal transition">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                             </button>
                         </div>
 
-                        <form :action="'/books/' + selectedBook + '/book'" method="POST" class="space-y-4">
+                        <form :action="'/books/' + selectedBook + '/book'" method="POST" class="space-y-6">
                             @csrf
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Start Date</label>
-                                <input type="date" name="date" x-model="startDate" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Estimated Return</label>
-                                <input type="date" name="end_date" x-model="endDate" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
-                                <p class="mt-2 text-[10px] text-gray-400 font-bold uppercase italic text-center">Standard loan period: 7 days</p>
+                            <div class="grid grid-cols-1 gap-6">
+                                <div class="space-y-2">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Start Picking Date</label>
+                                    <input type="date" name="date" x-model="startDate" 
+                                           class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Expected Return Date</label>
+                                    <input type="date" name="end_date" x-model="endDate" 
+                                           class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                    <div class="mt-4 p-4 bg-amber/5 rounded-2xl border border-amber/10 flex items-start gap-3">
+                                        <svg class="w-5 h-5 text-amber mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Approval required within 24h. Default loan duration is set to 7 days.</p>
+                                    </div>
+                                </div>
                             </div>
     
-                            <!-- Dummy hidden times for BookingController compatibility -->
+                            <!-- Compatibility payloads -->
                             <input type="hidden" name="start_time" value="09:00">
                             <input type="hidden" name="end_time" value="17:00">
     
-                            <div class="pt-4">
-                                <button type="submit" class="w-full py-5 bg-amber text-charcoal rounded-2xl font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-xl active:scale-95">
-                                    Send Request
+                            <div class="pt-6">
+                                <button type="submit" class="w-full py-5 bg-amber text-charcoal rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all duration-300 shadow-xl shadow-amber/20 active:scale-95 flex items-center justify-center gap-3">
+                                    Confirm Reservation
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
                             </div>
                         </form>
@@ -237,4 +304,24 @@
         </div>
     </div>
 </div>
+
+<style>
+    @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+        animation: spin-slow 8s linear infinite;
+    }
+    [x-cloak] { display: none !important; }
+    
+    /* Custom select styling */
+    select {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23333333' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 0.75rem center;
+        background-repeat: no-repeat;
+        background-size: 1.5em 1.5em;
+        padding-right: 2.5rem;
+    }
+</style>
 @endsection

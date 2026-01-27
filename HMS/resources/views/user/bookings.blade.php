@@ -11,15 +11,9 @@
             <p class="text-gray-600">Browse real-time table availability for focused personal work clusters.</p>
         </div>
 
-        <!-- Filter Buttons -->
-        <div class="flex space-x-3 mb-8">
-            <button class="px-5 py-2.5 bg-charcoal text-white rounded-lg text-sm font-medium">FREE</button>
-            <button class="px-5 py-2.5 border-2 border-gray-300 text-charcoal rounded-lg text-sm font-medium hover:bg-gray-50">BUSY</button>
-            <button class="px-5 py-2.5 border-2 border-gray-300 text-charcoal rounded-lg text-sm font-medium hover:bg-gray-50">BLOCK</button>
-        </div>
 
         <!-- Hub Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12" 
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-12" 
              x-data="{ 
                 bookingModal: false, 
                 selectedSeat: null, 
@@ -62,7 +56,7 @@
                             $angles = [0, 60, 120, 180, 240, 300]; 
                             $index = ($seat->seat_number - 1) % 6;
                             $angle = $angles[$index];
-                            $radius = 80;
+                            $radius = 72;
                             $x = 50 + ($radius * cos(deg2rad($angle - 90)));
                             $y = 50 + ($radius * sin(deg2rad($angle - 90)));
                         @endphp
@@ -130,9 +124,10 @@
                             </div>
 
                             <template x-if="bookingType === 'table'">
-                                <div class="bg-amber/10 border border-amber/30 p-4 rounded-xl mb-8">
-                                    <p class="text-[10px] text-amber-800 font-black leading-relaxed uppercase tracking-tight text-center">
-                                        ⚠️ WARNING: This covers all 6 seats.
+                                <div class="bg-amber/10 border border-amber/30 p-4 rounded-xl mb-8 flex items-center gap-3">
+                                    <svg class="w-5 h-5 text-amber-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    <p class="text-[10px] text-amber-800 font-black leading-relaxed uppercase tracking-tight">
+                                        CRITICAL: This operation reserves all 6 cluster stations.
                                     </p>
                                 </div>
                             </template>

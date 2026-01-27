@@ -37,7 +37,7 @@
                                 <div class="text-sm font-bold text-gray-500">{{ $admin->email }}</div>
                             </td>
                             <td class="px-8 py-5">
-                                <span class="px-3 py-1 bg-charcoal text-white text-[10px] font-black uppercase rounded-full tracking-widest">SUPER ADMIN</span>
+                                <span class="px-3 py-1 bg-charcoal text-white text-[10px] font-black uppercase rounded-full tracking-widest">ADMIN</span>
                             </td>
                         </tr>
                         @endforeach

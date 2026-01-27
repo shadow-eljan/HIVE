@@ -1,17 +1,21 @@
 <header class="bg-white shadow-sm fixed top-0 left-0 right-0 z-50">
     <div class="px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
-            <div class="flex items-center">
+            <a href="/" class="flex items-center hover:opacity-80 transition">
                 <span class="text-2xl font-bold text-amber">⬡HIVE</span>
                 <span class="ml-4 text-sm text-gray-600">HMS Platform</span>
-            </div>
+            </a>
             
             <div class="flex items-center space-x-4">
                 @auth
                     <span class="text-sm text-gray-600 uppercase">{{ Auth::user()->role ?? 'ADMIN' }}</span>
-                    <button class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-charcoal hover:bg-gray-300">
-                        P
-                    </button>
+                    @if(Auth::user()->avatar)
+                        <img src="{{ Auth::user()->avatar }}" alt="Profile" class="w-10 h-10 rounded-full border-2 border-jack-grey shadow-sm hover:border-amber transition object-cover">
+                    @else
+                        <button class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center text-charcoal hover:bg-gray-300 font-black">
+                            {{ substr(Auth::user()->name, 0, 1) }}
+                        </button>
+                    @endif
                 @endauth
             </div>
         </div>

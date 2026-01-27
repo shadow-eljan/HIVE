@@ -9,7 +9,7 @@ class CoworkingTable extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['table_number'];
+    protected $fillable = ['table_number', 'is_active'];
 
     public function seats()
     {

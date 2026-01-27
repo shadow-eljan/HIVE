@@ -6,6 +6,7 @@
     <title>@yield('title', 'User - HMS Platform')</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -24,6 +25,7 @@
         }
     </script>
     <style>
+        html { font-size: 90%; }
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
@@ -37,5 +39,6 @@
             @yield('content')
         </main>
     </div>
+    @include('components.toast')
 </body>
 </html>

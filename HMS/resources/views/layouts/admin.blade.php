@@ -26,6 +26,7 @@
     </script>
     <style>
         [x-cloak] { display: none !important; }
+        html { font-size: 90%; }
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
@@ -39,5 +40,6 @@
             @yield('content')
         </main>
     </div>
+    @include('components.toast')
 </body>
 </html>

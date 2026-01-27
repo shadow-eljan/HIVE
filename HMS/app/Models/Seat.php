@@ -12,6 +12,11 @@ class Seat extends Model
     protected $fillable = [
         'coworking_table_id',
         'seat_number',
+        'is_booked',
+    ];
+
+    protected $casts = [
+        'is_booked' => 'boolean',
     ];
 
     public function table()
@@ -25,11 +30,9 @@ class Seat extends Model
     }
 
     /**
-     * Determine if the seat is currently booked.
-     *
-     * @return bool
+     * Determine if the seat is currently occupied (Legacy logic replaced by persistent column).
      */
-    public function getIsBookedAttribute(): bool
+    public function isCurrentlyBooked(): bool
     {
         return $this->bookings()
             ->whereIn('status', ['approved', 'pending'])

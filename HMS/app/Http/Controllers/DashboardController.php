@@ -12,25 +12,34 @@ class DashboardController extends Controller
         $user = Auth::user();
         
         $activeBookingsCount = \App\Models\Booking::where('user_id', $user->id)
+            ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])
             ->where('status', 'approved')
             ->where('end_time', '>', now())
             ->count();
 
         $borrowedBooksCount = \App\Models\Booking::where('user_id', $user->id)
             ->where('bookable_type', \App\Models\Book::class)
-            ->where('status', 'approved')
+            ->whereIn('status', ['approved', 'handover_pending', 'out'])
             ->count();
 
         $pendingRequestsCount = \App\Models\Booking::where('user_id', $user->id)
             ->where('status', 'pending')
             ->count();
 
-        $upcomingBookings = \App\Models\Booking::with('bookable')
+        $spaceBookings = \App\Models\Booking::with('bookable.table')
             ->where('user_id', $user->id)
-            ->whereIn('status', ['approved', 'pending'])
+            ->whereIn('status', ['approved', 'pending', 'rejected'])
+            ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])
             ->where('end_time', '>', now())
             ->latest()
-            ->take(5)
+            ->get();
+
+        $libraryBookings = \App\Models\Booking::with('bookable')
+            ->where('user_id', $user->id)
+            ->whereIn('status', ['approved', 'pending', 'handover_pending', 'out', 'rejected'])
+            ->where('bookable_type', \App\Models\Book::class)
+            ->where('end_time', '>', now())
+            ->latest()
             ->get();
 
         $recommendedBooks = \App\Models\Book::inRandomOrder()->take(3)->get();
@@ -40,7 +49,8 @@ class DashboardController extends Controller
             'activeBookingsCount', 
             'borrowedBooksCount', 
             'pendingRequestsCount', 
-            'upcomingBookings',
+            'spaceBookings',
+            'libraryBookings',
             'recommendedBooks'
         ));
     }
