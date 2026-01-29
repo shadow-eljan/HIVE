@@ -8,12 +8,16 @@ class SeatBrowseController extends Controller
 {
     public function index()
     {
-        $tables = CoworkingTable::with('seats.bookings')->get();
+        $tables = CoworkingTable::with(['seats.bookings', 'bookings'])->get();
 
         foreach ($tables as $table) {
+            // Check table status
+            $table->is_booked = $table->isCurrentlyBooked();
+
             foreach ($table->seats as $seat) {
                 // Dynamically override the static column with real-time check
-                $seat->is_booked = $seat->isCurrentlyBooked();
+                // If the whole table is booked, the seat is effectively booked too
+                $seat->is_booked = $seat->isCurrentlyBooked() || $table->is_booked;
             }
         }
 

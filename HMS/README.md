@@ -1,59 +1,152 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HMS - Hive Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive resource management platform built for **Hive Club**, designed to streamline workspace bookings, library inventory, and member management.
 
-## About Laravel
+## About Hive Club
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Hive is a collaborative workspace and community club that provides members with access to coworking spaces, meeting rooms, and a curated library of professional development resources. This system was custom-built to manage their day-to-day operations efficiently.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 🪑 Workspace Management
+- **Seat Booking**: Individual workstation reservations with real-time availability
+- **Coworking Table Booking**: Reserve entire collaborative workspace clusters
+- **Visual Floor Plan**: Interactive hexagonal grid showing live seat/table status
+- **Duration-Based Booking**: Flexible booking periods from 5 minutes to 3 hours
+- **Conflict Detection**: Prevents double-bookings with smart overlap validation
 
-## Learning Laravel
+### 📚 Library Management
+- **Book Catalog**: Comprehensive inventory with cover images and author details
+- **Real-Time Stock Tracking**: Live availability updates based on active loans
+- **Loan Workflow**: Request → Admin Approval → Physical Handover → Return
+- **Multi-Copy Support**: Track multiple copies of the same title
+- **User-Friendly Interface**: Browse, search, and filter books by title, author, or status
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 👥 Member Management
+- **User Authentication**: Secure login system for members and administrators
+- **Role-Based Access**: Separate dashboards for users and admins
+- **Booking History**: Track all past and current reservations
+- **Profile Management**: Member information and activity tracking
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🔧 Admin Dashboard
+- **Booking Approvals**: Review and manage all workspace and book requests
+- **Inventory Control**: Add, edit, and remove books from the catalog
+- **Status Management**: Multi-stage approval workflow (Pending → Approved → Out → Returned)
+- **Export Functionality**: Download booking history as CSV for reporting
+- **Search & Filters**: Advanced filtering by user, asset type, and status
 
-## Laravel Sponsors
+## Technology Stack
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Framework**: Laravel 11.x
+- **Frontend**: Blade Templates with Alpine.js
+- **Styling**: Tailwind CSS (custom design system)
+- **Database**: MySQL
+- **Server**: PHP 8.2+
 
-### Premium Partners
+## Installation
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd HMS
+   ```
 
-## Contributing
+2. **Install dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+3. **Configure environment**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Code of Conduct
+4. **Set up database**
+   - Update `.env` with your database credentials
+   - Run migrations:
+   ```bash
+   php artisan migrate
+   ```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+5. **Seed initial data (optional)**
+   ```bash
+   php artisan db:seed
+   ```
 
-## Security Vulnerabilities
+6. **Start development server**
+   ```bash
+   php artisan serve
+   ```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+7. **Access the application**
+   - User Portal: `http://localhost:8000`
+   - Admin Panel: `http://localhost:8000/admin`
+
+## Key Routes
+
+### User Routes
+- `/dashboard` - User dashboard with booking overview
+- `/seats` - Browse and book individual seats
+- `/coworking-tables` - Reserve collaborative workspaces
+- `/library` - Browse and request books
+- `/bookings` - View booking history
+
+### Admin Routes
+- `/admin/dashboard` - Admin overview and statistics
+- `/admin/bookings` - Manage booking approvals
+- `/admin/books` - Library inventory management
+- `/admin/members` - User management
+
+## Design Philosophy
+
+The HMS platform features a bold, modern design with:
+- **Charcoal & Amber** color scheme for professional aesthetics
+- **Hexagonal grid** for intuitive workspace visualization
+- **Glassmorphism effects** for depth and visual interest
+- **Micro-animations** for enhanced user engagement
+- **Responsive layout** optimized for desktop and tablet use
+
+## Database Schema
+
+### Core Tables
+- `users` - Member accounts and authentication
+- `seats` - Individual workstation inventory
+- `coworking_tables` - Collaborative workspace clusters
+- `books` - Library catalog with stock tracking
+- `bookings` - Polymorphic booking records for all asset types
+
+### Booking Statuses
+- **Pending**: Awaiting admin approval
+- **Approved**: Confirmed reservation (seats/tables) or ready for pickup (books)
+- **Handover Pending**: Book approved, awaiting physical checkout
+- **Out**: Book currently checked out to member
+- **Rejected**: Request denied by admin
+
+## Development Notes
+
+- **Polymorphic Relationships**: Bookings use Laravel's polymorphic relations to handle multiple asset types (Seat, CoworkingTable, Book)
+- **Real-Time Stock**: Book availability is calculated dynamically by subtracting active bookings from total stock
+- **Time-Based Validation**: Prevents booking conflicts by checking overlapping time slots
+- **Admin Workflow**: Multi-stage approval process for physical asset handovers
+
+## Future Enhancements
+
+- Email notifications for booking confirmations
+- Calendar integration for workspace reservations
+- Mobile app for on-the-go bookings
+- Analytics dashboard for usage statistics
+- Automated late return reminders
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project was custom-built for Hive Club. All rights reserved.
+
+## Support
+
+For issues or feature requests, please contact the Hive Club administration team.
+
+---
+
+**Built with ❤️ for Hive Club**

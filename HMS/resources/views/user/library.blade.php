@@ -49,7 +49,8 @@
             is_approved: {{ $isApproved ? 'true' : 'false' }},
             booking_id: {{ $currentBookingId ?? 'null' }},
             cover_image: '{{ $book->cover_image }}',
-            is_out: {{ ($book->stock <= $book->bookings()->whereIn('status', ['approved', 'out', 'handover_pending'])->count()) ? 'true' : 'false' }}
+            stock: {{ $book->remaining_stock }},
+            is_out: {{ $book->remaining_stock <= 0 ? 'true' : 'false' }}
         },
         @endforeach
     ],
@@ -138,10 +139,12 @@
                         <!-- Status Badge -->
                         <div class="absolute top-6 left-6 z-30">
                             <template x-if="book.is_out">
-                                <span class="px-4 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md">Borrowed</span>
+                                <span class="px-3 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md shadow-sm">Out of Stock</span>
                             </template>
                             <template x-if="!book.is_out">
-                                <span class="px-4 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md">In Library</span>
+                                <span class="px-3 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md shadow-sm">
+                                    <span x-text="book.stock + ' Available'"></span>
+                                </span>
                             </template>
                         </div>
                     </div>

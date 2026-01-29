@@ -8,7 +8,17 @@ class BookBrowseController extends Controller
 {
     public function index()
     {
-        $books = Book::orderBy('title')->get();
+        $books = Book::with('bookings')->orderBy('title')->get();
+
+
+
+        foreach ($books as $book) {
+            $activeBookings = $book->bookings->whereIn('status', ['approved', 'out', 'handover_pending'])->count();
+            $book->remaining_stock = max(0, $book->stock - $activeBookings);
+        }
+
+
+
         $userBookings = \App\Models\Booking::where('user_id', auth()->id())
             ->where('bookable_type', Book::class)
             ->whereIn('status', ['pending', 'approved'])

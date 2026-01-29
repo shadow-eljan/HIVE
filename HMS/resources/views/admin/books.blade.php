@@ -55,12 +55,6 @@
                     </div>
                     <div class="flex gap-4 w-full md:w-auto">
                         <select class="flex-1 md:flex-none px-6 py-4 border-none bg-white rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm">
-                            <option>ALL CATEGORIES</option>
-                            <option>PROFESSIONAL DEV</option>
-                            <option>ENGINEERING</option>
-                            <option>DESIGN</option>
-                        </select>
-                        <select class="flex-1 md:flex-none px-6 py-4 border-none bg-white rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm">
                             <option>STATUS: ALL</option>
                             <option>AVAILABLE</option>
                             <option>OUT OF STOCK</option>
@@ -75,7 +69,6 @@
                     <thead class="bg-jack-grey/50">
                         <tr>
                             <th class="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Asset Details</th>
-                            <th class="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Classification</th>
                             <th class="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Inventory Status</th>
                             <th class="px-8 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">Life-cycle Actions</th>
                         </tr>
@@ -102,17 +95,15 @@
                                 </div>
                             </td>
                             <td class="px-8 py-6">
-                                <span class="px-3 py-1 bg-jack-grey text-gray-500 text-[9px] font-black uppercase rounded-full tracking-tighter">CENTRAL LIBRARY</span>
-                            </td>
-                            <td class="px-8 py-6">
                                 @php
-                                    $isAvailable = ($book->stock ?? 0) > 0;
+                                    $remainingStock = $book->remaining_stock ?? $book->stock;
+                                    $isAvailable = $remainingStock > 0;
                                 @endphp
                                 <span class="inline-flex items-center px-4 py-1.5 text-[9px] font-black rounded-full shadow-sm
                                     {{ $isAvailable ? 'bg-green-500 text-white' : 'bg-crimson text-white' }}">
                                     {{ $isAvailable ? 'AVAILABLE' : 'OUT OF STOCK' }}
                                 </span>
-                                <div class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">{{ $book->stock ?? 1 }}/{{ $book->stock ?? 1 }} COPIES IN SITU</div>
+                                <div class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">{{ $remainingStock }}/{{ $book->stock ?? 1 }} AVAILABLE</div>
                             </td>
                             <td class="px-8 py-6">
                                 <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -129,7 +120,7 @@
                         
                         <!-- Empty State -->
                         <tr x-show="search !== '' && !Array.from($el.parentElement.children).some(tr => tr.style.display !== 'none')" x-cloak>
-                            <td colspan="4" class="px-8 py-20 text-center">
+                            <td colspan="3" class="px-8 py-20 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-16 h-16 bg-jack-grey rounded-2xl flex items-center justify-center text-gray-300 mb-4">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>

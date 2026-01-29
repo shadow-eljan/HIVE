@@ -15,5 +15,19 @@ class CoworkingTable extends Model
     {
         return $this->hasMany(Seat::class);
     }
+
+    public function bookings()
+    {
+        return $this->morphMany(Booking::class, 'bookable');
+    }
+
+    public function isCurrentlyBooked(): bool
+    {
+        return $this->bookings()
+            ->whereIn('status', ['approved', 'pending'])
+            ->where('start_time', '<=', now())
+            ->where('end_time', '>', now())
+            ->exists();
+    }
 }
 

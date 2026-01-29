@@ -8,9 +8,37 @@ use Illuminate\Http\Request;
 
 class BookingApprovalController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $bookings = Booking::with('user', 'bookable')->orderByDesc('created_at')->get();
+        $query = Booking::with('user', 'bookable')->orderByDesc('created_at');
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('user', function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('id', 'like', '%' . $search . '%');
+            });
+        }
+
+        if ($request->filled('type')) {
+            switch ($request->type) {
+                case 'seat':
+                    $query->where('bookable_type', 'App\Models\Seat');
+                    break;
+                case 'coworking_table':
+                    $query->where('bookable_type', 'App\Models\CoworkingTable');
+                    break;
+                case 'book':
+                    $query->where('bookable_type', 'App\Models\Book');
+                    break;
+            }
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $bookings = $query->get();
 
         return view('admin.bookings', compact('bookings'));
     }

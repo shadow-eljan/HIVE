@@ -36,9 +36,6 @@
                             Cluster {{ $table->table_number }}
                         </h3>
                     </div>
-                    <button class="w-10 h-10 rounded-full bg-jack-grey flex items-center justify-center text-charcoal hover:bg-charcoal hover:text-white transition shadow-inner">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                    </button>
                 </div>
 
                 <!-- Hexagonal Table Layout Visualization -->
@@ -56,8 +53,8 @@
                             
                             <!-- Main Hexagon Body -->
                             <path d="M50 5 L89 27.5 L89 72.5 L50 95 L11 72.5 L11 27.5 Z" 
-                                  class="transition-all duration-500 {{ !($table->is_active ?? true) ? 'fill-gray-400 opacity-50' : 'fill-amber cursor-pointer' }}" 
-                                  stroke="{{ !($table->is_active ?? true) ? '#9ca3af' : '#b45309' }}"
+                                  class="transition-all duration-500 {{ !($table->is_active ?? true) ? 'fill-gray-400 opacity-50' : ($table->is_booked ? 'fill-crimson/20 cursor-pointer' : 'fill-amber cursor-pointer') }}" 
+                                  stroke="{{ !($table->is_active ?? true) ? '#9ca3af' : ($table->is_booked ? '#dc2626' : '#b45309') }}"
                                   stroke-width="2.5" />
                             
                             <!-- Inner Technical Detail -->
@@ -74,10 +71,14 @@
                             <div class="text-3xl font-black italic tracking-tighter leading-none">{{ $table->table_number }}</div>
                         </div>
 
-                        <!-- Maintainence Indicator Tag -->
+                        <!-- Maintainence/Busy Indicator Tag -->
                         @if(!($table->is_active ?? true))
                         <div class="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
                             <div class="bg-red-500 text-white text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-xl border-2 border-white animate-pulse">Maintainence</div>
+                        </div>
+                        @elseif($table->is_booked)
+                        <div class="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+                            <div class="bg-crimson text-white text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-xl border-2 border-white">BUSY</div>
                         </div>
                         @endif
                     </div>
