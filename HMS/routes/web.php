@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/api/alerts', [AdminDashboardController::class, 'alertsAPI'])->name('alerts.api');
     Route::get('/bookings', [BookingApprovalController::class, 'index'])->name('bookings');
     Route::get('/tables', [CoworkingTableController::class, 'index'])->name('tables');
     Route::post('/tables', [CoworkingTableController::class, 'store'])->name('tables.store');

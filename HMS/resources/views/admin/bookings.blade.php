@@ -41,10 +41,16 @@
                                     {{ str_replace('App\\Models\\', '', $booking->bookable_type) }}
                                 </span>
                                 <div class="text-xs font-black text-gray-500 mt-2">
-                                    @if($booking->bookable_type === 'App\\Models\\Seat')
-                                        STATION {{ $booking->bookable->seat_number }} (CLSTR H{{ $booking->bookable->table->table_number ?? '?' }})
+                                    @if($booking->bookable)
+                                        @if($booking->bookable_type === 'App\\Models\\Seat')
+                                            STATION {{ $booking->bookable->seat_number }} (CLSTR H{{ $booking->bookable->table->table_number ?? '?' }})
+                                        @elseif($booking->bookable_type === 'App\\Models\\CoworkingTable')
+                                            CLUSTER HUB {{ $booking->bookable->table_number }}
+                                        @else
+                                            {{ $booking->bookable->title ?? 'UNREGISTERED' }}
+                                        @endif
                                     @else
-                                        {{ $booking->bookable->title ?? 'UNREGISTERED' }}
+                                        <span class="text-crimson italic">DELETED RESOURCE</span>
                                     @endif
                                 </div>
                             </td>

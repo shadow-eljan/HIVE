@@ -36,6 +36,7 @@ class Seat extends Model
     {
         return $this->bookings()
             ->whereIn('status', ['approved', 'pending'])
+            ->where('start_time', '<=', now())
             ->where('end_time', '>', now())
             ->exists();
     }

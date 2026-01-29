@@ -42,7 +42,16 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        $recommendedBooks = \App\Models\Book::inRandomOrder()->take(3)->get();
+        $borrowedBookIds = \App\Models\Booking::where('user_id', $user->id)
+            ->whereIn('status', ['approved', 'pending', 'handover_pending', 'out'])
+            ->where('bookable_type', \App\Models\Book::class)
+            ->pluck('bookable_id');
+
+        // Use current week number as seed for random order to keep it sticky for a week
+        $recommendedBooks = \App\Models\Book::whereNotIn('id', $borrowedBookIds)
+            ->inRandomOrder(date('W'))
+            ->take(3)
+            ->get();
 
         return view('user.dashboard', compact(
             'user', 

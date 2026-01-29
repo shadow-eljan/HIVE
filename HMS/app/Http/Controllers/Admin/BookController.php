@@ -23,9 +23,10 @@ class BookController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'title'  => ['required', 'string', 'max:255'],
-            'author' => ['required', 'string', 'max:255'],
-            'stock'  => ['required', 'integer', 'min:0'],
+            'title'       => ['required', 'string', 'max:255'],
+            'author'      => ['required', 'string', 'max:255'],
+            'cover_image' => ['nullable', 'url', 'max:500'],
+            'stock'       => ['required', 'integer', 'min:0'],
         ]);
 
         Book::create($data);
@@ -41,9 +42,10 @@ class BookController extends Controller
     public function update(Request $request, Book $book)
     {
         $data = $request->validate([
-            'title'  => ['required', 'string', 'max:255'],
-            'author' => ['required', 'string', 'max:255'],
-            'stock'  => ['required', 'integer', 'min:0'],
+            'title'       => ['required', 'string', 'max:255'],
+            'author'      => ['required', 'string', 'max:255'],
+            'cover_image' => ['nullable', 'url', 'max:500'],
+            'stock'       => ['required', 'integer', 'min:0'],
         ]);
 
         $book->update($data);

@@ -100,49 +100,68 @@
             </div>
 
             <!-- Urgent Actions & Alerts -->
-            <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-6" x-data="{ 
+                alerts: [],
+                loading: true,
+                async fetchAlerts() {
+                    try {
+                        const response = await fetch('{{ route('admin.alerts.api') }}');
+                        this.alerts = await response.json();
+                    } catch (e) {
+                        console.error('Failed to fetch alerts:', e);
+                    } finally {
+                        this.loading = false;
+                    }
+                }
+            }" x-init="fetchAlerts(); setInterval(() => fetchAlerts(), 60000)">
                 <!-- Urgent Alerts Box -->
                 <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
                     <h2 class="text-xl font-black text-charcoal mb-6 flex items-center">
                         <svg class="w-5 h-5 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                         Urgent Alerts
                     </h2>
+                    
                     <div class="space-y-4">
-                        @forelse($urgentAlerts as $alert)
-                        @php
-                            $isFinished = $alert->end_time < now();
-                            $timeRemaining = $isFinished 
-                                ? now()->diffForHumans($alert->end_time, true) . ' ago'
-                                : $alert->end_time->diffForHumans(now(), true) . ' remaining';
-                            $resourceType = class_basename($alert->bookable_type);
-                            $resourceName = $resourceType === 'Book' 
-                                ? $alert->bookable->title 
-                                : 'Seat ' . $alert->bookable->seat_number . ' (Table ' . $alert->bookable->table->table_number . ')';
-                        @endphp
-                        <div class="flex items-center justify-between p-4 bg-jack-grey rounded-2xl border border-gray-50 group hover:border-{{ $isFinished ? 'crimson' : 'amber' }} transition-colors">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-charcoal group-hover:bg-{{ $isFinished ? 'crimson' : 'amber' }} group-hover:text-white transition-colors">
-                                    @if($resourceType === 'Book')
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                                    @else
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 21h6l-.75-4M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                    @endif
-                                </div>
-                                <div>
-                                    <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter">{{ $resourceName }}</div>
-                                    <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest">{{ $alert->user->name }}</div>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-[9px] font-bold text-{{ $isFinished ? 'crimson' : 'amber' }} uppercase tracking-widest">{{ $isFinished ? 'FINISHED' : 'ENDING SOON' }}</div>
-                                <div class="text-[8px] font-bold text-gray-400 uppercase">{{ $timeRemaining }}</div>
-                            </div>
+                        <!-- Loading State -->
+                        <div x-show="loading" class="text-center py-6">
+                            <div class="animate-spin w-5 h-5 border-2 border-amber border-t-transparent rounded-full mx-auto mb-2"></div>
+                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Syncing Telemetry...</span>
                         </div>
-                        @empty
-                        <div class="text-center py-6">
+
+                        <!-- Alerts List -->
+                        <template x-for="alert in alerts" :key="alert.id">
+                            <div class="flex items-center justify-between p-4 bg-jack-grey rounded-2xl border border-gray-50 group transition-all duration-300"
+                                 :class="alert.is_finished ? 'hover:border-crimson' : 'hover:border-amber'">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-charcoal transition-colors duration-300"
+                                         :class="alert.is_finished ? 'group-hover:bg-crimson group-hover:text-white' : 'group-hover:bg-amber group-hover:text-white'">
+                                        <!-- Book Icon -->
+                                        <template x-if="alert.resource_type === 'Book'">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                        </template>
+                                        <!-- Seat Icon -->
+                                        <template x-if="alert.resource_type !== 'Book'">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 21h6l-.75-4M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        </template>
+                                    </div>
+                                    <div>
+                                        <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter" x-text="alert.resource_name"></div>
+                                        <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest" x-text="alert.user_name"></div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[9px] font-bold uppercase tracking-widest"
+                                         :class="alert.is_finished ? 'text-crimson' : 'text-amber'"
+                                         x-text="alert.is_finished ? 'FINISHED' : 'ENDING SOON'"></div>
+                                    <div class="text-[8px] font-bold text-gray-400 uppercase" x-text="alert.time_remaining"></div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Empty State -->
+                        <div x-show="!loading && alerts.length === 0" class="text-center py-6" x-cloak>
                              <span class="text-xs font-bold text-gray-400 uppercase italic">No urgent alerts at this time</span>
                         </div>
-                        @endforelse
                     </div>
                 </div>
 

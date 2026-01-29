@@ -12,6 +12,7 @@ class Book extends Model
     protected $fillable = [
         'title',
         'author',
+        'cover_image',
         'stock',
     ];
 

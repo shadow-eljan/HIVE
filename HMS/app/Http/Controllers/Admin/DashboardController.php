@@ -40,16 +40,7 @@ class DashboardController extends Controller
         $totalBooks = \App\Models\Book::count();
 
         // Urgent Alerts - Bookings ending soon or just finished
-        $urgentAlerts = \App\Models\Booking::with(['bookable', 'user'])
-            ->whereIn('status', ['approved', 'handover_pending', 'out'])
-            ->where(function($query) {
-                // Bookings ending within the next hour
-                $query->whereBetween('end_time', [now(), now()->addHour()])
-                      // OR bookings that ended in the last 30 minutes
-                      ->orWhereBetween('end_time', [now()->subMinutes(30), now()]);
-            })
-            ->orderBy('end_time', 'asc')
-            ->get();
+        $urgentAlerts = $this->getUrgentAlertsData();
 
         return view('admin.dashboard', [
             'dates'  => $dates,
@@ -60,6 +51,50 @@ class DashboardController extends Controller
             'totalBooks' => $totalBooks,
             'urgentAlerts' => $urgentAlerts
         ]);
+    }
+
+    public function alertsAPI()
+    {
+        $alerts = $this->getUrgentAlertsData();
+        
+        $formattedAlerts = $alerts->map(function($alert) {
+            $isFinished = $alert->end_time < now();
+            $resourceType = class_basename($alert->bookable_type);
+            if (!$alert->bookable) {
+                $resourceName = 'DELETED RESOURCE';
+            } else {
+                $resourceName = $resourceType === 'Book' 
+                    ? $alert->bookable->title 
+                    : 'Seat ' . $alert->bookable->seat_number . ' (Table ' . ($alert->bookable->table->table_number ?? '?') . ')';
+            }
+
+            return [
+                'id' => $alert->id,
+                'resource_name' => $resourceName,
+                'resource_type' => $resourceType,
+                'user_name' => $alert->user->name,
+                'is_finished' => $isFinished,
+                'time_remaining' => $isFinished 
+                    ? now()->diffForHumans($alert->end_time, true) . ' ago'
+                    : $alert->end_time->diffForHumans(now(), true) . ' remaining'
+            ];
+        });
+
+        return response()->json($formattedAlerts);
+    }
+
+    private function getUrgentAlertsData()
+    {
+        return \App\Models\Booking::with(['bookable', 'user'])
+            ->whereIn('status', ['approved', 'handover_pending', 'out'])
+            ->where(function($query) {
+                // Bookings ending within the next 5 minutes
+                $query->whereBetween('end_time', [now(), now()->addMinutes(5)])
+                      // OR bookings that ended in the last 2 minutes
+                      ->orWhereBetween('end_time', [now()->subMinutes(2), now()]);
+            })
+            ->orderBy('end_time', 'asc')
+            ->get();
     }
 }
 

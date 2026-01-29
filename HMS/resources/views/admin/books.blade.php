@@ -8,10 +8,10 @@
     deleteModal: false,
     editMode: false,
     search: '',
-    selectedBook: { id: null, title: '', author: '', stock: 1 },
+    selectedBook: { id: null, title: '', author: '', cover_image: '', stock: 1 },
     openCreate() {
         this.editMode = false;
-        this.selectedBook = { id: null, title: '', author: '', stock: 1 };
+        this.selectedBook = { id: null, title: '', author: '', cover_image: '', stock: 1 };
         this.bookModal = true;
     },
     openEdit(book) {
@@ -84,8 +84,22 @@
                         @foreach($books as $book)
                         <tr class="hover:bg-jack-grey/30 transition group" x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}')" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
                             <td class="px-8 py-6">
-                                <div class="font-black text-charcoal transition-colors group-hover:text-amber leading-tight">{{ $book->title }}</div>
-                                <div class="text-[10px] font-extrabold text-gray-400 uppercase mt-1">{{ $book->author }}</div>
+                                <div class="flex items-center gap-4">
+                                    <div class="w-10 h-14 bg-jack-grey rounded-lg overflow-hidden flex-shrink-0 shadow-sm">
+                                        <template x-if="{{ $book->cover_image ? 'true' : 'false' }}">
+                                            <img src="{{ $book->cover_image }}" class="w-full h-full object-cover">
+                                        </template>
+                                        <template x-if="{{ !$book->cover_image ? 'true' : 'false' }}">
+                                            <div class="w-full h-full flex items-center justify-center text-gray-300">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div>
+                                        <div class="font-black text-charcoal transition-colors group-hover:text-amber leading-tight">{{ $book->title }}</div>
+                                        <div class="text-[10px] font-extrabold text-gray-400 uppercase mt-1">{{ $book->author }}</div>
+                                    </div>
+                                </div>
                             </td>
                             <td class="px-8 py-6">
                                 <span class="px-3 py-1 bg-jack-grey text-gray-500 text-[9px] font-black uppercase rounded-full tracking-tighter">CENTRAL LIBRARY</span>
@@ -165,6 +179,11 @@
                                    class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
                         </div>
                         <div>
+                            <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Cover Image URL</label>
+                            <input type="url" name="cover_image" x-model="selectedBook.cover_image" placeholder="https://..."
+                                   class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
+                        </div>
+                        <div>
                             <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Stock Level</label>
                             <input type="number" name="stock" x-model="selectedBook.stock" min="1" required
                                    class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
@@ -190,6 +209,11 @@
                         <div>
                             <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Primary Author</label>
                             <input type="text" name="author" x-model="selectedBook.author" required
+                                   class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Cover Image URL</label>
+                            <input type="url" name="cover_image" x-model="selectedBook.cover_image" placeholder="https://..."
                                    class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
                         </div>
                         <div>

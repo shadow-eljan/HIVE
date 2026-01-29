@@ -1,7 +1,17 @@
-<aside class="w-64 bg-white min-h-screen border-r border-gray-200 fixed left-0 top-16 overflow-y-auto">
+<aside class="bg-white min-h-screen border-r border-gray-200 fixed left-0 top-16 overflow-y-auto transition-all duration-300 z-40 shadow-sm"
+       :class="sidebarMinimized ? 'w-20' : 'w-64'">
     <div class="p-4 flex flex-col h-[calc(100vh-64px)] justify-between">
         <div>
-            <div class="text-[10px] font-black text-gray-400 mb-6 tracking-[0.2em] uppercase px-2">Member Portal</div>
+            <!-- Toggle Button -->
+            <button @click="sidebarMinimized = !sidebarMinimized" 
+                    class="w-full mb-8 flex items-center justify-center p-3 bg-jack-grey hover:bg-amber/20 text-charcoal rounded-2xl transition shadow-sm group">
+                <span class="transition-transform duration-300" :class="sidebarMinimized ? 'rotate-180' : ''">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>
+                </span>
+                <span x-show="!sidebarMinimized" x-transition.opacity class="ml-3 text-[10px] font-black uppercase tracking-widest">Collapse View</span>
+            </button>
+
+            <div x-show="!sidebarMinimized" x-transition class="text-[10px] font-black text-gray-400 mb-6 tracking-[0.2em] uppercase px-2">Member Portal</div>
             
             <nav class="space-y-2">
                 @php
@@ -15,9 +25,10 @@
 
                 @foreach($userMenuItems as $item)
                 <a href="{{ route($item['route']) }}" 
-                   class="flex items-center px-4 py-4 rounded-2xl transition-all duration-300 group {{ request()->routeIs($item['route']) ? 'bg-charcoal text-white shadow-xl shadow-charcoal/20 scale-[1.02]' : 'text-gray-500 hover:bg-jack-grey hover:scale-[1.02]' }}">
-                    <span class="mr-4 transition-transform group-hover:scale-110">{!! $item['icon'] !!}</span>
-                    <span class="text-xs font-black uppercase tracking-widest">{{ $item['label'] }}</span>
+                   class="flex items-center px-4 py-4 rounded-2xl transition-all duration-300 group {{ request()->routeIs($item['route']) ? 'bg-charcoal text-white shadow-xl shadow-charcoal/20 scale-[1.02]' : 'text-gray-500 hover:bg-jack-grey hover:scale-[1.02]' }}"
+                   :class="sidebarMinimized ? 'justify-center' : ''">
+                    <span class="transition-transform group-hover:scale-110" :class="sidebarMinimized ? '' : 'mr-4'">{!! $item['icon'] !!}</span>
+                    <span x-show="!sidebarMinimized" x-transition.opacity class="text-xs font-black uppercase tracking-widest">{{ $item['label'] }}</span>
                 </a>
                 @endforeach
             </nav>
@@ -27,11 +38,12 @@
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" 
-                        class="w-full flex items-center p-4 rounded-2xl text-crimson hover:bg-crimson/10 transition active:scale-95 group">
-                    <span class="mr-4 transition-transform group-hover:-translate-x-1">
+                        class="w-full flex items-center p-4 rounded-2xl text-crimson hover:bg-crimson/10 transition active:scale-95 group"
+                        :class="sidebarMinimized ? 'justify-center' : ''">
+                    <span class="transition-transform group-hover:-translate-x-1" :class="sidebarMinimized ? '' : 'mr-4'">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </span>
-                    <span class="text-[10px] font-black uppercase tracking-widest">Log Out</span>
+                    <span x-show="!sidebarMinimized" x-transition.opacity class="text-[10px] font-black uppercase tracking-widest">Log Out</span>
                 </button>
             </form>
         </div>

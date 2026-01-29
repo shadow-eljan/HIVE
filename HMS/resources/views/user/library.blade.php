@@ -20,7 +20,7 @@
         let filtered = this.books.filter(book => {
             const matchesSearch = book.title.toLowerCase().includes(this.search.toLowerCase()) || 
                                  book.author.toLowerCase().includes(this.search.toLowerCase());
-            const matchesAuthor = !this.authorFilter || book.author === this.authorFilter;
+            const matchesAuthor = !this.authorFilter || book.author.toLowerCase().includes(this.authorFilter.toLowerCase());
             const matchesAlpha = !this.alphaFilter || book.title.startsWith(this.alphaFilter);
             const matchesStatus = !this.statusFilter || 
                                  (this.statusFilter === 'available' ? !book.is_out : book.is_out);
@@ -48,7 +48,8 @@
             is_pending: {{ $isPending ? 'true' : 'false' }},
             is_approved: {{ $isApproved ? 'true' : 'false' }},
             booking_id: {{ $currentBookingId ?? 'null' }},
-            is_out: {{ ($book->stock <= $book->bookings()->whereIn('status', ['approved', 'out'])->count()) ? 'true' : 'false' }}
+            cover_image: '{{ $book->cover_image }}',
+            is_out: {{ ($book->stock <= $book->bookings()->whereIn('status', ['approved', 'out', 'handover_pending'])->count()) ? 'true' : 'false' }}
         },
         @endforeach
     ],
@@ -85,7 +86,14 @@
 
                     <select x-model="authorFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
                         <option value="">All Authors</option>
-                        @foreach($books->pluck('author')->unique() as $author)
+                        @php
+                            $allAuthors = $books->pluck('author')
+                                ->flatMap(fn($a) => array_map('trim', explode(',', $a)))
+                                ->filter()
+                                ->unique()
+                                ->sort();
+                        @endphp
+                        @foreach($allAuthors as $author)
                             <option value="{{ $author }}">{{ $author }}</option>
                         @endforeach
                     </select>
@@ -104,26 +112,36 @@
             <template x-for="book in filteredBooks" :key="book.id">
                 <div class="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col relative">
                     <!-- Book Cover Area -->
-                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden p-8">
-                        <!-- Decorative geometric background -->
+                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden transition-all duration-500">
+                        <!-- Decorative geometric background (fallback) -->
                         <div class="absolute inset-0 opacity-5 group-hover:opacity-10 transition duration-500">
                             <div class="absolute -right-4 -top-4 w-32 h-32 bg-amber rounded-full"></div>
                             <div class="absolute -left-4 -bottom-4 w-32 h-32 bg-crimson rounded-full"></div>
                         </div>
 
-                        <div class="text-charcoal group-hover:scale-110 transition duration-500 transform drop-shadow-2xl relative z-10">
-                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </div>
-                        
+                        <!-- Actual Image -->
+                        <template x-if="book.cover_image">
+                            <img :src="book.cover_image" 
+                                 class="w-full h-full object-cover relative z-10 transition-transform duration-700 group-hover:scale-110 shadow-2xl" 
+                                 :alt="book.title">
+                        </template>
+
+                        <!-- Fallback Placeholder -->
+                        <template x-if="!book.cover_image">
+                            <div class="text-charcoal group-hover:scale-110 transition duration-500 transform drop-shadow-2xl relative z-10">
+                                <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                        </template>
+
                         <!-- Status Badge -->
-                        <div class="absolute top-6 left-6">
+                        <div class="absolute top-6 left-6 z-30">
                             <template x-if="book.is_out">
-                                <span class="px-4 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md">Out of Stock</span>
+                                <span class="px-4 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md">Borrowed</span>
                             </template>
                             <template x-if="!book.is_out">
-                                <span class="px-4 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md">In Stock</span>
+                                <span class="px-4 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md">In Library</span>
                             </template>
                         </div>
                     </div>

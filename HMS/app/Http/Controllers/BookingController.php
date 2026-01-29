@@ -14,14 +14,37 @@ class BookingController extends Controller
         $request->validate([
             'date'       => ['required', 'date'],
             'start_time' => ['required'],
-            'end_time'   => ['required'],
+            'duration'   => ['required', 'integer', 'min:5', 'max:180'],
         ]);
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
-        $end = \Carbon\Carbon::parse($request->date . ' ' . $request->end_time);
+        
+        if ($start->isPast()) {
+            return back()->with('error', 'Start time cannot be in the past.');
+        }
 
-        if ($end->lte($start)) {
-            return back()->with('error', 'End time must be after start time.');
+        $end = $start->copy()->addMinutes((int)$request->duration);
+
+        // Check for intersection with conflicting approved bookings
+        $hasConflict = Booking::where('bookable_id', $seat->id)
+            ->where('bookable_type', Seat::class)
+            ->where('status', 'approved')
+            ->where(function ($query) use ($start, $end) {
+                $query->where(function ($q) use ($start, $end) {
+                    $q->where('start_time', '>=', $start)
+                      ->where('start_time', '<', $end);
+                })->orWhere(function ($q) use ($start, $end) {
+                    $q->where('end_time', '>', $start)
+                      ->where('end_time', '<=', $end);
+                })->orWhere(function ($q) use ($start, $end) {
+                    $q->where('start_time', '<', $start)
+                      ->where('end_time', '>', $end);
+                });
+            })
+            ->exists();
+
+        if ($hasConflict) {
+            return back()->with('error', 'Time intersects with another user.');
         }
 
         try {
@@ -46,11 +69,48 @@ class BookingController extends Controller
         $request->validate([
             'date'       => ['required', 'date'],
             'start_time' => ['required'],
-            'end_time'   => ['required'],
+            'duration'   => ['required', 'integer', 'min:5', 'max:180'],
         ]);
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
-        $end = \Carbon\Carbon::parse($request->date . ' ' . $request->end_time);
+
+        if ($start->isPast()) {
+            return back()->with('error', 'Start time cannot be in the past.');
+        }
+
+        $end = $start->copy()->addMinutes((int)$request->duration);
+
+        // Check for intersection on the table itself OR any of its seats
+        $tableConflict = Booking::where('bookable_id', $coworkingTable->id)
+            ->where('bookable_type', \App\Models\CoworkingTable::class)
+            ->where('status', 'approved')
+            ->where(function ($query) use ($start, $end) {
+                $query->whereBetween('start_time', [$start, $end])
+                      ->orWhereBetween('end_time', [$start, $end])
+                      ->orWhere(function($q) use ($start, $end) {
+                          $q->where('start_time', '<', $start)
+                            ->where('end_time', '>', $end);
+                      });
+            })
+            ->exists();
+            
+        // Also check if any individual seats are booked during this time
+        $seatConflict = Booking::whereIn('bookable_id', $coworkingTable->seats->pluck('id'))
+            ->where('bookable_type', Seat::class)
+            ->where('status', 'approved')
+            ->where(function ($query) use ($start, $end) {
+                $query->whereBetween('start_time', [$start, $end])
+                      ->orWhereBetween('end_time', [$start, $end])
+                      ->orWhere(function($q) use ($start, $end) {
+                          $q->where('start_time', '<', $start)
+                            ->where('end_time', '>', $end);
+                      });
+            })
+            ->exists();
+
+        if ($tableConflict || $seatConflict) {
+            return back()->with('error', 'Time intersects with another user.');
+        }
 
         try {
             // Create a booking for the table itself

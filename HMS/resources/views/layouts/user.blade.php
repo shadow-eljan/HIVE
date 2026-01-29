@@ -29,13 +29,13 @@
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>
-<body class="bg-jack-grey">
+<body class="bg-jack-grey" x-data="{ sidebarMinimized: localStorage.getItem('sidebarMinimized') === 'true' }" x-init="$watch('sidebarMinimized', value => localStorage.setItem('sidebarMinimized', value))">
     @include('components.navbar')
     
     <div class="flex">
         @include('components.sidebar-user')
         
-        <main class="flex-1 ml-64 mt-16">
+        <main class="flex-1 mt-16 transition-all duration-300 min-w-0" :class="sidebarMinimized ? 'ml-20' : 'ml-64'">
             @yield('content')
         </main>
     </div>

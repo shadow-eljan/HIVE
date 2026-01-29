@@ -36,7 +36,7 @@
     <div class="flex">
         @include('components.sidebar-admin')
         
-        <main class="flex-1 mt-16 transition-all duration-300" :class="sidebarMinimized ? 'ml-20' : 'ml-64'">
+        <main class="flex-1 mt-16 transition-all duration-300 min-w-0" :class="sidebarMinimized ? 'ml-20' : 'ml-64'">
             @yield('content')
         </main>
     </div>

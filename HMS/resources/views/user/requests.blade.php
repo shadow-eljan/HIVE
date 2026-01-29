@@ -15,8 +15,16 @@
         @foreach($bookings as $booking)
         {
             id: 'B-{{ $booking->id }}',
-            title: '{{ addslashes($booking->bookable->table->table_number ?? '') }} {{ addslashes($booking->bookable->seat_number ?? $booking->bookable->title) }}',
-            type: '{{ $booking->bookable_type === \App\Models\Seat::class ? 'Workspace' : 'Library' }}',
+            title: '@php
+                if ($booking->bookable_type === "App\\Models\\Seat") {
+                     echo "Cluster " . ($booking->bookable->table->table_number ?? "?") . " - Station " . $booking->bookable->seat_number;
+                } elseif ($booking->bookable_type === "App\\Models\\CoworkingTable") {
+                     echo "Entire Cluster Hub " . ($booking->bookable->table_number ?? "?");
+                } else {
+                     echo addslashes($booking->bookable->title ?? "Deleted Item");
+                }
+            @endphp',
+            type: '{{ in_array($booking->bookable_type, [\App\Models\Seat::class, \App\Models\CoworkingTable::class]) ? 'Workspace' : 'Library' }}',
             date: '{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}',
             time: '{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}',
             status: '{{ $booking->status }}',

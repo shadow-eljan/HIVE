@@ -98,9 +98,9 @@
                                 <div class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Station Allocation</div>
                                 <div class="text-sm font-black text-charcoal tracking-tighter">
                                     @if($booking->bookable_type === 'App\\Models\\Seat')
-                                        Seat {{ $booking->bookable->seat_number }} (Hub H{{ $booking->bookable->table->table_number ?? '?' }})
+                                        Seat {{ $booking->bookable?->seat_number ?? '?' }} (Hub H{{ $booking->bookable?->table?->table_number ?? '?' }})
                                     @else
-                                        Full Hub Cluster H{{ $booking->bookable->table_number ?? '?' }}
+                                        Full Hub Cluster H{{ $booking->bookable?->table_number ?? '?' }}
                                     @endif
                                 </div>
                             </div>
@@ -139,8 +139,8 @@
                             </div>
                             <div class="flex-1">
                                 <div class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Asset Title</div>
-                                <div class="text-sm font-black text-charcoal tracking-tighter line-clamp-1" title="{{ $booking->bookable->title ?? 'Unknown' }}">
-                                    {{ $booking->bookable->title ?? 'Unknown Asset' }}
+                                <div class="text-sm font-black text-charcoal tracking-tighter line-clamp-1" title="{{ $booking->bookable?->title ?? 'Unknown Asset' }}">
+                                    {{ $booking->bookable?->title ?? 'Unknown Asset' }}
                                 </div>
                             </div>
                         </div>

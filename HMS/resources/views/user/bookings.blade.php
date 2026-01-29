@@ -43,11 +43,43 @@
 
                 <!-- Hexagonal Table Layout Visualization -->
                 <div class="relative h-64 w-64 mx-auto mb-12 flex items-center justify-center">
-                    <!-- The Hexagon Table -->
-                    <div class="absolute w-32 h-32 bg-amber shadow-2xl flex items-center justify-center z-10 cursor-pointer hover:scale-105 transition active:scale-95" 
-                         @click="bookingModal = true; selectedTable = '{{ $table->id }}'; bookingType = 'table'; selectedSeat = null; bookingStep = 1;"
-                         style="clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);">
-                        <div class="text-charcoal font-black text-xl italic tracking-tighter">{{ $table->table_number }}</div>
+                    <!-- The Hexagon Table (SVG) -->
+                    <div class="absolute w-40 h-40 flex items-center justify-center z-10 transition-all duration-500 group/hub hover:scale-105 active:scale-95"
+                         @click="{{ !($table->is_active ?? true) ? '' : "bookingModal = true; selectedTable = '$table->id'; bookingType = 'table'; selectedSeat = null; bookingStep = 1;" }}">
+                        
+                        <svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full drop-shadow-xl transition-transform duration-500 group-hover/hub:scale-110">
+                            <!-- Outer Glow / Soft Border -->
+                            <path d="M50 5 L89 27.5 L89 72.5 L50 95 L11 72.5 L11 27.5 Z" 
+                                  fill="none" 
+                                  class="stroke-amber/10" 
+                                  stroke-width="12" />
+                            
+                            <!-- Main Hexagon Body -->
+                            <path d="M50 5 L89 27.5 L89 72.5 L50 95 L11 72.5 L11 27.5 Z" 
+                                  class="transition-all duration-500 {{ !($table->is_active ?? true) ? 'fill-gray-400 opacity-50' : 'fill-amber cursor-pointer' }}" 
+                                  stroke="{{ !($table->is_active ?? true) ? '#9ca3af' : '#b45309' }}"
+                                  stroke-width="2.5" />
+                            
+                            <!-- Inner Technical Detail -->
+                            <path d="M50 15 L79 32.5 L79 67.5 L50 85 L21 67.5 L21 32.5 Z" 
+                                  fill="none" 
+                                  class="{{ !($table->is_active ?? true) ? 'stroke-white/5' : 'stroke-white/20' }}" 
+                                  stroke-width="1" />
+                        </svg>
+
+                        <!-- Hub Label -->
+                        <div class="relative z-20 text-center select-none pointer-events-none transition-all duration-500 group-hover/hub:scale-110"
+                             :class="{{ !($table->is_active ?? true) ? 'text-gray-300' : 'text-charcoal' }}">
+                            <div class="text-[8px] font-black uppercase tracking-[0.3em] opacity-40 mb-0.5">HUB</div>
+                            <div class="text-3xl font-black italic tracking-tighter leading-none">{{ $table->table_number }}</div>
+                        </div>
+
+                        <!-- Maintainence Indicator Tag -->
+                        @if(!($table->is_active ?? true))
+                        <div class="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+                            <div class="bg-red-500 text-white text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-xl border-2 border-white animate-pulse">Maintainence</div>
+                        </div>
+                        @endif
                     </div>
                     
                     <!-- Seats facing the hexagon faces -->
@@ -56,19 +88,19 @@
                             $angles = [0, 60, 120, 180, 240, 300]; 
                             $index = ($seat->seat_number - 1) % 6;
                             $angle = $angles[$index];
-                            $radius = 72;
+                            $radius = 62;
                             $x = 50 + ($radius * cos(deg2rad($angle - 90)));
                             $y = 50 + ($radius * sin(deg2rad($angle - 90)));
                         @endphp
                         <div class="absolute group" style="left: {{ $x }}%; top: {{ $y }}%; transform: translate(-50%, -50%);">
                             <button type="button" 
-                                    @click="bookingModal = true; selectedSeat = '{{ $seat->id }}'; selectedSeatNum = '{{ $seat->seat_number }}'; selectedTable = '{{ $table->id }}'; bookingType = 'seat'; bookingStep = 1;"
-                                    class="w-12 h-12 rounded-xl border-2 {{ $seat->is_booked ? 'bg-red-500 border-red-600 cursor-not-allowed text-white' : 'bg-white border-gray-200 hover:border-charcoal hover:bg-charcoal hover:text-white' }} shadow-sm flex items-center justify-center text-xs font-black transition-all duration-200"
-                                    {{ $seat->is_booked ? 'disabled' : '' }}>
+                                    @click="{{ !($table->is_active ?? true) ? '' : "bookingModal = true; selectedSeat = '$seat->id'; selectedSeatNum = '$seat->seat_number'; selectedTable = '$table->id'; bookingType = 'seat'; bookingStep = 1;" }}"
+                                    class="w-12 h-12 rounded-xl border-2 {{ ($seat->is_booked || !($table->is_active ?? true)) ? 'bg-red-500 border-red-600 text-white' : 'bg-green-500/10 border-green-500/30 text-green-500 hover:bg-green-500 hover:text-white' }} shadow-sm flex items-center justify-center text-xs font-black transition-all duration-200"
+                                    {{ (!($table->is_active ?? true)) ? 'disabled' : '' }}>
                                 S{{ $seat->seat_number }}
                             </button>
                             <div class="absolute -top-10 left-1/2 -translate-x-1/2 bg-charcoal text-white text-[10px] px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition whitespace-nowrap pointer-events-none z-20">
-                                {{ $seat->is_booked ? 'BUSY' : 'VACANT' }}
+                                {{ !($table->is_active ?? true) ? 'Maintainence' : ($seat->is_booked ? 'BUSY' : 'VACANT') }}
                             </div>
                         </div>
                     @endforeach
@@ -77,11 +109,15 @@
                 <!-- Footer Stats -->
                 <div class="pt-6 border-t border-gray-100 flex justify-between items-center">
                     <div class="flex items-center space-x-2">
-                        <div class="relative flex h-3 w-3">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $table->seats->where('is_booked', false)->count() > 0 ? 'bg-green-400' : 'bg-red-400' }} opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-3 w-3 {{ $table->seats->where('is_booked', false)->count() > 0 ? 'bg-green-500' : 'bg-red-500' }}"></span>
-                        </div>
-                        <span class="text-xs font-bold text-gray-600 uppercase tracking-tighter">{{ $table->seats->where('is_booked', false)->count() }}/6 SLOTS VACANT</span>
+                        @if(!($table->is_active ?? true))
+                            <span class="text-xs font-bold text-red-500 uppercase tracking-tighter">TABLE FOR MAINTENANCE</span>
+                        @else
+                            <div class="relative flex h-3 w-3">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $table->seats->where('is_booked', false)->count() > 0 ? 'bg-green-400' : 'bg-red-400' }} opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 {{ $table->seats->where('is_booked', false)->count() > 0 ? 'bg-green-500' : 'bg-red-500' }}"></span>
+                            </div>
+                            <span class="text-xs font-bold text-gray-600 uppercase tracking-tighter">{{ $table->seats->where('is_booked', false)->count() }}/6 SLOTS VACANT</span>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -133,7 +169,7 @@
                             </template>
 
                             <button @click="bookingStep = 2" class="w-full py-5 bg-charcoal text-white rounded-2xl font-black uppercase tracking-widest hover:bg-amber transition shadow-xl active:scale-95 group">
-                                Select Schedule <span class="ml-2 group-hover:translate-x-1 inline-block transition">→</span>
+                                Continue to Schedule <span class="ml-2 group-hover:translate-x-1 inline-block transition">→</span>
                             </button>
                         </div>
 
@@ -163,8 +199,14 @@
                                         <input type="time" name="start_time" x-model="startTime" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase">End</label>
-                                        <input type="time" name="end_time" x-model="endTime" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
+                                        <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase">Duration</label>
+                                        <select name="duration" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition appearance-none">
+                                            <option value="15">15 Mins</option>
+                                            <option value="30">30 Mins</option>
+                                            <option value="60">1 Hour</option>
+                                            <option value="120">2 Hours</option>
+                                            <option value="180">3 Hours</option>
+                                        </select>
                                     </div>
                                 </div>
     
