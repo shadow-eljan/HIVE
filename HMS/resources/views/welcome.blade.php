@@ -9,7 +9,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center">
-                    <span class="text-2xl font-bold text-amber">⬡HIVE</span>
+                    <img src="{{ asset('images/hive.png') }}" alt="Logo" class="h-8">
                 </div>
                 <div class="flex items-center gap-4">
                     <a href="{{ route('google.login') }}" class="px-6 py-2 bg-white border-2 border-charcoal text-charcoal rounded-lg text-sm font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-sm">

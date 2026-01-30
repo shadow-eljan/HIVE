@@ -7,26 +7,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        'crimson': '#DC142C',
-                        'amber': '#FFC007',
-                        'charcoal': '#333333',
-                        'jack-grey': '#EFEFEF',
-                    }
-                }
-            }
-        }
-    </script>
+    @vite(['resources/js/app.js'])
     <style>
         [x-cloak] { display: none !important; }
-        html { font-size: 90%; }
+        html { font-size: 81%; }
         body { font-family: 'Inter', sans-serif; }
     </style>
 </head>

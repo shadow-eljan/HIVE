@@ -8,7 +8,7 @@
         <!-- Header -->
         <div class="mb-8">
             <h1 class="text-3xl font-bold text-charcoal mb-2">Co-working Space</h1>
-            <p class="text-gray-600">Browse real-time table availability for focused personal work clusters.</p>
+            <p class="text-gray-600">Browse real-time table availability for focused personal work spacing.</p>
         </div>
 
 
@@ -33,7 +33,7 @@
                         <div class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-1">STATION {{ $table->table_number }}</div>
                         <h3 class="text-2xl font-black text-charcoal hover:text-amber cursor-pointer transition" 
                             @click="bookingModal = true; selectedTable = '{{ $table->id }}'; bookingType = 'table'; bookingStep = 1;">
-                            Cluster {{ $table->table_number }}
+                            HIVE {{ $table->table_number }}
                         </h3>
                     </div>
                 </div>
@@ -164,7 +164,7 @@
                                 <div class="bg-amber/10 border border-amber/30 p-4 rounded-xl mb-8 flex items-center gap-3">
                                     <svg class="w-5 h-5 text-amber-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                                     <p class="text-[10px] text-amber-800 font-black leading-relaxed uppercase tracking-tight">
-                                        CRITICAL: This operation reserves all 6 cluster stations.
+                                        CRITICAL: This operation reserves all 6 working stations.
                                     </p>
                                 </div>
                             </template>

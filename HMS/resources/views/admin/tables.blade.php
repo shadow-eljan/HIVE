@@ -4,47 +4,15 @@
 
 @section('content')
 <div class="p-8 transition-all duration-300" 
-     x-data="{ 
-        selectedTable: {{ request('selected_hub') ?? ($tables->first()->id ?? 'null') }},
-        tables: {{ $tables->toJson() }},
-        hubModal: false,
-        deleteHubModal: false,
-        editMode: false,
-        hubData: { id: null, table_number: '' },
-        get currentTable() {
-            return this.tables.find(t => t.id === this.selectedTable) || this.tables[0];
-        },
-        openHubCreate() {
-            this.editMode = false;
-            this.hubData = { id: null, table_number: '' };
-            this.hubModal = true;
-        },
-        openHubEdit() {
-            if (!this.currentTable) return;
-            this.editMode = true;
-            this.hubData = { id: this.currentTable.id, table_number: this.currentTable.table_number };
-            this.hubModal = true;
-        },
-        triggerHubDelete() {
-            if (!this.currentTable) return;
-            this.hubData = { id: this.currentTable.id, table_number: this.currentTable.table_number };
-            this.deleteHubModal = true;
-        }
-     }">
+     x-data="createTableManager({{ $tables->toJson() }}, {{ request('selected_hub') ?? ($tables->first()->id ?? 'null') }})">
     <div class="max-w-[1600px] mx-auto" x-init="
-        $nextTick(() => {
-            const activeBtn = document.getElementById('hub-btn-' + selectedTable);
-            if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        });
-        $watch('selectedTable', value => {
-            const activeBtn = document.getElementById('hub-btn-' + value);
-            if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-        });
+        $nextTick(() => scrollToActiveHub());
+        $watch('selectedTable', () => scrollToActiveHub());
     ">
         <!-- Dashboard Header -->
         <div class="flex justify-between items-end mb-8">
             <div>
-                <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Space Management</h1>
+                <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Table Management</h1>
                 <p class="text-gray-500 font-medium italic">Command center for hub occupancy and mission-critical desk logistics.</p>
             </div>
             

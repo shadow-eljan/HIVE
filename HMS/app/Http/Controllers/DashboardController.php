@@ -26,7 +26,11 @@ class DashboardController extends Controller
             ->where('status', 'pending')
             ->count();
 
-        $spaceBookings = \App\Models\Booking::with('bookable.table')
+        $spaceBookings = \App\Models\Booking::with(['bookable' => function ($query) {
+            $query->morphWith([
+                \App\Models\Seat::class => ['table'],
+            ]);
+        }])
             ->where('user_id', $user->id)
             ->whereIn('status', ['approved', 'pending', 'rejected'])
             ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])

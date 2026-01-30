@@ -7,7 +7,7 @@
     <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <div class="mb-12">
-            <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Operations Hub</h1>
+            <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Admin Dashboard</h1>
             <p class="text-gray-500 font-medium italic">Real-time platform telemetry and administrative control center.</p>
         </div>
 
@@ -100,20 +100,7 @@
             </div>
 
             <!-- Urgent Actions & Alerts -->
-            <div class="flex flex-col gap-6" x-data="{ 
-                alerts: [],
-                loading: true,
-                async fetchAlerts() {
-                    try {
-                        const response = await fetch('{{ route('admin.alerts.api') }}');
-                        this.alerts = await response.json();
-                    } catch (e) {
-                        console.error('Failed to fetch alerts:', e);
-                    } finally {
-                        this.loading = false;
-                    }
-                }
-            }" x-init="fetchAlerts(); setInterval(() => fetchAlerts(), 60000)">
+            <div class="flex flex-col gap-6" x-data="createAlertsManager('{{ route('admin.alerts.api') }}')" x-init="startAutoRefresh()">
                 <!-- Urgent Alerts Box -->
                 <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
                     <h2 class="text-xl font-black text-charcoal mb-6 flex items-center">

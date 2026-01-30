@@ -17,11 +17,13 @@
             id: 'B-{{ $booking->id }}',
             title: '@php
                 if ($booking->bookable_type === "App\\Models\\Seat") {
-                     echo "Cluster " . ($booking->bookable->table->table_number ?? "?") . " - Station " . $booking->bookable->seat_number;
+                     $tableNum = $booking->bookable?->table?->table_number ?? "?";
+                     $seatNum = $booking->bookable?->seat_number ?? "?";
+                     echo "Cluster " . $tableNum . " - Station " . $seatNum;
                 } elseif ($booking->bookable_type === "App\\Models\\CoworkingTable") {
-                     echo "Entire Cluster Hub " . ($booking->bookable->table_number ?? "?");
+                     echo "Entire Cluster Hub " . ($booking->bookable?->table_number ?? "?");
                 } else {
-                     echo addslashes($booking->bookable->title ?? "Deleted Item");
+                     echo addslashes($booking->bookable?->title ?? "Deleted Item");
                 }
             @endphp',
             type: '{{ in_array($booking->bookable_type, [\App\Models\Seat::class, \App\Models\CoworkingTable::class]) ? 'Workspace' : 'Library' }}',

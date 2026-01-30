@@ -24,6 +24,10 @@ class User extends Authenticatable
         'role',
         'google_id',
         'avatar',
+        'permissions',
+        'phone',
+        'email_notifications',
+        'status',
     ];
 
     /**
@@ -46,6 +50,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'permissions' => 'array',
+            'email_notifications' => 'boolean',
         ];
     }
 
@@ -54,13 +60,55 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
     public function isAdmin(): bool
     {
-        return $this->role === 'admin';
+        return in_array($this->role, ['admin', 'super_admin']);
     }
 
     public function isMember(): bool
     {
         return $this->role === 'member';
+    }
+
+    /**
+     * Check if user has a specific permission
+     */
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true; // Super admin has all permissions
+        }
+
+        $permissions = $this->permissions ?? [];
+        return in_array($permission, $permissions);
+    }
+
+    /**
+     * Grant a permission to the user
+     */
+    public function grantPermission(string $permission): void
+    {
+        $permissions = $this->permissions ?? [];
+        
+        if (!in_array($permission, $permissions)) {
+            $permissions[] = $permission;
+            $this->update(['permissions' => $permissions]);
+        }
+    }
+
+    /**
+     * Revoke a permission from the user
+     */
+    public function revokePermission(string $permission): void
+    {
+        $permissions = $this->permissions ?? [];
+        
+        $permissions = array_values(array_filter($permissions, fn($p) => $p !== $permission));
+        $this->update(['permissions' => $permissions]);
     }
 }

@@ -63,9 +63,13 @@ class DashboardController extends Controller
             if (!$alert->bookable) {
                 $resourceName = 'DELETED RESOURCE';
             } else {
-                $resourceName = $resourceType === 'Book' 
-                    ? $alert->bookable->title 
-                    : 'Seat ' . $alert->bookable->seat_number . ' (Table ' . ($alert->bookable->table->table_number ?? '?') . ')';
+                if ($resourceType === 'Book') {
+                    $resourceName = $alert->bookable->title;
+                } elseif ($resourceType === 'Seat') {
+                    $resourceName = 'Seat ' . $alert->bookable->seat_number . ' (Table ' . ($alert->bookable->table->table_number ?? '?') . ')';
+                } else {
+                    $resourceName = 'Full Table ' . ($alert->bookable->table_number ?? '?');
+                }
             }
 
             return [

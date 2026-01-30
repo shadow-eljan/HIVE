@@ -43,47 +43,6 @@ Hive is a collaborative workspace and community club that provides members with 
 - **Database**: MySQL
 - **Server**: PHP 8.2+
 
-## Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd HMS
-   ```
-
-2. **Install dependencies**
-   ```bash
-   composer install
-   npm install
-   ```
-
-3. **Configure environment**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-4. **Set up database**
-   - Update `.env` with your database credentials
-   - Run migrations:
-   ```bash
-   php artisan migrate
-   ```
-
-5. **Seed initial data (optional)**
-   ```bash
-   php artisan db:seed
-   ```
-
-6. **Start development server**
-   ```bash
-   php artisan serve
-   ```
-
-7. **Access the application**
-   - User Portal: `http://localhost:8000`
-   - Admin Panel: `http://localhost:8000/admin`
-
 ## Key Routes
 
 ### User Routes

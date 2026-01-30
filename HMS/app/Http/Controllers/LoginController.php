@@ -67,19 +67,26 @@ class LoginController extends Controller
         try {
             $googleUser = Socialite::driver('google')->user();
 
-            $role = ($googleUser->getEmail() === 'anush.maharjans24@cps.edu.np') ? 'admin' : 'member';
+            $user = User::where('email', $googleUser->getEmail())->first();
 
-            $user = User::updateOrCreate(
-                ['email' => $googleUser->getEmail()],
-                [
+            if (!$user) {
+                $role = ($googleUser->getEmail() === 'anush.maharjans24@cps.edu.np') ? 'super_admin' : 'member';
+                $user = User::create([
+                    'email' => $googleUser->getEmail(),
                     'name' => $googleUser->getName(),
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
-                    // Set a dummy password for social logins, as password field is usually not nullable
-                    'password' => $googleUser->password ?? Hash::make(Str::random(24)),
+                    'password' => Hash::make(Str::random(24)),
                     'role' => $role,
-                ]
-            );
+                    'status' => 'active'
+                ]);
+            } else {
+                $user->update([
+                    'name' => $googleUser->getName(),
+                    'google_id' => $googleUser->getId(),
+                    'avatar' => $googleUser->getAvatar(),
+                ]);
+            }
 
             Auth::login($user);
 
