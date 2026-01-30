@@ -42,6 +42,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::delete('/members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');
     
     // Permission Management (super_admin only)
+    Route::get('/members/{user}/permissions', [MemberController::class, 'editPermissions'])->name('members.permissions');
+    Route::post('/members/{user}/permissions', [MemberController::class, 'updatePermissions'])->name('members.permissions.update');
     Route::post('/members/{user}/grant-permission', [MemberController::class, 'grantPermission'])->name('members.grant-permission');
     Route::post('/members/{user}/revoke-permission', [MemberController::class, 'revokePermission'])->name('members.revoke-permission');
     

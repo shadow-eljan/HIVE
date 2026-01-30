@@ -38,7 +38,7 @@ class BookingApprovalController extends Controller
             $query->where('status', $request->status);
         }
 
-        $bookings = $query->get();
+        $bookings = $query->paginate(15);
 
         return view('admin.bookings', compact('bookings'));
     }

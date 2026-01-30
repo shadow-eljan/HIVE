@@ -82,25 +82,9 @@
                             </td>
                             <td class="px-8 py-5 text-right flex justify-end gap-2">
                                 @if(auth()->user()->isSuperAdmin())
-                                <div x-data="{ open: false }" class="relative">
-                                    <button @click="open = !open" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-green-500 hover:text-white transition group-hover:shadow-md">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
-                                    </button>
-                                    <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 p-4 text-left whitespace-normal">
-                                        <p class="text-[10px] font-black uppercase text-gray-400 mb-4 tracking-widest">Toggle Permissions</p>
-                                        <div class="space-y-2">
-                                            @foreach(['can_manage_members', 'can_view_member_history'] as $p)
-                                            <form action="{{ $admin->hasPermission($p) ? route('admin.members.revoke-permission', $admin) : route('admin.members.grant-permission', $admin) }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="permission" value="{{ $p }}">
-                                                <button type="submit" class="w-full text-left px-4 py-2 rounded-xl text-[10px] font-black uppercase transition-colors {{ $admin->hasPermission($p) ? 'bg-red-50 text-red-600 hover:bg-red-100' : 'bg-green-50 text-green-600 hover:bg-green-100' }}">
-                                                    {{ $admin->hasPermission($p) ? 'Revoke' : 'Grant' }} {{ str_replace('_', ' ', $p) }}
-                                                </button>
-                                            </form>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                </div>
+                                <a href="{{ route('admin.members.permissions', $admin) }}" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-green-500 hover:text-white transition group-hover:shadow-md" title="Manage Permissions">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                                </a>
                                 <form action="{{ route('admin.members.demote', $admin) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="p-3 bg-jack-grey rounded-xl text-crimson hover:bg-crimson hover:text-white transition group-hover:shadow-md" title="Demote to Member">

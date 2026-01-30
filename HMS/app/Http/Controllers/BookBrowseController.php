@@ -19,7 +19,7 @@ class BookBrowseController extends Controller
 
 
 
-        $userBookings = \App\Models\Booking::where('user_id', auth()->id())
+        $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_type', Book::class)
             ->whereIn('status', ['pending', 'approved'])
             ->get();

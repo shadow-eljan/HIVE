@@ -85,13 +85,17 @@
                             <div class="w-2 h-2 bg-charcoal rotate-45 mx-auto -mt-1"></div>
                         </div>
 
+                        @php
+                            $bookHeight = ($bookData[$index] * 20) + 10;
+                            $tableHeight = ($tableData[$index] * 20) + 10;
+                        @endphp
                         <div class="flex items-end gap-1 w-full justify-center px-1">
                             <!-- Book Bar -->
-                            <div style="height: {{ ($bookData[$index] * 20) + 10 }}px;" 
-                                 class="w-4 bg-charcoal rounded-t-lg transition-all duration-500 group-hover:bg-amber group-hover:scale-x-125"></div>
+                            <div @style(['height' => $bookHeight . 'px'])
+                                class="w-4 bg-charcoal rounded-t-lg transition-all duration-500 group-hover:bg-amber group-hover:scale-x-125"></div>
                             <!-- Table Bar -->
-                            <div style="height: {{ ($tableData[$index] * 20) + 10 }}px;" 
-                                 class="w-4 bg-amber/30 rounded-t-lg border-2 border-amber/20 transition-all duration-500 group-hover:bg-amber/60"></div>
+                            <div @style(['height' => $tableHeight . 'px'])
+                                class="w-4 bg-amber/30 rounded-t-lg border-2 border-amber/20 transition-all duration-500 group-hover:bg-amber/60"></div>
                         </div>
                         <div class="mt-4 text-[10px] font-black text-gray-400 uppercase tracking-tighter">{{ \Carbon\Carbon::parse($date)->format('D') }}</div>
                     </div>

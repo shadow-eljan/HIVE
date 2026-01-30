@@ -11,22 +11,28 @@ class MemberController extends Controller
 {
     public function index()
     {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
         // Only super admins or admins with permission can access
-        if (!Auth::user()->isSuperAdmin() && !Auth::user()->hasPermission('can_manage_members')) {
+        if (!$user->isSuperAdmin() && !$user->hasPermission('can_manage_members')) {
             abort(403, 'Unauthorized');
         }
 
-        $members = User::where('role', 'member')->get();
-        $admins = User::where('role', 'admin')->get();
-        $superAdmins = User::where('role', 'super_admin')->get();
+        $members = User::where('role', 'member')->paginate(10, ['*'], 'members_page');
+        $admins = User::where('role', 'admin')->paginate(10, ['*'], 'admins_page');
+        $superAdmins = User::where('role', 'super_admin')->paginate(10, ['*'], 'super_admins_page');
 
         return view('admin.members', compact('members', 'admins', 'superAdmins'));
     }
 
     public function promote(User $user)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Only super admins can promote users
-        if (!Auth::user()->isSuperAdmin()) {
+        if (!$authUser->isSuperAdmin()) {
             abort(403, 'Only super admins can promote users');
         }
 
@@ -36,8 +42,11 @@ class MemberController extends Controller
 
     public function demote(User $user)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Only super admins can demote users
-        if (!Auth::user()->isSuperAdmin()) {
+        if (!$authUser->isSuperAdmin()) {
             abort(403, 'Only super admins can demote users');
         }
 
@@ -52,8 +61,11 @@ class MemberController extends Controller
 
     public function destroy(User $user)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Only super admins or admins with permission can delete
-        if (!Auth::user()->isSuperAdmin() && !Auth::user()->hasPermission('can_manage_members')) {
+        if (!$authUser->isSuperAdmin() && !$authUser->hasPermission('can_manage_members')) {
             abort(403, 'Unauthorized');
         }
 
@@ -63,7 +75,7 @@ class MemberController extends Controller
         }
 
         // Prevent self-deletion
-        if ($user->id === auth()->id()) {
+        if ($user->id === $authUser->id) {
             return back()->with('error', 'Cannot delete your own account');
         }
 
@@ -73,8 +85,11 @@ class MemberController extends Controller
 
     public function grantPermission(User $user, Request $request)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Only super admins can grant permissions
-        if (!Auth::user()->isSuperAdmin()) {
+        if (!$authUser->isSuperAdmin()) {
             abort(403, 'Only super admins can grant permissions');
         }
 
@@ -91,8 +106,11 @@ class MemberController extends Controller
 
     public function revokePermission(User $user, Request $request)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Only super admins can revoke permissions
-        if (!Auth::user()->isSuperAdmin()) {
+        if (!$authUser->isSuperAdmin()) {
             abort(403, 'Only super admins can revoke permissions');
         }
 
@@ -102,10 +120,55 @@ class MemberController extends Controller
         return back()->with('success', 'Permission revoked successfully.');
     }
 
+    public function editPermissions(User $user)
+    {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
+        // Only super admins can manage permissions
+        if (!$authUser->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        // Only manage for admins
+        if (!$user->isAdmin() || $user->isSuperAdmin()) {
+            return redirect()->route('admin.members')->with('error', 'Can only manage permissions for regular admins');
+        }
+
+        $availablePermissions = [
+            'can_manage_members' => 'Manage Members (Add/Delete/Promote)',
+            'can_view_member_history' => 'View Member History',
+            'can_manage_inventory' => 'Manage Library Inventory',
+            'can_manage_tables' => 'Manage Coworking Tables',
+            'can_approve_bookings' => 'Approve/Reject Bookings',
+        ];
+
+        return view('admin.member-permissions', compact('user', 'availablePermissions'));
+    }
+
+    public function updatePermissions(User $user, Request $request)
+    {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
+        // Only super admins can manage permissions
+        if (!$authUser->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        $permissions = $request->input('permissions', []);
+        $user->update(['permissions' => $permissions]);
+
+        return redirect()->route('admin.members')->with('success', 'Permissions updated successfully.');
+    }
+
     public function viewHistory(User $user)
     {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
         // Check permissions
-        if (!Auth::user()->isSuperAdmin() && !Auth::user()->hasPermission('can_view_member_history')) {
+        if (!$authUser->isSuperAdmin() && !$authUser->hasPermission('can_view_member_history')) {
             abort(403, 'Unauthorized');
         }
 

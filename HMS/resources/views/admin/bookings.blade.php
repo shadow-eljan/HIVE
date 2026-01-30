@@ -149,6 +149,9 @@
                 </table>
             </div>
         </div>
+        <div class="mt-8">
+            {{ $bookings->appends(request()->query())->links('vendor.pagination.tailwind-custom') }}
+        </div>
     </div>
 </div>
 @endsection

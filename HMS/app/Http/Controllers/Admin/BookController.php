@@ -10,7 +10,7 @@ class BookController extends Controller
 {
     public function index()
     {
-        $books = Book::with('bookings')->get();
+        $books = Book::with('bookings')->paginate(10);
 
         foreach ($books as $book) {
             $activeBookings = $book->bookings->whereIn('status', ['approved', 'out', 'handover_pending'])->count();

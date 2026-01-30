@@ -24,6 +24,7 @@
             @yield('content')
         </main>
     </div>
+    @stack('scripts')
     @include('components.toast')
 </body>
 </html>
