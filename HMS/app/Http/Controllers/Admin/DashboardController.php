@@ -39,8 +39,8 @@ class DashboardController extends Controller
         $totalTables = \App\Models\CoworkingTable::count();
         $totalBooks = \App\Models\Book::count();
 
-        // Urgent Alerts - Bookings ending soon or just finished
-        $urgentAlerts = $this->getUrgentAlertsData();
+        // Platform Notifications
+        $urgentAlerts = $this->getRecentNotificationsData();
 
         return view('admin.dashboard', [
             'dates'  => $dates,
@@ -55,49 +55,53 @@ class DashboardController extends Controller
 
     public function alertsAPI()
     {
-        $alerts = $this->getUrgentAlertsData();
+        $notifications = $this->getRecentNotificationsData();
         
-        $formattedAlerts = $alerts->map(function($alert) {
-            $isFinished = $alert->end_time < now();
-            $resourceType = class_basename($alert->bookable_type);
-            if (!$alert->bookable) {
+        $formattedNotifications = $notifications->map(function($booking) {
+            $resourceType = class_basename($booking->bookable_type);
+            if (!$booking->bookable) {
                 $resourceName = 'DELETED RESOURCE';
             } else {
                 if ($resourceType === 'Book') {
-                    $resourceName = $alert->bookable->title;
+                    $resourceName = $booking->bookable->title;
                 } elseif ($resourceType === 'Seat') {
-                    $resourceName = 'Seat ' . $alert->bookable->seat_number . ' (Table ' . ($alert->bookable->table->table_number ?? '?') . ')';
+                    $resourceName = 'Seat ' . $booking->bookable->seat_number;
                 } else {
-                    $resourceName = 'Full Table ' . ($alert->bookable->table_number ?? '?');
+                    $resourceName = 'Table ' . ($booking->bookable->table_number ?? '?');
                 }
             }
 
+            $statusLabel = match($booking->status) {
+                'pending' => 'New Request',
+                'approved' => 'Approved',
+                'rejected' => 'Rejected',
+                'out' => 'Issued',
+                'handover_pending' => 'Returning',
+                default => ucfirst($booking->status)
+            };
+
             return [
-                'id' => $alert->id,
+                'id' => $booking->id,
                 'resource_name' => $resourceName,
                 'resource_type' => $resourceType,
-                'user_name' => $alert->user->name,
-                'is_finished' => $isFinished,
-                'time_remaining' => $isFinished 
-                    ? now()->diffForHumans($alert->end_time, true) . ' ago'
-                    : $alert->end_time->diffForHumans(now(), true) . ' remaining'
+                'user_name' => $booking->user->name,
+                'status' => $statusLabel,
+                'raw_status' => $booking->status,
+                'time' => $booking->updated_at->format('h:i A'),
+                'date' => $booking->updated_at->isToday() ? 'Today' : $booking->updated_at->format('M d'),
+                'ago' => $booking->updated_at->diffForHumans()
             ];
         });
 
-        return response()->json($formattedAlerts);
+        return response()->json($formattedNotifications);
     }
 
-    private function getUrgentAlertsData()
+    private function getRecentNotificationsData()
     {
         return \App\Models\Booking::with(['bookable', 'user'])
-            ->whereIn('status', ['approved', 'handover_pending', 'out'])
-            ->where(function($query) {
-                // Bookings ending within the next 5 minutes
-                $query->whereBetween('end_time', [now(), now()->addMinutes(5)])
-                      // OR bookings that ended in the last 2 minutes
-                      ->orWhereBetween('end_time', [now()->subMinutes(2), now()]);
-            })
-            ->orderBy('end_time', 'asc')
+            ->whereIn('status', ['pending', 'approved', 'rejected', 'out', 'handover_pending'])
+            ->latest('updated_at')
+            ->take(10)
             ->get();
     }
 }

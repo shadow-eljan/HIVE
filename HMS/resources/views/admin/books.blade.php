@@ -17,6 +17,10 @@
         </div>
 
 
+        <div class="mb-6">
+            {{ $books->links('vendor.pagination.tailwind-custom') }}
+        </div>
+
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
             <!-- Advanced Filters -->
             <div class="p-8 bg-jack-grey/30 border-b border-gray-100">

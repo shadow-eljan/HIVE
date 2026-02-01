@@ -57,6 +57,12 @@
                 </div>
 
                 <div class="p-10 space-y-4">
+                    @php
+                        $defaults = ['can_manage_inventory', 'can_manage_tables', 'can_approve_bookings'];
+                        // If permissions is null, use defaults. If it's an empty array, it means they were stripped (but user asked for defaults)
+                        // Actually, if it's empty, we should probably follow user's "true by default" rule.
+                        $currentPermissions = (is_null($user->permissions) || empty($user->permissions)) ? $defaults : $user->permissions;
+                    @endphp
                     @foreach($availablePermissions as $permission => $label)
                         <label class="group flex items-center justify-between p-6 bg-jack-grey/30 border-2 border-transparent rounded-3xl cursor-pointer hover:border-amber hover:bg-white transition-all duration-300">
                             <div class="flex items-center gap-6">
@@ -83,9 +89,9 @@
                             
                             <div class="relative inline-flex items-center cursor-pointer">
                                 <input type="checkbox" name="permissions[]" value="{{ $permission }}" 
-                                       {{ in_array($permission, $user->permissions ?? []) ? 'checked' : '' }}
+                                       {{ in_array($permission, $currentPermissions) ? 'checked' : '' }}
                                        class="sr-only peer">
-                                <div class="w-14 h-8 bg-white border-2 border-gray-100 rounded-full peer peer-focus:ring-4 peer-focus:ring-amber/20 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-gray-100 after:border-gray-100 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber after:shadow-sm"></div>
+                                <div class="w-14 h-8 bg-gray-200 border-2 border-transparent rounded-full peer peer-focus:ring-4 peer-focus:ring-amber/30 peer-checked:after:translate-x-[24px] after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-amber after:shadow-md"></div>
                             </div>
                         </label>
                     @endforeach
@@ -96,7 +102,7 @@
                         Discard Changes
                     </a>
                     <button type="submit" class="px-10 py-5 bg-charcoal text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95">
-                        Synchronize Access
+                        Save Changes
                     </button>
                 </div>
             </div>

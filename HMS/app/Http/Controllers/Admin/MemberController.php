@@ -36,8 +36,11 @@ class MemberController extends Controller
             abort(403, 'Only super admins can promote users');
         }
 
-        $user->update(['role' => 'admin']);
-        return back()->with('success', 'User promoted to Admin successfully.');
+        $user->update([
+            'role' => 'admin',
+            'permissions' => ['can_approve_bookings', 'can_manage_inventory', 'can_manage_tables']
+        ]);
+        return back()->with('success', 'User promoted to Admin with default permissions successfully.');
     }
 
     public function demote(User $user)

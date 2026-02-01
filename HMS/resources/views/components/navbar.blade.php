@@ -8,7 +8,9 @@
             
             <div class="flex items-center space-x-4">
                 @auth
-                    <span class="text-sm text-gray-600 uppercase">{{ Auth::user()->role ?? 'ADMIN' }}</span>
+                    <span class="text-[10px] font-black bg-jack-grey px-3 py-1 rounded-full text-charcoal uppercase tracking-widest border border-gray-100">
+                        {{ str_replace('_', ' ', Auth::user()->role) }}
+                    </span>
                     @if(Auth::user()->avatar)
                     <a href="{{ route('profile.show') }}" class="flex items-center">
                         <img src="{{ Auth::user()->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode(Auth::user()->name).'&size=40&background=DC142C&color=fff&bold=true' }}" 

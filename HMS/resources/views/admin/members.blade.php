@@ -19,6 +19,9 @@
                 <span class="w-2 h-6 bg-amber mr-3 rounded-full"></span>
                 Super Administrators
             </h2>
+            <div class="mb-4">
+                {{ $superAdmins->appends(['members_page' => $members->currentPage(), 'admins_page' => $admins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
+            </div>
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table class="w-full text-sm">
                     <thead class="bg-jack-grey/50 border-b border-gray-100">
@@ -52,6 +55,9 @@
                 <span class="w-2 h-6 bg-crimson mr-3 rounded-full"></span>
                 Administrator Team
             </h2>
+            <div class="mb-4">
+                {{ $admins->appends(['members_page' => $members->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
+            </div>
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table class="w-full text-sm">
                     <thead class="bg-jack-grey/50 border-b border-gray-100">
@@ -109,6 +115,9 @@
                 <span class="w-2 h-6 bg-charcoal mr-3 rounded-full"></span>
                 Active Members
             </h2>
+            <div class="mb-4">
+                {{ $members->appends(['admins_page' => $admins->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
+            </div>
             <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
                 <table class="w-full text-sm">
                     <thead class="bg-jack-grey/50 border-b border-gray-100">

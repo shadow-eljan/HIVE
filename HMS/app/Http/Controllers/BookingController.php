@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\Book;
 use App\Models\Seat;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class BookingController extends Controller
 {
@@ -19,8 +20,15 @@ class BookingController extends Controller
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
         
+        // Hard Cap: Within 7 days of current time
+        if ($start->diffInDays(now()) > 7) {
+            $msg = 'You can only book within 7 days of the current time.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
         if ($start->isPast()) {
-            return back()->with('error', 'Start time cannot be in the past.');
+            $msg = 'Start time cannot be in the past.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
         $end = $start->copy()->addMinutes((int)$request->duration);
@@ -44,7 +52,8 @@ class BookingController extends Controller
             ->exists();
 
         if ($hasConflict) {
-            return back()->with('error', 'Time intersects with another user.');
+            $msg = 'Time intersects with another user.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
         try {
@@ -57,10 +66,12 @@ class BookingController extends Controller
                 'end_time'      => $end,
             ]);
 
-            return back()->with('success', 'Seat booking request sent to admin!');
+            $msg = 'Seat booking request sent to admin!';
+            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
             \Log::error('Booking Error: ' . $e->getMessage());
-            return back()->with('error', 'Something went wrong. Please try again.');
+            $msg = 'Something went wrong. Please try again.';
+            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
         }
     }
 
@@ -74,8 +85,15 @@ class BookingController extends Controller
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
 
+        // Hard Cap: Within 7 days of current time
+        if ($start->diffInDays(now()) > 7) {
+            $msg = 'You can only book within 7 days of the current time.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
         if ($start->isPast()) {
-            return back()->with('error', 'Start time cannot be in the past.');
+            $msg = 'Start time cannot be in the past.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
         $end = $start->copy()->addMinutes((int)$request->duration);
@@ -109,7 +127,8 @@ class BookingController extends Controller
             ->exists();
 
         if ($tableConflict || $seatConflict) {
-            return back()->with('error', 'Time intersects with another user.');
+            $msg = 'Time intersects with another user.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
         try {
@@ -123,9 +142,11 @@ class BookingController extends Controller
                 'end_time'      => $end,
             ]);
 
-            return back()->with('success', 'Full table reservation request sent!');
+            $msg = 'Full table reservation request sent!';
+            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
-            return back()->with('error', 'Table booking failed.');
+            $msg = 'Table booking failed.';
+            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
         }
     }
 
@@ -138,16 +159,49 @@ class BookingController extends Controller
             'end_time'   => ['required'],
         ]);
 
-        Booking::create([
-            'user_id'       => $request->user()->id,
-            'bookable_type' => Book::class,
-            'bookable_id'   => $book->id,
-            'status'        => 'pending',
-            'start_time'    => \Carbon\Carbon::parse($request->date . ' ' . $request->start_time),
-            'end_time'      => \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time),
-        ]);
+        $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
+        $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
 
-        return back()->with('success', 'Book borrowing request sent to admin.');
+        // Hard Cap: Within 7 days of current time for request ISSUE date
+        if ($start->diffInDays(now()) > 7) {
+            $msg = 'You can only issue a request within 7 days of the current time.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // Hard Cap: Max borrowing time 1 week
+        if ($end->diffInDays($start) > 7) {
+            $msg = 'Maximum borrowing duration is 1 week.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // Hard Cap: Prevent duplicate borrowing of same book
+        $hasActive = Booking::where('user_id', $request->user()->id)
+            ->where('bookable_type', Book::class)
+            ->where('bookable_id', $book->id)
+            ->whereIn('status', ['pending', 'approved', 'out', 'handover_pending'])
+            ->exists();
+
+        if ($hasActive) {
+            $msg = 'You already have an active request or borrowing for this book.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        try {
+            Booking::create([
+                'user_id'       => $request->user()->id,
+                'bookable_type' => Book::class,
+                'bookable_id'   => $book->id,
+                'status'        => 'pending',
+                'start_time'    => $start,
+                'end_time'      => $end,
+            ]);
+
+            $msg = 'Book borrowing request sent to admin.';
+            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
+        } catch (\Exception $e) {
+            $msg = 'Book borrowing failed.';
+            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
+        }
     }
     public function cancel(Request $request)
     {

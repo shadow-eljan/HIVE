@@ -26,6 +26,9 @@
             </div>
         </div>
 
+        <div class="mb-6">
+            {{ $bookings->links('vendor.pagination.tailwind-custom') }}
+        </div>
         <div class="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden">
             <table class="w-full">
                 <thead class="bg-jack-grey/50 border-b border-gray-100">
@@ -78,7 +81,7 @@
         </div>
 
         <div class="mt-8">
-            {{ $bookings->links() }}
+            {{ $bookings->links('vendor.pagination.tailwind-custom') }}
         </div>
     </div>
 </div>

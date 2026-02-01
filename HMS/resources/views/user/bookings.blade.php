@@ -23,7 +23,46 @@
                 bookingStep: 1,
                 date: '{{ date('Y-m-d') }}',
                 startTime: '09:00',
-                endTime: '11:00'
+                duration: '60',
+
+                async submitBooking() {
+                    let url = this.bookingType === 'table' ? `/tables/${this.selectedTable}/book` : `/seats/${this.selectedSeat}/book`;
+                    // Fetch duration from the select element within the same x-data scope if needed, 
+                    // or just use this.duration if we x-model it. Let's x-model it for simplicity.
+                    
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                                'Accept': 'application/json'
+                            },
+                            body: JSON.stringify({
+                                date: this.date,
+                                start_time: this.startTime,
+                                duration: this.duration
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (response.ok) {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.success, type: 'success' } 
+                            }));
+                            this.bookingModal = false;
+                        } else {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.error || 'Request failed', type: 'error' } 
+                            }));
+                        }
+                    } catch (error) {
+                        window.dispatchEvent(new CustomEvent('notify', { 
+                            detail: { message: 'Network error. Please try again.', type: 'error' } 
+                        }));
+                    }
+                }
              }">
             @foreach($tables as $table)
             <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300">
@@ -187,8 +226,7 @@
                                 </button>
                             </div>
 
-                            <form :action="bookingType === 'table' ? '/tables/' + selectedTable + '/book' : '/seats/' + selectedSeat + '/book'" method="POST" class="space-y-4">
-                                @csrf
+                            <div class="space-y-4">
                                 <div>
                                     <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase">Date</label>
                                     <input type="date" name="date" x-model="date" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition">
@@ -201,7 +239,7 @@
                                     </div>
                                     <div>
                                         <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase">Duration</label>
-                                        <select name="duration" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition appearance-none">
+                                        <select name="duration" x-model="duration" class="w-full px-4 py-4 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition appearance-none">
                                             <option value="15">15 Mins</option>
                                             <option value="30">30 Mins</option>
                                             <option value="60">1 Hour</option>
@@ -212,11 +250,11 @@
                                 </div>
     
                                 <div class="pt-6">
-                                    <button type="submit" class="w-full py-5 bg-amber text-charcoal rounded-2xl font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-2xl active:scale-95">
+                                    <button type="button" @click="submitBooking()" class="w-full py-5 bg-amber text-charcoal rounded-2xl font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-2xl active:scale-95">
                                         Finalize
                                     </button>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>

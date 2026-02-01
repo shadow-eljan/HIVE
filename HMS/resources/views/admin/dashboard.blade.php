@@ -91,10 +91,10 @@
                         @endphp
                         <div class="flex items-end gap-1 w-full justify-center px-1">
                             <!-- Book Bar -->
-                            <div @style(['height' => $bookHeight . 'px'])
+                            <div style="height: {{ $bookHeight }}px"
                                 class="w-4 bg-charcoal rounded-t-lg transition-all duration-500 group-hover:bg-amber group-hover:scale-x-125"></div>
                             <!-- Table Bar -->
-                            <div @style(['height' => $tableHeight . 'px'])
+                            <div style="height: {{ $tableHeight }}px"
                                 class="w-4 bg-amber/30 rounded-t-lg border-2 border-amber/20 transition-all duration-500 group-hover:bg-amber/60"></div>
                         </div>
                         <div class="mt-4 text-[10px] font-black text-gray-400 uppercase tracking-tighter">{{ \Carbon\Carbon::parse($date)->format('D') }}</div>
@@ -103,55 +103,59 @@
                 </div>
             </div>
 
-            <!-- Urgent Actions & Alerts -->
+            <!-- Platform Notifications -->
             <div class="flex flex-col gap-6" x-data="createAlertsManager('{{ route('admin.alerts.api') }}')" x-init="startAutoRefresh()">
-                <!-- Urgent Alerts Box -->
+                <!-- Notifications Box -->
                 <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
                     <h2 class="text-xl font-black text-charcoal mb-6 flex items-center">
-                        <svg class="w-5 h-5 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                        Urgent Alerts
+                        <svg class="w-5 h-5 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                        Platform Notifications
                     </h2>
                     
                     <div class="space-y-4">
                         <!-- Loading State -->
                         <div x-show="loading" class="text-center py-6">
                             <div class="animate-spin w-5 h-5 border-2 border-amber border-t-transparent rounded-full mx-auto mb-2"></div>
-                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Syncing Telemetry...</span>
+                            <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Updating Feed...</span>
                         </div>
-
-                        <!-- Alerts List -->
+ 
+                        <!-- Notifications List -->
                         <template x-for="alert in alerts" :key="alert.id">
-                            <div class="flex items-center justify-between p-4 bg-jack-grey rounded-2xl border border-gray-50 group transition-all duration-300"
-                                 :class="alert.is_finished ? 'hover:border-crimson' : 'hover:border-amber'">
+                            <div class="flex items-center justify-between p-4 bg-jack-grey rounded-2xl border border-gray-50 group transition-all duration-300 hover:border-amber hover:shadow-md">
                                 <div class="flex items-center gap-3">
-                                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-charcoal transition-colors duration-300"
-                                         :class="alert.is_finished ? 'group-hover:bg-crimson group-hover:text-white' : 'group-hover:bg-amber group-hover:text-white'">
+                                    <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-charcoal transition-colors duration-300 group-hover:bg-amber group-hover:text-white shadow-sm">
                                         <!-- Book Icon -->
                                         <template x-if="alert.resource_type === 'Book'">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                         </template>
                                         <!-- Seat Icon -->
                                         <template x-if="alert.resource_type !== 'Book'">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 21h6l-.75-4M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 21h6l-.75-4M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
                                         </template>
                                     </div>
-                                    <div>
-                                        <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter" x-text="alert.resource_name"></div>
-                                        <div class="text-[9px] font-bold text-gray-500 uppercase tracking-widest" x-text="alert.user_name"></div>
+                                    <div class="min-w-0">
+                                        <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter truncate" x-text="alert.resource_name"></div>
+                                        <div class="text-[9px] font-bold text-gray-400 uppercase tracking-widest truncate" x-text="alert.user_name"></div>
                                     </div>
                                 </div>
-                                <div class="text-right">
-                                    <div class="text-[9px] font-bold uppercase tracking-widest"
-                                         :class="alert.is_finished ? 'text-crimson' : 'text-amber'"
-                                         x-text="alert.is_finished ? 'FINISHED' : 'ENDING SOON'"></div>
-                                    <div class="text-[8px] font-bold text-gray-400 uppercase" x-text="alert.time_remaining"></div>
+                                <div class="text-right ml-4">
+                                    <div class="inline-block px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest mb-1"
+                                         :class="{
+                                            'bg-amber/20 text-amber': alert.raw_status === 'pending',
+                                            'bg-green-100 text-green-700': alert.raw_status === 'approved' || alert.raw_status === 'out',
+                                            'bg-crimson/10 text-crimson': alert.raw_status === 'rejected',
+                                            'bg-charcoal text-white': alert.raw_status === 'handover_pending'
+                                         }"
+                                         x-text="alert.status"></div>
+                                    <div class="text-[8px] font-black text-gray-400 uppercase block" x-text="alert.time"></div>
+                                    <div class="text-[7px] font-bold text-gray-300 uppercase block" x-text="alert.date"></div>
                                 </div>
                             </div>
                         </template>
-
+ 
                         <!-- Empty State -->
                         <div x-show="!loading && alerts.length === 0" class="text-center py-6" x-cloak>
-                             <span class="text-xs font-bold text-gray-400 uppercase italic">No urgent alerts at this time</span>
+                             <span class="text-xs font-bold text-gray-400 uppercase italic">No recent notifications</span>
                         </div>
                     </div>
                 </div>

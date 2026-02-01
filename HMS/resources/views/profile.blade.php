@@ -1,4 +1,4 @@
-@extends(auth()->user()->isAdmin() ? 'layouts.admin' : 'layouts.user')
+@extends($layout)
 
 @section('title', 'My Profile - HMS Platform')
 

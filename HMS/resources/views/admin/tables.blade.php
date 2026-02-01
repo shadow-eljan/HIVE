@@ -220,7 +220,6 @@
                     <template x-if="editMode">
                         <input type="hidden" name="_method" value="PUT">
                     </template>
-                    
                     <div>
                         <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Workspace ID (e.g. 01, 02)</label>
                         <div class="relative">
@@ -228,7 +227,17 @@
                             <input type="text" name="table_number" x-model="hubData.table_number" required
                                    class="w-full pl-12 pr-6 py-5 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition text-lg tracking-tighter">
                         </div>
-                        <p class="mt-4 text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed">This will create a cluster of 6 work stations for your members.</p>
+                        <p class="mt-4 text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed">This identifier helps members locate the cluster in the physical space.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black text-gray-400 mb-2 uppercase tracking-widest">Number of Stations</label>
+                        <div class="relative">
+                            <span class="absolute left-6 top-1/2 -translate-y-1/2 text-gray-400 font-black text-lg italic">#</span>
+                            <input type="number" name="seat_count" x-model="hubData.seat_count" required min="1" max="20"
+                                   class="w-full pl-12 pr-6 py-5 bg-jack-grey border-none rounded-2xl font-black text-charcoal focus:ring-2 focus:ring-amber transition text-lg tracking-tighter">
+                        </div>
+                        <p class="mt-4 text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed">Define how many work stations this cluster provides (1-20).</p>
                     </div>
 
                     <div class="pt-8">
@@ -307,7 +316,7 @@ function createTableManager(tables, selectedTableId = null) {
         hubModal: false,
         deleteHubModal: false,
         editMode: false,
-        hubData: { id: null, table_number: '' },
+        hubData: { id: null, table_number: '', seat_count: 6 },
 
         get currentTable() {
             return this.tables.find(t => t.id === this.selectedTable) || this.tables[0];
@@ -315,7 +324,7 @@ function createTableManager(tables, selectedTableId = null) {
 
         openHubCreate() {
             this.editMode = false;
-            this.hubData = { id: null, table_number: '' };
+            this.hubData = { id: null, table_number: '', seat_count: 6 };
             this.hubModal = true;
         },
 
@@ -324,7 +333,8 @@ function createTableManager(tables, selectedTableId = null) {
             this.editMode = true;
             this.hubData = {
                 id: this.currentTable.id,
-                table_number: this.currentTable.table_number
+                table_number: this.currentTable.table_number,
+                seat_count: this.currentTable.seats ? this.currentTable.seats.length : 0
             };
             this.hubModal = true;
         },
@@ -333,7 +343,8 @@ function createTableManager(tables, selectedTableId = null) {
             if (!this.currentTable) return;
             this.hubData = {
                 id: this.currentTable.id,
-                table_number: this.currentTable.table_number
+                table_number: this.currentTable.table_number,
+                seat_count: this.currentTable.seats ? this.currentTable.seats.length : 0
             };
             this.deleteHubModal = true;
         },

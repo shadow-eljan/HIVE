@@ -58,6 +58,9 @@
             </form>
         </div>
 
+        <div class="mb-6">
+            {{ $bookings->appends(request()->query())->links('vendor.pagination.tailwind-custom') }}
+        </div>
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
             <!-- Table -->
             <div class="overflow-x-auto">

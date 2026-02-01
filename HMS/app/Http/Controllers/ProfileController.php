@@ -11,7 +11,8 @@ class ProfileController extends Controller
     public function show()
     {
         $user = Auth::user();
-        return view('profile', compact('user'));
+        $layout = $user->isAdmin() ? 'layouts.admin' : 'layouts.user';
+        return view('profile', compact('user', 'layout'));
     }
 
     public function update(Request $request)

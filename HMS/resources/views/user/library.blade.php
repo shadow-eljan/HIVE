@@ -61,6 +61,45 @@
         this.selectedBookAuthor = book.author;
         this.borrowStep = 1;
         this.borrowModal = true;
+    },
+
+    async submitBorrow() {
+        try {
+            const response = await fetch(`/books/${this.selectedBook}/book`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    date: this.startDate,
+                    end_date: this.endDate,
+                    start_time: '09:00',
+                    end_time: '17:00'
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                window.dispatchEvent(new CustomEvent('notify', { 
+                    detail: { message: data.success, type: 'success' } 
+                }));
+                this.borrowModal = false;
+                // Optionally update book status in UI without reload
+                const book = this.books.find(b => b.id === this.selectedBook);
+                if (book) book.is_pending = true;
+            } else {
+                window.dispatchEvent(new CustomEvent('notify', { 
+                    detail: { message: data.error || 'Request failed', type: 'error' } 
+                }));
+            }
+        } catch (error) {
+            window.dispatchEvent(new CustomEvent('notify', { 
+                detail: { message: 'Network error. Please try again.', type: 'error' } 
+            }));
+        }
     }
 }">
     <div class="max-w-7xl mx-auto">
@@ -289,8 +328,7 @@
                             </button>
                         </div>
 
-                        <form :action="'/books/' + selectedBook + '/book'" method="POST" class="space-y-6">
-                            @csrf
+                        <div class="space-y-6">
                             <div class="grid grid-cols-1 gap-6">
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Start Picking Date</label>
@@ -303,22 +341,18 @@
                                            class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
                                     <div class="mt-4 p-4 bg-amber/5 rounded-2xl border border-amber/10 flex items-start gap-3">
                                         <svg class="w-5 h-5 text-amber mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Approval required within 24h. Default loan duration is set to 7 days.</p>
+                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Max 1 week loan. Requests limited to 7 days in advance.</p>
                                     </div>
                                 </div>
                             </div>
     
-                            <!-- Compatibility payloads -->
-                            <input type="hidden" name="start_time" value="09:00">
-                            <input type="hidden" name="end_time" value="17:00">
-    
                             <div class="pt-6">
-                                <button type="submit" class="w-full py-5 bg-amber text-charcoal rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all duration-300 shadow-xl shadow-amber/20 active:scale-95 flex items-center justify-center gap-3">
+                                <button type="button" @click="submitBorrow()" class="w-full py-5 bg-amber text-charcoal rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all duration-300 shadow-xl shadow-amber/20 active:scale-95 flex items-center justify-center gap-3">
                                     Confirm Reservation
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

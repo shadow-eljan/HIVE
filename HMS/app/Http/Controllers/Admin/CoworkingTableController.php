@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CoworkingTable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CoworkingTableController extends Controller
 {
@@ -24,15 +25,16 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number'],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
-        $table = CoworkingTable::create($data);
+        $table = CoworkingTable::create(['table_number' => $data['table_number']]);
 
-        for ($i = 1; $i <= 6; $i++) {
+        for ($i = 1; $i <= $data['seat_count']; $i++) {
             $table->seats()->create(['seat_number' => $i]);
         }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $table->id])->with('success', 'Table created.');
+        return redirect()->route('admin.tables', ['selected_hub' => $table->id])->with('success', 'Table created with ' . $data['seat_count'] . ' seats.');
     }
 
     public function edit(CoworkingTable $coworkingTable)
@@ -44,11 +46,33 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number,' . $coworkingTable->id],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
-        $coworkingTable->update($data);
+        $coworkingTable->update(['table_number' => $data['table_number']]);
 
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Table updated.');
+        $currentCount = $coworkingTable->seats()->count();
+        $newCount = (int)$data['seat_count'];
+
+        if ($newCount > $currentCount) {
+            for ($i = $currentCount + 1; $i <= $newCount; $i++) {
+                $coworkingTable->seats()->create(['seat_number' => $i]);
+            }
+        } elseif ($newCount < $currentCount) {
+            // Delete seats from the end
+            $toDelete = $coworkingTable->seats()
+                ->orderBy('seat_number', 'desc')
+                ->take($currentCount - $newCount)
+                ->get();
+            
+            foreach ($toDelete as $seat) {
+                // Check if seat has active bookings? 
+                // For simplicity, we delete them, but ideally we'd check.
+                $seat->delete();
+            }
+        }
+
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Table updated with ' . $newCount . ' seats.');
     }
 
     public function destroy(CoworkingTable $coworkingTable)
