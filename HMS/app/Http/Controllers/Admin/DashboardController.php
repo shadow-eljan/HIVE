@@ -39,70 +39,70 @@ class DashboardController extends Controller
         $totalTables = \App\Models\CoworkingTable::count();
         $totalBooks = \App\Models\Book::count();
 
-        // Platform Notifications
-        $urgentAlerts = $this->getRecentNotificationsData();
-
         return view('admin.dashboard', [
             'dates'  => $dates,
             'bookData' => $bookData,
             'tableData' => $tableData,
             'pendingBookingsCount' => $pendingBookingsCount,
             'totalTables' => $totalTables,
-            'totalBooks' => $totalBooks,
-            'urgentAlerts' => $urgentAlerts
+            'totalBooks' => $totalBooks
         ]);
     }
 
     public function alertsAPI()
     {
-        $notifications = $this->getRecentNotificationsData();
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
         
-        $formattedNotifications = $notifications->map(function($booking) {
-            $resourceType = class_basename($booking->bookable_type);
-            if (!$booking->bookable) {
-                $resourceName = 'DELETED RESOURCE';
-            } else {
-                if ($resourceType === 'Book') {
-                    $resourceName = $booking->bookable->title;
-                } elseif ($resourceType === 'Seat') {
-                    $resourceName = 'Seat ' . $booking->bookable->seat_number;
-                } else {
-                    $resourceName = 'Table ' . ($booking->bookable->table_number ?? '?');
-                }
+        $query = \App\Models\ActivityLog::with('user')->latest();
+
+        // If regular admin, filter based on visibility settings
+        if (!$user->isSuperAdmin()) {
+            $visibleTypes = \App\Models\PlatformSetting::get('admin_notification_visibility', ['booking_request', 'booking_approval', 'booking_rejection']);
+            $query->whereIn('type', $visibleTypes);
+        }
+
+        $logs = $query->take(20)->get();
+        
+        $formattedLogs = $logs->map(function($log) {
+            $data = $log->data;
+            $type = $log->type;
+            
+            // Default styling
+            $status = ucfirst(str_replace('_', ' ', $type));
+            $colorClass = 'bg-jack-grey text-charcoal';
+            $icon = 'activity';
+
+            // Custom formatting based on type
+            if (str_contains($type, 'booking')) {
+                $icon = str_contains($type, 'book') ? 'book' : 'table';
+                if ($type === 'booking_request') $colorClass = 'bg-amber/20 text-amber';
+                if (in_array($type, ['booking_approval', 'booking_handover'])) $colorClass = 'bg-green-100 text-green-700';
+                if ($type === 'booking_rejection') $colorClass = 'bg-crimson/10 text-crimson';
+            } elseif (in_array($type, ['login', 'logout'])) {
+                $icon = 'user';
+                $colorClass = $type === 'login' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500';
+            } elseif (in_array($type, ['promotion', 'demotion', 'permission_change'])) {
+                $icon = 'shield';
+                $colorClass = 'bg-purple-100 text-purple-700';
             }
 
-            $statusLabel = match($booking->status) {
-                'pending' => 'New Request',
-                'approved' => 'Approved',
-                'rejected' => 'Rejected',
-                'out' => 'Issued',
-                'handover_pending' => 'Returning',
-                default => ucfirst($booking->status)
-            };
-
             return [
-                'id' => $booking->id,
-                'resource_name' => $resourceName,
-                'resource_type' => $resourceType,
-                'user_name' => $booking->user->name,
-                'status' => $statusLabel,
-                'raw_status' => $booking->status,
-                'time' => $booking->updated_at->format('h:i A'),
-                'date' => $booking->updated_at->isToday() ? 'Today' : $booking->updated_at->format('M d'),
-                'ago' => $booking->updated_at->diffForHumans()
+                'id' => $log->id,
+                'message' => $log->message,
+                'user_name' => $log->user->name ?? 'System',
+                'type' => $type,
+                'icon' => $icon,
+                'status_label' => $status,
+                'color_class' => $colorClass,
+                'time' => $log->created_at->format('h:i A'),
+                'date' => $log->created_at->isToday() ? 'Today' : $log->created_at->format('M d'),
+                'ago' => $log->created_at->diffForHumans(),
+                'details' => $data
             ];
         });
 
-        return response()->json($formattedNotifications);
-    }
-
-    private function getRecentNotificationsData()
-    {
-        return \App\Models\Booking::with(['bookable', 'user'])
-            ->whereIn('status', ['pending', 'approved', 'rejected', 'out', 'handover_pending'])
-            ->latest('updated_at')
-            ->take(10)
-            ->get();
+        return response()->json($formattedLogs);
     }
 }
 

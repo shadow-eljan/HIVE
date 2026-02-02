@@ -52,19 +52,46 @@ class BookingApprovalController extends Controller
         }
 
         $booking->update(['status' => 'approved']);
+
+        \App\Models\ActivityLog::log('booking_approval', 'Booking request approved', [
+            'booking_id' => $booking->id,
+            'member_name' => $booking->user->name
+        ]);
         return back()->with('success', 'Booking approved successfully.');
     }
 
     public function handover(Booking $booking)
     {
         // Stage 2: Physical checkout
+        
+        // If it's a book, decrement stock
+        if ($booking->bookable_type === \App\Models\Book::class) {
+            $book = $booking->bookable;
+            if ($book->stock > 0) {
+                $book->decrement('stock');
+            } else {
+                return back()->with('error', 'Cannot handover: Book is out of stock.');
+            }
+        }
+
         $booking->update(['status' => 'out']);
-        return back()->with('success', 'Physical handover confirmed. Asset is now marked as OUT.');
+
+        \App\Models\ActivityLog::log('booking_handover', 'Resource handed over to member', [
+            'booking_id' => $booking->id,
+            'member_name' => $booking->user->name
+        ]);
+        
+        return back()->with('success', 'Handover confirmed. Status updated to: OUT');
     }
 
     public function reject(Booking $booking)
     {
         $booking->update(['status' => 'rejected']);
+
+        \App\Models\ActivityLog::log('booking_rejection', 'Booking request rejected', [
+            'booking_id' => $booking->id,
+            'member_name' => $booking->user->name
+        ]);
         return back()->with('success', 'Booking rejected successfully.');
     }
 
@@ -101,7 +128,43 @@ class BookingApprovalController extends Controller
             fclose($file);
         };
 
-        return response()->stream($callback, 200, $headers);
+    }
+
+    public function returns(Request $request)
+    {
+        $bookings = Booking::with('user', 'bookable')
+            ->where('bookable_type', \App\Models\Book::class)
+            ->where('status', 'out')
+            ->orderBy('end_time')
+            ->paginate(15);
+
+        return view('admin.returns', compact('bookings'));
+    }
+
+    public function confirmReturn(Booking $booking)
+    {
+        if ($booking->status !== 'out') {
+            return back()->with('error', 'Only assets marked as OUT can be returned.');
+        }
+
+        $fine = $booking->calculateFine();
+        
+        $booking->update([
+            'status' => 'completed',
+            'fine_amount' => $fine
+        ]);
+
+        // Increment stock back
+        if ($booking->bookable_type === \App\Models\Book::class) {
+            $booking->bookable->increment('stock');
+        }
+
+        $msg = 'Return confirmed successfully.';
+        if ($fine > 0) {
+            $msg .= " Fine recorded: NPR $fine.";
+        }
+
+        return back()->with('success', $msg);
     }
 }
 

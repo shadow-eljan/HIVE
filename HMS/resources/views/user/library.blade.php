@@ -1,6 +1,6 @@
 @extends('layouts.user')
 
-@section('title', 'Library Catalog - HMS Platform')
+@section('title', 'Library Resources - HMS Platform')
 
 @section('content')
 <div class="p-8" x-data="{ 
@@ -70,7 +70,8 @@
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json'
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
                 },
                 body: JSON.stringify({
                     date: this.startDate,
@@ -91,9 +92,16 @@
                 const book = this.books.find(b => b.id === this.selectedBook);
                 if (book) book.is_pending = true;
             } else {
-                window.dispatchEvent(new CustomEvent('notify', { 
-                    detail: { message: data.error || 'Request failed', type: 'error' } 
-                }));
+                if (data.redirect_to_profile) {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: data.error, type: 'error' } 
+                    }));
+                    setTimeout(() => window.location.href = "{{ route('profile.show') }}", 2000);
+                } else {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: data.error || 'Request failed', type: 'error' } 
+                    }));
+                }
             }
         } catch (error) {
             window.dispatchEvent(new CustomEvent('notify', { 
@@ -107,7 +115,7 @@
         <div class="mb-10">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div>
-                    <h1 class="text-4xl font-black text-charcoal mb-2 tracking-tighter">Library Catalog</h1>
+                    <h1 class="text-4xl font-black text-charcoal mb-2 tracking-tighter">Library Resources</h1>
                     <div class="flex items-center gap-2 text-gray-500 font-medium">
                         <span class="w-2 h-2 bg-amber rounded-full"></span>
                         <p>Browse and request physical holdings from our collection.</p>

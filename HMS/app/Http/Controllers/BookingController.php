@@ -20,6 +20,16 @@ class BookingController extends Controller
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
         
+        // Hard Cap: Operating Hours 8 AM - 6 PM
+        $openTime = $start->copy()->setTime(8, 0, 0);
+        $closeTime = $start->copy()->setTime(18, 0, 0);
+        $end = $start->copy()->addMinutes((int)$request->duration);
+
+        if ($start->lt($openTime) || $end->gt($closeTime)) {
+            $msg = 'Bookings are only allowed between 8:00 AM and 6:00 PM.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+        
         // Hard Cap: Within 7 days of current time
         if ($start->diffInDays(now()) > 7) {
             $msg = 'You can only book within 7 days of the current time.';
@@ -84,6 +94,16 @@ class BookingController extends Controller
         ]);
 
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
+
+        // Hard Cap: Operating Hours 8 AM - 6 PM
+        $openTime = $start->copy()->setTime(8, 0, 0);
+        $closeTime = $start->copy()->setTime(18, 0, 0);
+        $end = $start->copy()->addMinutes((int)$request->duration);
+
+        if ($start->lt($openTime) || $end->gt($closeTime)) {
+            $msg = 'Bookings are only allowed between 8:00 AM and 6:00 PM.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
 
         // Hard Cap: Within 7 days of current time
         if ($start->diffInDays(now()) > 7) {
@@ -152,7 +172,15 @@ class BookingController extends Controller
 
     public function bookBook(Request $request, Book $book)
     {
-        $request->validate([
+        // Hard Cap: Phone number required
+    if (!$request->user()->phone) {
+        $msg = 'Please update your profile with a phone number to borrow books.';
+        return $request->ajax() 
+            ? response()->json(['error' => $msg, 'redirect_to_profile' => true], 422) 
+            : redirect()->route('profile.show')->with('error', $msg);
+    }
+
+    $request->validate([
             'date'       => ['required', 'date', 'after_or_equal:today'],
             'end_date'   => ['required', 'date', 'after:date'],
             'start_time' => ['required'],

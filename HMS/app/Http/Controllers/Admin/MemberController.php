@@ -40,6 +40,12 @@ class MemberController extends Controller
             'role' => 'admin',
             'permissions' => ['can_approve_bookings', 'can_manage_inventory', 'can_manage_tables']
         ]);
+
+        \App\Models\ActivityLog::log('promotion', 'User promoted to Admin status', [
+            'target_user_id' => $user->id,
+            'target_user_name' => $user->name
+        ]);
+
         return back()->with('success', 'User promoted to Admin with default permissions successfully.');
     }
 
@@ -59,6 +65,12 @@ class MemberController extends Controller
         }
 
         $user->update(['role' => 'member', 'permissions' => null]);
+
+        \App\Models\ActivityLog::log('demotion', 'User demoted to Member status', [
+            'target_user_id' => $user->id,
+            'target_user_name' => $user->name
+        ]);
+
         return back()->with('success', 'User demoted to Member successfully.');
     }
 
@@ -144,6 +156,7 @@ class MemberController extends Controller
             'can_manage_inventory' => 'Manage Library Inventory',
             'can_manage_tables' => 'Manage Coworking Tables',
             'can_approve_bookings' => 'Approve/Reject Bookings',
+            'can_view_profiles' => 'View Member Profiles',
         ];
 
         return view('admin.member-permissions', compact('user', 'availablePermissions'));
@@ -162,7 +175,26 @@ class MemberController extends Controller
         $permissions = $request->input('permissions', []);
         $user->update(['permissions' => $permissions]);
 
+        \App\Models\ActivityLog::log('permission_change', 'Admin permissions updated', [
+            'target_user_id' => $user->id,
+            'target_user_name' => $user->name,
+            'new_permissions' => $permissions
+        ]);
+
         return redirect()->route('admin.members')->with('success', 'Permissions updated successfully.');
+    }
+
+    public function show(User $user)
+    {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
+        // Check permissions
+        if (!$authUser->isSuperAdmin() && !$authUser->hasPermission('can_view_profiles')) {
+            abort(403, 'Unauthorized');
+        }
+
+        return view('admin.user-profile', compact('user'));
     }
 
     public function viewHistory(User $user)
@@ -178,5 +210,21 @@ class MemberController extends Controller
         $bookings = $user->bookings()->with('bookable')->latest()->paginate(20);
         
         return view('admin.user-history', compact('user', 'bookings'));
+    }
+
+    public function saveSettings(Request $request)
+    {
+        /** @var \App\Models\User $authUser */
+        $authUser = Auth::user();
+
+        if (!$authUser->isSuperAdmin()) {
+            abort(403, 'Unauthorized');
+        }
+
+        if ($request->has('admin_notification_visibility')) {
+            \App\Models\PlatformSetting::set('admin_notification_visibility', $request->input('admin_notification_visibility'));
+        }
+
+        return back()->with('success', 'Platform settings updated successfully.');
     }
 }

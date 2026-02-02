@@ -12,7 +12,17 @@
                     <span class="text-3xl font-bold text-white">H</span>
                 </div>
                 <h2 class="text-3xl font-bold text-charcoal mb-2">Secure Entrance</h2>
-                <p class="text-gray-600 text-sm">Use your Google Workspace account to access the HMS platform.</p>
+                <p class="text-gray-600 text-sm mb-6">Use your Google Workspace account to access the HMS platform.</p>
+
+                <!-- Restriction Alert -->
+                <div class="bg-amber/10 border border-amber/30 p-4 rounded-xl flex items-center gap-3 text-left">
+                    <svg class="w-5 h-5 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                    <p class="text-[11px] text-amber-800 font-bold uppercase tracking-tight leading-relaxed">
+                        Notice: Access restricted to <span class="text-charcoal underline">@cps.edu.np</span> or <span class="text-charcoal underline">@techspire.edu.np</span> emails only.
+                    </p>
+                </div>
             </div>
 
             <!-- Login Options -->

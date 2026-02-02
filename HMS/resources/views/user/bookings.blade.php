@@ -1,6 +1,6 @@
 @extends('layouts.user')
 
-@section('title', 'Co-working Tables - HMS Platform')
+@section('title', 'Co-working Space - HMS Platform')
 
 @section('content')
 <div class="p-8">
@@ -10,6 +10,50 @@
             <h1 class="text-3xl font-bold text-charcoal mb-2">Co-working Space</h1>
             <p class="text-gray-600">Browse real-time table availability for focused personal work spacing.</p>
         </div>
+
+        <!-- Availability Checker -->
+        <form method="GET" action="{{ route('user.bookings') }}" class="mb-12 bg-white p-8 rounded-[2rem] shadow-xl shadow-gray-200/40 border border-gray-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                <svg class="w-32 h-32 text-amber" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+            </div>
+            
+            <div class="relative z-10">
+                <h2 class="text-lg font-black text-charcoal uppercase tracking-tighter mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    Check Availability
+                </h2>
+                
+                @if(isset($warning))
+                <div class="mb-6 p-4 bg-red-50 border border-red-100 rounded-2xl flex items-start gap-3">
+                    <svg class="w-5 h-5 text-red-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <p class="text-xs font-bold text-red-600 leading-relaxed">{{ $warning }}</p>
+                </div>
+                @endif
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Date</label>
+                        <input type="date" name="date" value="{{ $date }}" class="w-full px-5 py-4 bg-jack-grey border-2 border-transparent rounded-2xl font-bold text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Start Time</label>
+                        <input type="time" name="start_time" value="{{ $startTime }}" class="w-full px-5 py-4 bg-jack-grey border-2 border-transparent rounded-2xl font-bold text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black text-gray-400 uppercase tracking-widest ml-2">Duration</label>
+                        <select name="duration" class="w-full px-5 py-4 bg-jack-grey border-2 border-transparent rounded-2xl font-bold text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                            <option value="15" @selected($duration == 15)>15 Minutes</option>
+                            <option value="30" @selected($duration == 30)>30 Minutes</option>
+                            <option value="60" @selected($duration == 60)>1 Hour</option>
+                            <option value="120" @selected($duration == 120)>2 Hours</option>
+                            <option value="180" @selected($duration == 180)>3 Hours</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-4 bg-charcoal text-white rounded-2xl font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-lg active:scale-95 flex items-center justify-center gap-2">
+                        Find Slots
+                    </button>
+                </div>
+            </div>
+        </form>
 
 
         <!-- Hub Cards Grid -->
@@ -21,9 +65,9 @@
                 selectedSeatNum: null,
                 bookingType: 'seat',
                 bookingStep: 1,
-                date: '{{ date('Y-m-d') }}',
-                startTime: '09:00',
-                duration: '60',
+                date: '{{ $date }}',
+                startTime: '{{ $startTime }}',
+                duration: '{{ $duration }}',
 
                 async submitBooking() {
                     let url = this.bookingType === 'table' ? `/tables/${this.selectedTable}/book` : `/seats/${this.selectedSeat}/book`;
@@ -36,7 +80,8 @@
                             headers: {
                                 'Content-Type': 'application/json',
                                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                                'Accept': 'application/json'
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
                             },
                             body: JSON.stringify({
                                 date: this.date,
@@ -203,7 +248,7 @@
                                 <div class="bg-amber/10 border border-amber/30 p-4 rounded-xl mb-8 flex items-center gap-3">
                                     <svg class="w-5 h-5 text-amber-800 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                                     <p class="text-[10px] text-amber-800 font-black leading-relaxed uppercase tracking-tight">
-                                        CRITICAL: This operation reserves all 6 working stations.
+                                        CRITICAL: This operation reserves all 6 working seats.
                                     </p>
                                 </div>
                             </template>

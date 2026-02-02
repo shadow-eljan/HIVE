@@ -13,7 +13,9 @@ class BookBrowseController extends Controller
 
 
         foreach ($books as $book) {
-            $activeBookings = $book->bookings->whereIn('status', ['approved', 'out', 'handover_pending'])->count();
+            // Only count approved/pending handover as "active" reservations that hold stock
+            // "out" items have already decremented the stock column in the DB
+            $activeBookings = $book->bookings->whereIn('status', ['approved', 'handover_pending'])->count();
             $book->remaining_stock = max(0, $book->stock - $activeBookings);
         }
 

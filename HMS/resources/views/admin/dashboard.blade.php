@@ -7,7 +7,7 @@
     <div class="max-w-7xl mx-auto">
         <!-- Header -->
         <div class="mb-12">
-            <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Admin Dashboard</h1>
+            <h1 class="text-4xl font-black text-charcoal tracking-loose mb-2">Admin Dashboard</h1>
             <p class="text-gray-500 font-medium italic">Real-time platform telemetry and administrative control center.</p>
         </div>
 
@@ -22,7 +22,7 @@
                     <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Active Requests</span>
                 </div>
                 <div class="text-4xl font-black text-charcoal mb-4 tracking-tighter">{{ sprintf('%02d', $pendingBookingsCount) }}</div>
-                <a href="{{ route('admin.bookings') }}" class="text-[10px] font-black text-amber uppercase tracking-widest hover:underline italic">Operational Review →</a>
+                <a href="{{ route('admin.bookings') }}" class="text-[10px] font-medium text-amber tracking-widest hover:underline ">Operational Review →</a>
             </div>
 
             <!-- Total Tables -->
@@ -34,7 +34,7 @@
                     <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Hub Infrastructure</span>
                 </div>
                 <div class="text-4xl font-black text-charcoal mb-4 tracking-tighter">{{ sprintf('%02d', $totalTables) }}</div>
-                <a href="{{ route('admin.tables') }}" class="text-[10px] font-black text-amber uppercase tracking-widest hover:underline italic">Infrastructure Map →</a>
+                <a href="{{ route('admin.tables') }}" class="text-[10px] font-medium text-amber tracking-widest hover:underline">Infrastructure Map →</a>
             </div>
 
             <!-- Total Books -->
@@ -46,7 +46,7 @@
                     <span class="text-[10px] font-black text-gray-400 uppercase tracking-widest">Global Assets</span>
                 </div>
                 <div class="text-4xl font-black text-charcoal mb-4 tracking-tighter">{{ sprintf('%02d', $totalBooks) }}</div>
-                <a href="{{ route('admin.books') }}" class="text-[10px] font-black text-amber uppercase tracking-widest hover:underline italic">Asset Ledger →</a>
+                <a href="{{ route('admin.books') }}" class="text-[10px] font-medium text-amber tracking-widest hover:underline">Library Inventory →</a>
             </div>
         </div>
 
@@ -124,31 +124,33 @@
                             <div class="flex items-center justify-between p-4 bg-jack-grey rounded-2xl border border-gray-50 group transition-all duration-300 hover:border-amber hover:shadow-md">
                                 <div class="flex items-center gap-3">
                                     <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-charcoal transition-colors duration-300 group-hover:bg-amber group-hover:text-white shadow-sm">
-                                        <!-- Book Icon -->
-                                        <template x-if="alert.resource_type === 'Book'">
+                                        <!-- Resource Icons -->
+                                        <template x-if="alert.icon === 'book'">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
                                         </template>
-                                        <!-- Seat Icon -->
-                                        <template x-if="alert.resource_type !== 'Book'">
+                                        <template x-if="alert.icon === 'table'">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 21h6l-.75-4M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                        </template>
+                                        <template x-if="alert.icon === 'user'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                        </template>
+                                        <template x-if="alert.icon === 'shield'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                                        </template>
+                                        <template x-if="alert.icon === 'activity'">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                                         </template>
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter truncate" x-text="alert.resource_name"></div>
+                                        <div class="text-[10px] font-black text-charcoal uppercase tracking-tighter truncate" x-text="alert.message"></div>
                                         <div class="text-[9px] font-bold text-gray-400 uppercase tracking-widest truncate" x-text="alert.user_name"></div>
                                     </div>
                                 </div>
-                                <div class="text-right ml-4">
-                                    <div class="inline-block px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-widest mb-1"
-                                         :class="{
-                                            'bg-amber/20 text-amber': alert.raw_status === 'pending',
-                                            'bg-green-100 text-green-700': alert.raw_status === 'approved' || alert.raw_status === 'out',
-                                            'bg-crimson/10 text-crimson': alert.raw_status === 'rejected',
-                                            'bg-charcoal text-white': alert.raw_status === 'handover_pending'
-                                         }"
-                                         x-text="alert.status"></div>
+                                <div class="text-right ml-4 shrink-0">
+                                    <div class="inline-block px-2 py-0.5 rounded-full text-[7px] font-black uppercase tracking-widest mb-1 shadow-sm"
+                                         :class="alert.color_class"
+                                         x-text="alert.status_label"></div>
                                     <div class="text-[8px] font-black text-gray-400 uppercase block" x-text="alert.time"></div>
-                                    <div class="text-[7px] font-bold text-gray-300 uppercase block" x-text="alert.date"></div>
                                 </div>
                             </div>
                         </template>

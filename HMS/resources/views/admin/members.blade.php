@@ -91,7 +91,16 @@
                                 <a href="{{ route('admin.members.permissions', $admin) }}" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-green-500 hover:text-white transition group-hover:shadow-md" title="Manage Permissions">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                                 </a>
-                                <form action="{{ route('admin.members.demote', $admin) }}" method="POST">
+                                 <form action="{{ route('admin.members.demote', $admin) }}" method="POST"
+                                      @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
+                                          detail: { 
+                                              title: 'Demote Administrator', 
+                                              message: 'Are you sure you want to strip this user of all administrative privileges?', 
+                                              confirmText: 'Demote Now',
+                                              type: 'danger',
+                                              onConfirm: () => $el.submit() 
+                                          } 
+                                      }))">
                                     @csrf
                                     <button type="submit" class="p-3 bg-jack-grey rounded-xl text-crimson hover:bg-crimson hover:text-white transition group-hover:shadow-md" title="Demote to Member">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
@@ -135,13 +144,31 @@
                             </td>
                             <td class="px-8 py-5 text-right flex justify-end gap-2">
                                 @if(auth()->user()->isSuperAdmin())
-                                <form action="{{ route('admin.members.promote', $member) }}" method="POST">
+                                 <form action="{{ route('admin.members.promote', $member) }}" method="POST"
+                                      @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
+                                          detail: { 
+                                              title: 'Promote to Admin', 
+                                              message: 'Grant this member full administrative access to the platform tools?', 
+                                              confirmText: 'Promote Member',
+                                              type: 'confirm',
+                                              onConfirm: () => $el.submit() 
+                                          } 
+                                      }))">
                                     @csrf
                                     <button type="submit" class="p-3 bg-jack-grey rounded-xl text-amber hover:bg-amber hover:text-charcoal transition group-hover:shadow-md" title="Promote to Admin">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                                     </button>
                                 </form>
-                                <form action="{{ route('admin.members.destroy', $member) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this member?')">
+                                 <form action="{{ route('admin.members.destroy', $member) }}" method="POST" 
+                                      @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
+                                          detail: { 
+                                              title: 'Delete Member', 
+                                              message: 'Warning: This action will permanently remove this member account and all associated history. Proceed with caution?', 
+                                              confirmText: 'Delete Permanently',
+                                              type: 'danger',
+                                              onConfirm: () => $el.submit() 
+                                          } 
+                                      }))">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="p-3 bg-jack-grey rounded-xl text-crimson hover:bg-crimson hover:text-white transition group-hover:shadow-md">
@@ -149,7 +176,12 @@
                                     </button>
                                 </form>
                                 @endif
-                                <a href="{{ route('admin.members.history', $member) }}" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-amber transition group-hover:shadow-md">
+                                @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('can_view_profiles'))
+                                <a href="{{ route('admin.members.show', $member) }}" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-amber transition group-hover:shadow-md mr-1" title="View Profile">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                                </a>
+                                @endif
+                                <a href="{{ route('admin.members.history', $member) }}" class="p-3 bg-jack-grey rounded-xl text-charcoal hover:bg-amber transition group-hover:shadow-md" title="View History">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                                 </a>
                             </td>
@@ -159,6 +191,55 @@
                 </table>
             </div>
         </div>
+        <!-- System Settings (Super Admin Only) -->
+        @if(auth()->user()->isSuperAdmin())
+        <div class="mt-16 pt-12 border-t border-gray-200">
+            <h2 class="text-2xl font-black text-charcoal mb-8 flex items-center tracking-tighter">
+                <svg class="w-6 h-6 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Platform Controls
+            </h2>
+
+            <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                <form action="{{ route('admin.settings.save') }}" method="POST">
+                    @csrf
+                    <div>
+                        <h3 class="text-sm font-black text-charcoal uppercase tracking-widest mb-6">Dashboard Notification Visibility (for Admins)</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            @php
+                                $visibility = \App\Models\PlatformSetting::get('admin_notification_visibility', ['booking_request', 'booking_approval', 'booking_rejection']);
+                                $types = [
+                                    'booking_request' => 'New Booking Requests',
+                                    'booking_approval' => 'Booking Approvals',
+                                    'booking_rejection' => 'Booking Rejections',
+                                    'booking_handover' => 'Resource Handovers',
+                                    'login' => 'User Logins',
+                                    'logout' => 'User Logouts',
+                                    'promotion' => 'User Promotions',
+                                    'demotion' => 'User Demotions',
+                                    'permission_change' => 'Permission Updates'
+                                ];
+                            @endphp
+
+                            @foreach($types as $type => $label)
+                            <label class="flex items-center p-4 bg-jack-grey rounded-2xl cursor-pointer hover:bg-amber/10 transition group">
+                                <input type="checkbox" name="admin_notification_visibility[]" value="{{ $type }}" 
+                                       class="w-5 h-5 rounded-lg border-gray-300 text-charcoal focus:ring-amber focus:ring-offset-0"
+                                       {{ in_array($type, $visibility) ? 'checked' : '' }}>
+                                <span class="ml-4 text-xs font-bold text-gray-500 uppercase tracking-tight group-hover:text-charcoal">{{ $label }}</span>
+                            </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex justify-end">
+                        <button type="submit" class="px-8 py-4 bg-charcoal text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl active:scale-95">
+                            Update Platform Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        @endif
     </div>
 </div>
 @endsection

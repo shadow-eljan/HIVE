@@ -6,13 +6,13 @@
     <title>@yield('title', 'HMS Platform')</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+                        sans: ['Poppins', 'ui-sans-serif', 'system-ui'],
                     },
                     colors: {
                         'crimson': '#DC142C',
@@ -26,7 +26,7 @@
     </script>
     <style>
         html { font-size: 90%; }
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Poppins', sans-serif; }
     </style>
 </head>
 <body class="bg-jack-grey">

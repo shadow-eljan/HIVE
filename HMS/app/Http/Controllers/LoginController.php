@@ -26,6 +26,8 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
+            
+            \App\Models\ActivityLog::log('login', 'User logged into the platform');
 
             if ($request->user()->isAdmin()) {
                 return redirect()->intended(route('admin.dashboard'));
@@ -40,6 +42,7 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        \App\Models\ActivityLog::log('logout', 'User logged out of the platform');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -66,13 +69,24 @@ class LoginController extends Controller
     {
         try {
             $googleUser = Socialite::driver('google')->user();
+            $email = $googleUser->getEmail();
+            
+            // Restricted Domains logic
+            $allowedDomains = ['cps.edu.np', 'techspire.edu.np'];
+            $domain = substr(strrchr($email, "@"), 1);
+            
+            if (!in_array($domain, $allowedDomains)) {
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Only @cps.edu.np or @techspire.edu.np accounts are allowed.',
+                ]);
+            }
 
-            $user = User::where('email', $googleUser->getEmail())->first();
+            $user = User::where('email', $email)->first();
 
             if (!$user) {
-                $role = ($googleUser->getEmail() === 'anush.maharjans24@cps.edu.np') ? 'super_admin' : 'member';
+                $role = ($email === 'anush.maharjans24@cps.edu.np') ? 'super_admin' : 'member';
                 $user = User::create([
-                    'email' => $googleUser->getEmail(),
+                    'email' => $email,
                     'name' => $googleUser->getName(),
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
@@ -81,14 +95,15 @@ class LoginController extends Controller
                     'status' => 'active'
                 ]);
             } else {
+                // IMPORTANT: Do not update 'name' here to avoid overwriting user edits
                 $user->update([
-                    'name' => $googleUser->getName(),
                     'google_id' => $googleUser->getId(),
                     'avatar' => $googleUser->getAvatar(),
                 ]);
             }
 
             Auth::login($user);
+            \App\Models\ActivityLog::log('login', 'User logged in via Google Workspace');
 
             $request->session()->regenerate();
 

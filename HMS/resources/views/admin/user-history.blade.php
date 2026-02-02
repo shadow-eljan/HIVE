@@ -11,11 +11,11 @@
             </a>
             <div>
                 <h1 class="text-4xl font-black text-charcoal tracking-tighter">Activity History</h1>
-                <p class="text-gray-500 font-medium tracking-tight">Viewing platform interactions for <span class="text-charcoal font-black">{{ $user->name }}</span> ({{ $user->email }})</p>
+                <p class="text-gray-500 font-medium tracking-tight">Viewing platform interactions for <span class="text-charcoal font-black">{{ $user->name }}</span></p>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                 <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Total Records</div>
                 <div class="text-3xl font-black text-charcoal">{{ $bookings->total() }}</div>
@@ -23,6 +23,12 @@
             <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
                 <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Member Since</div>
                 <div class="text-3xl font-black text-charcoal text-sm">{{ $user->created_at->format('M d, Y') }}</div>
+            </div>
+             <div class="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+                <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2">Current Status</div>
+                <span class="px-2 py-1 rounded text-[10px] font-black uppercase tracking-widest {{ $user->status !== 'inactive' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600' }}">
+                    {{ $user->status ?? 'Active' }}
+                </span>
             </div>
         </div>
 

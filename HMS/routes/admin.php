@@ -15,9 +15,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     
     // Booking Approval Management
     Route::get('/bookings', [BookingApprovalController::class, 'index'])->name('bookings');
+    Route::get('/returns', [BookingApprovalController::class, 'returns'])->name('returns'); // New page
     Route::post('bookings/{booking}/approve', [BookingApprovalController::class, 'approve'])->name('bookings.approve');
     Route::post('bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
     Route::post('bookings/{booking}/handover', [BookingApprovalController::class, 'handover'])->name('bookings.handover');
+    Route::post('bookings/{booking}/return', [BookingApprovalController::class, 'confirmReturn'])->name('bookings.return'); // New action
     Route::get('export/bookings', [BookingApprovalController::class, 'exportCsv'])->name('export.bookings');
     
     // Coworking Table Management
@@ -47,6 +49,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/members/{user}/grant-permission', [MemberController::class, 'grantPermission'])->name('members.grant-permission');
     Route::post('/members/{user}/revoke-permission', [MemberController::class, 'revokePermission'])->name('members.revoke-permission');
     
-    // User History (requires super_admin or permission)
+    // User History & Profile (requires super_admin or permission)
     Route::get('/members/{user}/history', [MemberController::class, 'viewHistory'])->name('members.history');
+    Route::get('/members/{user}/profile', [MemberController::class, 'show'])->name('members.show');
+    Route::post('settings/save', [MemberController::class, 'saveSettings'])->name('settings.save');
 });

@@ -9,10 +9,10 @@
         <div class="flex justify-between items-end mb-12">
             <div>
                 <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Library Inventory</h1>
-                <p class="text-gray-500 font-medium italic">Manage book catalog and track high-value physical holdings.</p>
+                <p class="text-gray-500 font-medium italic">Manage book library and track physical holdings.</p>
             </div>
             <button @click="openCreate()" class="px-8 py-4 bg-charcoal text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-xl active:scale-95">
-                + CATALOG NEW ASSET
+                + Add Book 
             </button>
         </div>
 
