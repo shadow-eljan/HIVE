@@ -3,113 +3,131 @@
 @section('title', 'Library Resources - HMS Platform')
 
 @section('content')
-<div class="p-8" x-data="{ 
-    search: '', 
-    authorFilter: '', 
-    alphaFilter: '', 
-    statusFilter: '',
-    borrowModal: false,
-    selectedBook: null,
-    selectedBookTitle: '',
-    selectedBookAuthor: '',
-    borrowStep: 1,
-    startDate: '{{ date('Y-m-d') }}',
-    endDate: '{{ date('Y-m-d', strtotime('+7 days')) }}',
+@php
+    $booksJson = $books->map(function($book) use ($userBookings) {
+        $isPending = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'pending')->first();
+        $isApproved = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'approved')->first();
+        $currentBookingId = $isPending ? $isPending->id : ($isApproved ? $isApproved->id : null);
 
-    get filteredBooks() {
-        let filtered = this.books.filter(book => {
-            const matchesSearch = book.title.toLowerCase().includes(this.search.toLowerCase()) || 
-                                 book.author.toLowerCase().includes(this.search.toLowerCase());
-            const matchesAuthor = !this.authorFilter || book.author.toLowerCase().includes(this.authorFilter.toLowerCase());
-            const matchesAlpha = !this.alphaFilter || book.title.startsWith(this.alphaFilter);
-            const matchesStatus = !this.statusFilter || 
-                                 (this.statusFilter === 'available' ? !book.is_out : book.is_out);
-            
-            return matchesSearch && matchesAuthor && matchesAlpha && matchesStatus;
-        });
+        return [
+            'id' => $book->id,
+            'title' => $book->title ?? 'Untitled',
+            'author' => $book->author ?? 'Unknown Author',
+            'is_pending' => (bool)$isPending,
+            'is_approved' => (bool)$isApproved,
+            'booking_id' => $currentBookingId,
+            'cover_image' => $book->cover_image,
+            'stock' => $book->remaining_stock,
+            'is_out' => $book->remaining_stock <= 0,
+        ];
+    });
 
-        if (this.alphaFilter === 'AZ') filtered.sort((a, b) => a.title.localeCompare(b.title));
-        else if (this.alphaFilter === 'ZA') filtered.sort((a, b) => b.title.localeCompare(a.title));
-        
-        return filtered;
-    },
+    $defaultStartDate = date('Y-m-d');
+    $defaultEndDate = date('Y-m-d', strtotime('+7 days'));
+@endphp
 
-    books: [
-        @foreach($books as $book)
-        {
-            id: {{ $book->id }},
-            title: '{{ addslashes($book->title) }}',
-            author: '{{ addslashes($book->author) }}',
-            @php
-                $isPending = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'pending')->first();
-                $isApproved = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'approved')->first();
-                $currentBookingId = $isPending ? $isPending->id : ($isApproved ? $isApproved->id : null);
-            @endphp
-            is_pending: {{ $isPending ? 'true' : 'false' }},
-            is_approved: {{ $isApproved ? 'true' : 'false' }},
-            booking_id: {{ $currentBookingId ?? 'null' }},
-            cover_image: '{{ $book->cover_image }}',
-            stock: {{ $book->remaining_stock }},
-            is_out: {{ $book->remaining_stock <= 0 ? 'true' : 'false' }}
-        },
-        @endforeach
-    ],
+<script>
+    function libraryComponent() {
+        return {
+            search: '', 
+            authorFilter: '', 
+            alphaFilter: '', 
+            statusFilter: '',
+            borrowModal: false,
+            selectedBook: null,
+            selectedBookTitle: '',
+            selectedBookAuthor: '',
+            borrowStep: 1,
+            startDate: @json($defaultStartDate),
+            durationDays: 7,
+            books: @json($booksJson),
 
-    openBorrow(book) {
-        this.selectedBook = book.id;
-        this.selectedBookTitle = book.title;
-        this.selectedBookAuthor = book.author;
-        this.borrowStep = 1;
-        this.borrowModal = true;
-    },
+            get filteredBooks() {
+                let filtered = this.books.filter(book => {
+                    const title = (book.title || '').toLowerCase();
+                    const author = (book.author || '').toLowerCase();
+                    const search = this.search.toLowerCase();
+                    
+                    const matchesSearch = title.includes(search) || author.includes(search);
+                    const matchesAuthor = !this.authorFilter || author.includes(this.authorFilter.toLowerCase());
+                    const matchesAlpha = !this.alphaFilter || (book.title || '').startsWith(this.alphaFilter);
+                    const matchesStatus = !this.statusFilter || 
+                                         (this.statusFilter === 'available' ? !book.is_out : book.is_out);
+                    
+                    return matchesSearch && matchesAuthor && matchesAlpha && matchesStatus;
+                });
 
-    async submitBorrow() {
-        try {
-            const response = await fetch(`/books/${this.selectedBook}/book`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    date: this.startDate,
-                    end_date: this.endDate,
-                    start_time: '09:00',
-                    end_time: '17:00'
-                })
-            });
+                if (this.alphaFilter === 'AZ') filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+                else if (this.alphaFilter === 'ZA') filtered.sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+                
+                return filtered;
+            },
 
-            const data = await response.json();
+            openBorrow(book) {
+                this.selectedBook = book.id;
+                this.selectedBookTitle = book.title;
+                this.selectedBookAuthor = book.author;
+                this.borrowStep = 1;
+                this.borrowModal = true;
+            },
 
-            if (response.ok) {
-                window.dispatchEvent(new CustomEvent('notify', { 
-                    detail: { message: data.success, type: 'success' } 
-                }));
-                this.borrowModal = false;
-                // Optionally update book status in UI without reload
-                const book = this.books.find(b => b.id === this.selectedBook);
-                if (book) book.is_pending = true;
-            } else {
-                if (data.redirect_to_profile) {
+            async submitBorrow() {
+                try {
+                    const response = await fetch(`/books/${this.selectedBook}/book`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            date: this.startDate,
+                            end_date: this.calculateEndDate(),
+                            start_time: '09:00',
+                            end_time: '17:00'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        window.dispatchEvent(new CustomEvent('notify', { 
+                            detail: { message: data.success, type: 'success' } 
+                        }));
+                        this.borrowModal = false;
+                        // Optionally update book status in UI without reload
+                        const book = this.books.find(b => b.id === this.selectedBook);
+                        if (book) book.is_pending = true;
+                    } else {
+                        if (data.redirect_to_profile) {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.error, type: 'error' } 
+                            }));
+                            setTimeout(() => window.location.href = '{{ route('profile.show') }}', 2000);
+                        } else {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.error || 'Request failed', type: 'error' } 
+                            }));
+                        }
+                    }
+                } catch (error) {
                     window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: data.error, type: 'error' } 
-                    }));
-                    setTimeout(() => window.location.href = "{{ route('profile.show') }}", 2000);
-                } else {
-                    window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: data.error || 'Request failed', type: 'error' } 
+                        detail: { message: 'Network error. Please try again.', type: 'error' } 
                     }));
                 }
+            },
+
+            calculateEndDate() {
+                const date = new Date(this.startDate);
+                date.setDate(date.getDate() + parseInt(this.durationDays));
+                return date.toISOString().split('T')[0];
             }
-        } catch (error) {
-            window.dispatchEvent(new CustomEvent('notify', { 
-                detail: { message: 'Network error. Please try again.', type: 'error' } 
-            }));
         }
     }
-}">
+</script>
+
+<div class="p-8" x-data="libraryComponent()">
     <div class="max-w-7xl mx-auto">
         <!-- Header & Filters -->
         <div class="mb-10">
@@ -197,7 +215,7 @@
                     </div>
 
                     <!-- Book Details -->
-                    <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-20">
+                    <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-40">
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-2">
                                 <span class="px-2 py-0.5 bg-jack-grey text-[9px] font-bold text-gray-500 rounded uppercase">Physical</span>
@@ -212,7 +230,7 @@
                         <div class="mt-auto pt-4">
                             <!-- Step 1: Request -->
                             <template x-if="!book.is_pending && !book.is_approved">
-                                <button @click="openBorrow(book)" 
+                                <button type="button" @click="openBorrow(book)" 
                                         :disabled="book.is_out"
                                         :class="book.is_out ? 'opacity-50 cursor-not-allowed bg-gray-200 text-gray-400' : 'bg-charcoal text-white hover:bg-amber hover:text-charcoal shadow-lg hover:shadow-amber/20'"
                                         class="w-full py-4 rounded-2xl text-xs font-black uppercase tracking-widest transition duration-300 active:scale-95 flex items-center justify-center gap-2">
@@ -344,12 +362,20 @@
                                            class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Expected Return Date</label>
-                                    <input type="date" name="end_date" x-model="endDate" 
-                                           class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Loan Duration</label>
+                                    <select x-model="durationDays" 
+                                            class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                        <option value="1">1 Day</option>
+                                        <option value="2">2 Days</option>
+                                        <option value="3">3 Days</option>
+                                        <option value="4">4 Days</option>
+                                        <option value="5">5 Days</option>
+                                        <option value="6">6 Days</option>
+                                        <option value="7" selected>1 Week (Max)</option>
+                                    </select>
                                     <div class="mt-4 p-4 bg-amber/5 rounded-2xl border border-amber/10 flex items-start gap-3">
                                         <svg class="w-5 h-5 text-amber mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Max 1 week loan. Requests limited to 7 days in advance.</p>
+                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Max 1 week loan. Return by <span x-text="calculateEndDate()"></span>.</p>
                                     </div>
                                 </div>
                             </div>

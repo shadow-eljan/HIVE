@@ -101,10 +101,21 @@
                             </td>
                             <td class="px-8 py-6">
                                 <div class="text-xs font-black text-charcoal">
-                                    {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
+                                <div class="text-xs font-black text-charcoal">
+                                    @if($booking->bookable_type === 'App\\Models\\Book')
+                                        {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} 
+                                        <span class="text-gray-400 mx-1">-</span> 
+                                        {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
+                                    @else
+                                        {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
+                                    @endif
                                 </div>
                                 <div class="text-[10px] font-bold text-gray-400">
-                                    THRU {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                    @if($booking->bookable_type === 'App\\Models\\Book')
+                                        {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }} DAYS
+                                    @else
+                                        THRU {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                    @endif
                                 </div>
                             </td>
                             <td class="px-8 py-6">

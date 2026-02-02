@@ -27,8 +27,8 @@
                 }
             @endphp',
             type: '{{ in_array($booking->bookable_type, [\App\Models\Seat::class, \App\Models\CoworkingTable::class]) ? 'Workspace' : 'Library' }}',
-            date: '{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}',
-            time: '{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}',
+            date: '{{ $booking->bookable_type === "App\\Models\\Book" ? \Carbon\Carbon::parse($booking->start_time)->format("M d") . " - " . \Carbon\Carbon::parse($booking->end_time)->format("M d, Y") : \Carbon\Carbon::parse($booking->start_time)->format("M d, Y") }}',
+            time: '{{ $booking->bookable_type === "App\\Models\\Book" ? (int)\Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) . " Days" : \Carbon\Carbon::parse($booking->start_time)->format("H:i") . " - " . \Carbon\Carbon::parse($booking->end_time)->format("H:i") }}',
             status: '{{ $booking->status }}',
             statusLabel: '{{ strtoupper($booking->status) }}'
         },

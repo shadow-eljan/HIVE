@@ -107,7 +107,7 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="text-[10px] font-black text-gray-500">
-                                {{ \Carbon\Carbon::parse($booking->start_time)->format('D, M d | H:i') }}
+                                {{ \Carbon\Carbon::parse($booking->start_time)->format('D, M d | H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                             </div>
                             <span class="px-3 py-1 text-[9px] font-black uppercase rounded-full
                                 {{ $booking->status == 'approved' ? 'bg-green-500 text-white' : ($booking->status == 'rejected' ? 'bg-crimson text-white' : 'bg-amber text-charcoal') }}">
@@ -146,7 +146,7 @@
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="text-[10px] font-black text-gray-500">
-                                Due {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
+                                {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
                             </div>
                             @php
                                 $statusColors = [
