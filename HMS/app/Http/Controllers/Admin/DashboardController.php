@@ -54,55 +54,32 @@ class DashboardController extends Controller
         /** @var \App\Models\User $user */
         $user = auth()->user();
         
-        $query = \App\Models\ActivityLog::with('user')->latest();
-
-        // If regular admin, filter based on visibility settings
-        if (!$user->isSuperAdmin()) {
-            $visibleTypes = \App\Models\PlatformSetting::get('admin_notification_visibility', ['booking_request', 'booking_approval', 'booking_rejection']);
-            $query->whereIn('type', $visibleTypes);
-        }
-
-        $logs = $query->take(20)->get();
+        $notifications = $user->notifications()->take(20)->get();
         
-        $formattedLogs = $logs->map(function($log) {
-            $data = $log->data;
-            $type = $log->type;
+        $formattedNotifications = $notifications->map(function($notification) {
+            $data = $notification->data;
+            $type = $data['type'] ?? 'info';
             
-            // Default styling
-            $status = ucfirst(str_replace('_', ' ', $type));
-            $colorClass = 'bg-jack-grey text-charcoal';
+            // Icon mapping
             $icon = 'activity';
-
-            // Custom formatting based on type
-            if (str_contains($type, 'booking')) {
-                $icon = str_contains($type, 'book') ? 'book' : 'table';
-                if ($type === 'booking_request') $colorClass = 'bg-amber/20 text-amber';
-                if (in_array($type, ['booking_approval', 'booking_handover'])) $colorClass = 'bg-green-100 text-green-700';
-                if ($type === 'booking_rejection') $colorClass = 'bg-crimson/10 text-crimson';
-            } elseif (in_array($type, ['login', 'logout'])) {
-                $icon = 'user';
-                $colorClass = $type === 'login' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500';
-            } elseif (in_array($type, ['promotion', 'demotion', 'permission_change'])) {
-                $icon = 'shield';
-                $colorClass = 'bg-purple-100 text-purple-700';
-            }
+            if (in_array($type, ['Seat', 'CoworkingTable'])) $icon = 'table';
+            if ($type === 'Book') $icon = 'book';
 
             return [
-                'id' => $log->id,
-                'message' => $log->message,
-                'user_name' => $log->user->name ?? 'System',
+                'id' => $notification->id,
+                'message' => $data['message'] ?? 'Notification',
+                'user_name' => $data['user_name'] ?? 'System',
                 'type' => $type,
                 'icon' => $icon,
-                'status_label' => $status,
-                'color_class' => $colorClass,
-                'time' => $log->created_at->format('h:i A'),
-                'date' => $log->created_at->isToday() ? 'Today' : $log->created_at->format('M d'),
-                'ago' => $log->created_at->diffForHumans(),
-                'details' => $data
+                'status_label' => 'REQUEST',
+                'color_class' => 'bg-amber/20 text-amber',
+                'time' => $notification->created_at->format('h:i A'),
+                'date' => $notification->created_at->isToday() ? 'Today' : $notification->created_at->format('M d'),
+                'ago' => $notification->created_at->diffForHumans(),
             ];
         });
 
-        return response()->json($formattedLogs);
+        return response()->json($formattedNotifications);
     }
 }
 

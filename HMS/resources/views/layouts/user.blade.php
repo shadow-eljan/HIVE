@@ -25,5 +25,6 @@
     </div>
     @include('components.confirm-modal')
     @include('components.toast')
+    @stack('scripts')
 </body>
 </html>

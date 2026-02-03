@@ -19,7 +19,7 @@
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Left Column - Profile Card -->
             <div class="lg:col-span-1">
-                <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 sticky top-8">
+                <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
                     <!-- Avatar -->
                     <div class="flex justify-center mb-6">
                         <div class="relative">
@@ -185,6 +185,27 @@
                 </div>
                 @endif
 
+                <!-- Booking Statistics (Members Only) -->
+                @if(!$user->isAdmin() && !$user->isSuperAdmin())
+                <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
+                    <h3 class="text-xl font-black text-charcoal mb-6">Booking Statistics</h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- Booking Type Chart -->
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 text-center">By Type</p>
+                            <div id="typeChart" class="flex justify-center"></div>
+                        </div>
+
+                        <!-- Approval Status Chart -->
+                        <div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4 text-center">By Status</p>
+                            <div id="statusChart" class="flex justify-center"></div>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 <!-- Notification Settings -->
                 <div class="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
                     <h3 class="text-xl font-black text-charcoal mb-6 flex items-center">
@@ -221,3 +242,68 @@
     </div>
 </div>
 @endsection
+
+@if(!$user->isAdmin() && !$user->isSuperAdmin())
+    @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Data from Controller
+        const typeData = @json($typeStats);
+        const approvalData = @json($approvalStats);
+
+        // Common Chart Options
+        const commonOptions = {
+            chart: {
+                type: 'donut',
+                fontFamily: 'inherit',
+                height: 250,
+                sparkline: { enabled: false }
+            },
+            dataLabels: { enabled: false },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '75%',
+                        labels: {
+                            show: true,
+                            name: { show: true, fontSize: '10px', fontFamily: 'inherit', fontWeight: 900, color: '#9ca3af', offsetY: -10 },
+                            value: { show: true, fontSize: '24px', fontFamily: 'inherit', fontWeight: 900, color: '#111827', offsetY: 16 },
+                            total: { show: true, showAlways: true, label: 'Total', fontSize: '10px', fontFamily: 'inherit', fontWeight: 900, color: '#9ca3af' }
+                        }
+                    }
+                }
+            },
+            stroke: { show: false },
+            legend: { position: 'bottom', fontFamily: 'inherit', fontSize: '12px' }
+        };
+
+        // Render Type Chart
+        if (Object.keys(typeData).length > 0) {
+            new ApexCharts(document.querySelector("#typeChart"), {
+                ...commonOptions,
+                series: Object.values(typeData),
+                labels: Object.keys(typeData),
+                colors: ['#FFC107', '#374151', '#9CA3AF'], // Amber, Charcoal, Gray
+            }).render();
+        } else {
+            document.querySelector("#typeChart").innerHTML = '<p class="text-xs text-center text-gray-400 italic">No bookings found</p>';
+        }
+
+        // Render Status Chart
+        if (Object.keys(approvalData).length > 0) {
+            new ApexCharts(document.querySelector("#statusChart"), {
+                ...commonOptions,
+                series: Object.values(approvalData),
+                labels: Object.keys(approvalData),
+                colors: ['#10B981', '#EF4444'], // Green, Red
+            }).render();
+        } else {
+            document.querySelector("#statusChart").innerHTML = '<p class="text-xs text-center text-gray-400 italic">No data available</p>';
+        }
+    });
+</script>
+    });
+</script>
+@endpush
+@endif

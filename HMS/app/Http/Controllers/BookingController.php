@@ -7,6 +7,10 @@ use App\Models\Book;
 use App\Models\Seat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Notification;
+use App\Models\User;
+use App\Notifications\NewBookingRequest;
+
 
 class BookingController extends Controller
 {
@@ -67,7 +71,7 @@ class BookingController extends Controller
         }
 
         try {
-            Booking::create([
+            $booking = Booking::create([
                 'user_id'       => $request->user()->id,
                 'bookable_type' => Seat::class,
                 'bookable_id'   => $seat->id,
@@ -75,6 +79,9 @@ class BookingController extends Controller
                 'start_time'    => $start,
                 'end_time'      => $end,
             ]);
+
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Seat booking request sent to admin!';
             return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
@@ -153,7 +160,7 @@ class BookingController extends Controller
 
         try {
             // Create a booking for the table itself
-            Booking::create([
+            $booking = Booking::create([
                 'user_id'       => $request->user()->id,
                 'bookable_type' => \App\Models\CoworkingTable::class,
                 'bookable_id'   => $coworkingTable->id,
@@ -161,6 +168,9 @@ class BookingController extends Controller
                 'start_time'    => $start,
                 'end_time'      => $end,
             ]);
+
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Full table reservation request sent!';
             return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
@@ -215,7 +225,7 @@ class BookingController extends Controller
         }
 
         try {
-            Booking::create([
+            $booking = Booking::create([
                 'user_id'       => $request->user()->id,
                 'bookable_type' => Book::class,
                 'bookable_id'   => $book->id,
@@ -223,6 +233,9 @@ class BookingController extends Controller
                 'start_time'    => $start,
                 'end_time'      => $end,
             ]);
+
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Book borrowing request sent to admin.';
             return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
