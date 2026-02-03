@@ -19,6 +19,11 @@ class Booking extends Model
         'fine_amount',
     ];
 
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+    ];
+
     public function calculateFine()
     {
         if ($this->status !== 'out' || !$this->end_time) {

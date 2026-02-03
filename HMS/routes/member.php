@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BookBrowseController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\User\BookReaderController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MyRequestsController;
 use App\Http\Controllers\SeatBrowseController;
@@ -18,6 +19,15 @@ Route::middleware('auth')->group(function () {
         Route::get('/library', [BookBrowseController::class, 'index'])->name('library');
         Route::get('/bookings', [SeatBrowseController::class, 'index'])->name('bookings');
         Route::get('/my-requests', [MyRequestsController::class, 'index'])->name('requests');
+        
+        // PDF Reader Routes
+        Route::get('/library/read/{book}', [BookReaderController::class, 'show'])->name('library.read');
+        Route::get('/library/pdf/{book}', [BookReaderController::class, 'servePdf'])->name('library.pdf');
+        Route::post('/library/progress', [BookReaderController::class, 'saveProgress'])->name('library.progress');
+
+        // My Books Routes
+        Route::get('/my-books', [\App\Http\Controllers\User\MyBooksController::class, 'index'])->name('library.my-books');
+        Route::post('/my-books/{booking}/extend', [\App\Http\Controllers\User\MyBooksController::class, 'extend'])->name('library.my-books.extend');
     });
 
     // Booking Management Routes

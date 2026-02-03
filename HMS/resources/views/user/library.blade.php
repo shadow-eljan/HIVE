@@ -16,9 +16,10 @@
             'is_pending' => (bool)$isPending,
             'is_approved' => (bool)$isApproved,
             'booking_id' => $currentBookingId,
-            'cover_image' => $book->cover_image,
+            'cover_image' => $book->cover_image_url,
             'stock' => $book->remaining_stock,
-            'is_out' => $book->remaining_stock <= 0,
+            'type' => $book->type,
+            'is_out' => $book->remaining_stock <= 0 && $book->type === 'Physical',
         ];
     });
 
@@ -30,9 +31,9 @@
     function libraryComponent() {
         return {
             search: '', 
-            authorFilter: '', 
             alphaFilter: '', 
             statusFilter: '',
+            typeFilter: '',
             borrowModal: false,
             selectedBook: null,
             selectedBookTitle: '',
@@ -49,12 +50,13 @@
                     const search = this.search.toLowerCase();
                     
                     const matchesSearch = title.includes(search) || author.includes(search);
-                    const matchesAuthor = !this.authorFilter || author.includes(this.authorFilter.toLowerCase());
                     const matchesAlpha = !this.alphaFilter || (book.title || '').startsWith(this.alphaFilter);
                     const matchesStatus = !this.statusFilter || 
                                          (this.statusFilter === 'available' ? !book.is_out : book.is_out);
                     
-                    return matchesSearch && matchesAuthor && matchesAlpha && matchesStatus;
+                    const matchesType = !this.typeFilter || book.type === this.typeFilter;
+                    
+                    return matchesSearch && matchesAlpha && matchesStatus && matchesType;
                 });
 
                 if (this.alphaFilter === 'AZ') filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
@@ -150,24 +152,16 @@
                         <svg class="w-5 h-5 text-gray-400 absolute right-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
 
-                    <select x-model="authorFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
-                        <option value="">All Authors</option>
-                        @php
-                            $allAuthors = $books->pluck('author')
-                                ->flatMap(fn($a) => array_map('trim', explode(',', $a)))
-                                ->filter()
-                                ->unique()
-                                ->sort();
-                        @endphp
-                        @foreach($allAuthors as $author)
-                            <option value="{{ $author }}">{{ $author }}</option>
-                        @endforeach
-                    </select>
-
-                    <select x-model="statusFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none">
+                    <select x-model="statusFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[160px]">
                         <option value="">All Status</option>
                         <option value="available">Available</option>
                         <option value="borrowed">Borrowed</option>
+                    </select>
+
+                    <select x-model="typeFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
+                        <option value="">All Types</option>
+                        <option value="Physical">Physical</option>
+                        <option value="Virtual">Virtual</option>
                     </select>
                 </div>
             </div>
@@ -208,7 +202,7 @@
                             </template>
                             <template x-if="!book.is_out">
                                 <span class="px-3 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md shadow-sm">
-                                    <span x-text="book.stock + ' Available'"></span>
+                                    <span x-text="book.type === 'Virtual' ? 'Cloud Instance' : book.stock + ' Available'"></span>
                                 </span>
                             </template>
                         </div>
@@ -218,7 +212,10 @@
                     <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-40">
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-2">
-                                <span class="px-2 py-0.5 bg-jack-grey text-[9px] font-bold text-gray-500 rounded uppercase">Physical</span>
+                                <span class="px-2 py-0.5 text-[9px] font-bold rounded uppercase" 
+                                      :class="book.type === 'Virtual' ? 'bg-amber text-charcoal' : 'bg-jack-grey text-gray-500'">
+                                    <span x-text="book.type"></span>
+                                </span>
                                 <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
                                 <span class="text-[9px] font-bold text-gray-400 uppercase">Archive ID: <span x-text="'#' + (1000 + book.id)"></span></span>
                             </div>
@@ -265,10 +262,19 @@
 
                             <!-- Step 3: Approved -->
                             <template x-if="book.is_approved">
-                                <button class="w-full py-4 bg-green-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20 flex items-center justify-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                    Active Loan
-                                </button>
+                                <div class="flex flex-col gap-2">
+                                    <template x-if="book.type === 'Virtual'">
+                                        <a :href="'/user/library/read/' + book.id" 
+                                           class="w-full py-4 bg-charcoal text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal shadow-lg transition duration-300 text-center flex items-center justify-center gap-2">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            Read Online
+                                        </a>
+                                    </template>
+                                    <button class="w-full py-4 bg-green-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20 flex items-center justify-center gap-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        <span x-text="book.type === 'Virtual' ? 'Access Granted' : 'Active Loan'"></span>
+                                    </button>
+                                </div>
                             </template>
                         </div>
                     </div>
@@ -327,7 +333,7 @@
                                 <div class="text-2xl font-black text-charcoal leading-tight mb-2" x-text="selectedBookTitle"></div>
                                 <div class="text-sm font-bold text-gray-400 italic mb-6 shadow-sm" x-text="'by ' + selectedBookAuthor"></div>
                                 <div class="inline-flex items-center px-4 py-2 bg-charcoal/5 rounded-full text-[10px] font-black text-charcoal uppercase tracking-tighter border border-charcoal/10">
-                                    Standard Library Asset
+                                    <span x-text="book.type === 'Virtual' ? 'Digital Library Asset' : 'Standard Library Asset'"></span>
                                 </div>
                             </div>
                             

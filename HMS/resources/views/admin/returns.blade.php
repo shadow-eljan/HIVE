@@ -15,6 +15,7 @@
                 <table class="w-full">
                     <thead class="bg-jack-grey/50 border-b border-gray-100">
                         <tr>
+                            
                             <th class="px-8 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Member Details</th>
                             <th class="px-8 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Book Title</th>
                             <th class="px-8 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">Due Date</th>
@@ -35,12 +36,19 @@
                                 </div>
                             </td>
                             <td class="px-8 py-6">
-                                <div class="text-xs font-black {{ \Carbon\Carbon::parse($booking->end_time)->isPast() ? 'text-crimson' : 'text-charcoal' }}">
-                                    {{ \Carbon\Carbon::parse($booking->end_time)->format('M d, Y') }}
-                                </div>
-                                <div class="text-[10px] font-bold text-gray-400">
-                                    {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
-                                </div>
+                                @if($booking->start_time && $booking->end_time)
+                                    <div class="text-xs font-black text-charcoal">
+                                        {{ $booking->start_time->format('M d') }} - {{ $booking->end_time->format('M d, Y') }}
+                                    </div>
+                                    <div class="text-[10px] font-bold text-gray-400 mt-1 uppercase">
+                                        {{ (int) $booking->start_time->diffInDays($booking->end_time) }} Days Duration
+                                        @if($booking->end_time->isPast())
+                                            <span class="text-crimson ml-1">(OVERDUE)</span>
+                                        @endif
+                                    </div>
+                                @else
+                                    <span class="text-gray-400 italic font-bold">SCHEDULE NOT SET</span>
+                                @endif
                             </td>
                             <td class="px-8 py-6">
                                 @php $fine = $booking->calculateFine(); @endphp

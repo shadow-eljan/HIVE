@@ -45,8 +45,17 @@ class BookingApprovalController extends Controller
 
     public function approve(Booking $booking)
     {
-        // If it's a book, move to handover_pending (Stage 1)
+        // If it's a book
         if ($booking->bookable_type === \App\Models\Book::class) {
+            $book = $booking->bookable;
+            
+            // Virtual books go straight to 'out' (instant access)
+            if ($book && $book->type === 'Virtual') {
+                $booking->update(['status' => 'out']);
+                return back()->with('success', 'Digital asset request approved. Member now has access.');
+            }
+            
+            // Physical books move to handover_pending
             $booking->update(['status' => 'handover_pending']);
             return back()->with('success', 'Book request approved. Awaiting physical handover.');
         }
@@ -64,13 +73,15 @@ class BookingApprovalController extends Controller
     {
         // Stage 2: Physical checkout
         
-        // If it's a book, decrement stock
+        // If it's a book, decrement stock (Physical only)
         if ($booking->bookable_type === \App\Models\Book::class) {
             $book = $booking->bookable;
-            if ($book->stock > 0) {
-                $book->decrement('stock');
-            } else {
-                return back()->with('error', 'Cannot handover: Book is out of stock.');
+            if ($book && $book->type === 'Physical') {
+                if ($book->stock > 0) {
+                    $book->decrement('stock');
+                } else {
+                    return back()->with('error', 'Cannot handover: Physical book is out of stock.');
+                }
             }
         }
 
@@ -154,9 +165,12 @@ class BookingApprovalController extends Controller
             'fine_amount' => $fine
         ]);
 
-        // Increment stock back
+        // Increment stock back (Physical only)
         if ($booking->bookable_type === \App\Models\Book::class) {
-            $booking->bookable->increment('stock');
+            $book = $booking->bookable;
+            if ($book && $book->type === 'Physical') {
+                $book->increment('stock');
+            }
         }
 
         $msg = 'Return confirmed successfully.';

@@ -224,6 +224,22 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
+        // Check for 3 Virtual Books limit
+        if ($book->type === 'Virtual') {
+            $activeVirtualCount = Booking::where('user_id', $request->user()->id)
+                ->where('bookable_type', Book::class)
+                ->whereHasMorph('bookable', [Book::class], function($query) {
+                    $query->where('type', 'Virtual');
+                })
+                ->whereIn('status', ['pending', 'approved', 'out', 'handover_pending'])
+                ->count();
+
+            if ($activeVirtualCount >= 3) {
+                $msg = 'You can only have up to 3 virtual books at a time. Please return one before borrowing another.';
+                return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            }
+        }
+
         try {
             $booking = Booking::create([
                 'user_id'       => $request->user()->id,
