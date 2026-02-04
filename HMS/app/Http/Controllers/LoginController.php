@@ -42,8 +42,11 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        \App\Models\ActivityLog::log('logout', 'User logged out of the platform');
-        Auth::logout();
+        if (Auth::check()) {
+            \App\Models\ActivityLog::log('logout', 'User logged out of the platform');
+            Auth::logout();
+        }
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
@@ -113,8 +116,11 @@ class LoginController extends Controller
             return redirect()->intended(route('user.dashboard'));
 
         } catch (Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Google Auth Error: ' . $e->getMessage(), [
+                'exception' => $e
+            ]);
             return redirect()->route('login')->withErrors([
-                'email' => 'Google authentication failed. Please try again.',
+                'email' => 'Google authentication failed: ' . $e->getMessage(),
             ]);
         }
     }

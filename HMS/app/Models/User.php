@@ -111,4 +111,12 @@ class User extends Authenticatable
         $permissions = array_values(array_filter($permissions, fn($p) => $p !== $permission));
         $this->update(['permissions' => $permissions]);
     }
+
+    /**
+     * Get the user's avatar URL or a fallback.
+     */
+    public function getAvatarUrlAttribute(): string
+    {
+        return $this->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&size=128&background=DC142C&color=fff&bold=true';
+    }
 }

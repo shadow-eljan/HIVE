@@ -11,6 +11,11 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
+        // Redirect admins to the admin dashboard
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        
         $activeBookingsCount = \App\Models\Booking::where('user_id', $user->id)
             ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])
             ->where('status', 'approved')

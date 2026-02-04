@@ -23,7 +23,7 @@
                     <!-- Avatar -->
                     <div class="flex justify-center mb-6">
                         <div class="relative">
-                            <img src="{{ $user->avatar ?? 'https://ui-avatars.com/api/?name='.urlencode($user->name).'&size=128&background=DC142C&color=fff&bold=true' }}" 
+                            <img src="{{ $user->avatar_url }}" 
                                  alt="{{ $user->name }}" 
                                  class="w-32 h-32 rounded-full border-4 border-jack-grey shadow-lg">
                             <div class="absolute bottom-0 right-0 w-8 h-8 bg-{{ $user->status === 'active' ? 'green' : 'gray' }}-500 rounded-full border-4 border-white"></div>

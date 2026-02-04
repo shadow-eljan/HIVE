@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\BookingStatusMail;
 
 class BookingApprovalController extends Controller
 {
@@ -52,15 +54,29 @@ class BookingApprovalController extends Controller
             // Virtual books go straight to 'out' (instant access)
             if ($book && $book->type === 'Virtual') {
                 $booking->update(['status' => 'out']);
+                
+                if ($booking->user->email_notifications) {
+                    Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
+                }
+
                 return back()->with('success', 'Digital asset request approved. Member now has access.');
             }
             
             // Physical books move to handover_pending
             $booking->update(['status' => 'handover_pending']);
+            
+            if ($booking->user->email_notifications) {
+                Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
+            }
+
             return back()->with('success', 'Book request approved. Awaiting physical handover.');
         }
 
         $booking->update(['status' => 'approved']);
+
+        if ($booking->user->email_notifications) {
+            Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
+        }
 
         \App\Models\ActivityLog::log('booking_approval', 'Booking request approved', [
             'booking_id' => $booking->id,
@@ -87,6 +103,10 @@ class BookingApprovalController extends Controller
 
         $booking->update(['status' => 'out']);
 
+        if ($booking->user->email_notifications) {
+            Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'handover'));
+        }
+
         \App\Models\ActivityLog::log('booking_handover', 'Resource handed over to member', [
             'booking_id' => $booking->id,
             'member_name' => $booking->user->name
@@ -98,6 +118,10 @@ class BookingApprovalController extends Controller
     public function reject(Booking $booking)
     {
         $booking->update(['status' => 'rejected']);
+
+        if ($booking->user->email_notifications) {
+            Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'rejected'));
+        }
 
         \App\Models\ActivityLog::log('booking_rejection', 'Booking request rejected', [
             'booking_id' => $booking->id,
