@@ -204,5 +204,40 @@ class BookingApprovalController extends Controller
 
         return back()->with('success', $msg);
     }
+
+    public function approveExtension(Booking $booking)
+    {
+        if (!$booking->extension_requested || $booking->extension_status !== 'pending') {
+            return back()->with('error', 'No pending extension request found.');
+        }
+
+        // Grant 3 additional days
+        $newEndTime = $booking->end_time->addDays(3);
+
+        $booking->update([
+            'end_time' => $newEndTime,
+            'extension_status' => 'approved'
+        ]);
+
+        \App\Models\ActivityLog::log('extension_approved', 'Book extension approved for ' . $booking->user->name, [
+            'booking_id' => $booking->id,
+            'new_due_date' => $newEndTime->toDateString()
+        ]);
+
+        return back()->with('success', 'Extension approved! New due date: ' . $newEndTime->toDateString());
+    }
+
+    public function rejectExtension(Booking $booking)
+    {
+        if (!$booking->extension_requested || $booking->extension_status !== 'pending') {
+            return back()->with('error', 'No pending extension request found.');
+        }
+
+        $booking->update([
+            'extension_status' => 'rejected'
+        ]);
+
+        return back()->with('success', 'Extension request rejected.');
+    }
 }
 

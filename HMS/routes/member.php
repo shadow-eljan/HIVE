@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function () {
 
         // My Books Routes
         Route::get('/my-books', [\App\Http\Controllers\User\MyBooksController::class, 'index'])->name('library.my-books');
-        Route::post('/my-books/{booking}/extend', [\App\Http\Controllers\User\MyBooksController::class, 'extend'])->name('library.my-books.extend');
+        Route::post('/my-books/{booking}/extend', [BookingController::class, 'requestExtension'])->name('library.my-books.extend');
     });
 
     // Booking Management Routes

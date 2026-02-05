@@ -70,9 +70,15 @@
                                 </a>
                             @else
                                 @php
-                                    $canExtend = !$booking->end_time->isPast() && now()->diffInDays($booking->end_time, false) <= 2;
+                                    $remainingDays = now()->diffInDays($booking->end_time, false);
+                                    $canExtend = !$booking->end_time->isPast() && $remainingDays > 2 && !$booking->extension_requested;
                                 @endphp
-                                @if($canExtend)
+                                @if($booking->extension_requested && $booking->extension_status === 'pending')
+                                    <div class="w-full py-4 bg-amber/20 text-amber rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 border border-amber/30">
+                                        <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                                        Extension Pending
+                                    </div>
+                                @elseif($canExtend)
                                     <form action="{{ route('user.library.my-books.extend', $booking) }}" method="POST">
                                         @csrf
                                         <button type="submit" class="w-full py-4 bg-amber text-charcoal rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-lg flex items-center justify-center gap-2">
@@ -85,8 +91,8 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                         Extension Unavailable
                                     </button>
-                                    @if(now()->diffInDays($booking->end_time, false) > 2)
-                                        <p class="text-[8px] text-gray-400 font-bold uppercase text-center mt-2 tracking-tighter italic">Available within 48h of due date</p>
+                                    @if($remainingDays <= 2 && !$booking->end_time->isPast() && !$booking->extension_requested)
+                                        <p class="text-[8px] text-gray-400 font-bold uppercase text-center mt-2 tracking-tighter italic">Cannot extend with 2 or fewer days left</p>
                                     @endif
                                 @endif
                             @endif

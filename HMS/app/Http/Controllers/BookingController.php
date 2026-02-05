@@ -40,8 +40,20 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->isPast()) {
+        if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // Hard Cap: Prevent duplicate booking of same seat
+        $hasActive = Booking::where('user_id', $request->user()->id)
+            ->where('bookable_type', Seat::class)
+            ->where('bookable_id', $seat->id)
+            ->whereIn('status', ['pending', 'approved', 'out'])
+            ->exists();
+
+        if ($hasActive) {
+            $msg = 'You already have an active request or booking for this seat.';
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
@@ -118,8 +130,20 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->isPast()) {
+        if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // Hard Cap: Prevent duplicate booking of same table
+        $hasActive = Booking::where('user_id', $request->user()->id)
+            ->where('bookable_type', \App\Models\CoworkingTable::class)
+            ->where('bookable_id', $coworkingTable->id)
+            ->whereIn('status', ['pending', 'approved', 'out'])
+            ->exists();
+
+        if ($hasActive) {
+            $msg = 'You already have an active request or reservation for this table.';
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 
@@ -200,6 +224,11 @@ class BookingController extends Controller
         $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
         $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
 
+        if ($start->lt(now()->startOfMinute())) {
+            $msg = 'Start time cannot be in the past.';
+            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+        }
+
         // Hard Cap: Within 7 days of current time for request ISSUE date
         if ($start->diffInDays(now()) > 7) {
             $msg = 'You can only issue a request within 7 days of the current time.';
@@ -272,6 +301,37 @@ class BookingController extends Controller
         $booking->delete();
 
         return back()->with('success', 'Request cancelled successfully.');
+    }
+
+    public function requestExtension(Request $request, Booking $booking)
+    {
+        // Must be the owner
+        if ($booking->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        // Must be out
+        if ($booking->status !== 'out' || $booking->bookable_type !== Book::class) {
+            return back()->with('error', 'Only borrowed physical books can be extended.');
+        }
+
+        // Remaining time must be > 2 days
+        $remainingDays = now()->diffInDays($booking->end_time, false);
+        if ($remainingDays <= 2) {
+            return back()->with('error', 'Extensions are not allowed if you have 2 or fewer days remaining.');
+        }
+
+        // Cannot request twice
+        if ($booking->extension_requested) {
+            return back()->with('error', 'An extension has already been requested for this book.');
+        }
+
+        $booking->update([
+            'extension_requested' => true,
+            'extension_status' => 'pending'
+        ]);
+
+        return back()->with('success', 'Extension request sent to admin!');
     }
 }
 

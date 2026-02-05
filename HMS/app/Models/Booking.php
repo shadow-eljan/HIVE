@@ -17,6 +17,8 @@ class Booking extends Model
         'bookable_id',
         'bookable_type',
         'fine_amount',
+        'extension_requested',
+        'extension_status',
     ];
 
     protected $casts = [

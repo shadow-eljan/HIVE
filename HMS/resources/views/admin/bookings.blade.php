@@ -137,13 +137,13 @@
                                     @if($booking->status === 'pending')
                                         <form action="{{ route('admin.bookings.approve', $booking) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="p-3 bg-green-500 text-white rounded-2xl hover:bg-green-600 transition shadow-lg active:scale-95">
+                                            <button type="submit" title="Approve Request" class="p-3 bg-green-500 text-white rounded-2xl hover:bg-green-600 transition shadow-lg active:scale-95">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
                                             </button>
                                         </form>
                                         <form action="{{ route('admin.bookings.reject', $booking) }}" method="POST">
                                             @csrf
-                                            <button type="submit" class="p-3 bg-crimson text-white rounded-2xl hover:bg-red-700 transition shadow-lg active:scale-95">
+                                            <button type="submit" title="Reject Request" class="p-3 bg-crimson text-white rounded-2xl hover:bg-red-700 transition shadow-lg active:scale-95">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                             </button>
                                         </form>
@@ -152,6 +152,19 @@
                                             @csrf
                                             <button type="submit" class="px-5 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-2xl hover:bg-amber hover:text-charcoal transition shadow-2xl active:scale-95">
                                                 Confirm Handover
+                                            </button>
+                                        </form>
+                                    @elseif($booking->extension_requested && $booking->extension_status === 'pending')
+                                        <form action="{{ route('admin.extension.approve', $booking) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" title="Approve Extension" class="p-3 bg-amber text-charcoal rounded-2xl hover:bg-amber/80 transition shadow-lg active:scale-95">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                            </button>
+                                        </form>
+                                        <form action="{{ route('admin.extension.reject', $booking) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" title="Reject Extension" class="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-gray-200 transition shadow-sm active:scale-95">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                             </button>
                                         </form>
                                     @endif

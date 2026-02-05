@@ -20,6 +20,11 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
     Route::post('bookings/{booking}/handover', [BookingApprovalController::class, 'handover'])->name('bookings.handover');
     Route::post('bookings/{booking}/return', [BookingApprovalController::class, 'confirmReturn'])->name('bookings.return'); // New action
+    
+    // Extension Requests
+    Route::post('bookings/{booking}/extension/approve', [BookingApprovalController::class, 'approveExtension'])->name('extension.approve');
+    Route::post('bookings/{booking}/extension/reject', [BookingApprovalController::class, 'rejectExtension'])->name('extension.reject');
+    
     Route::get('export/bookings', [BookingApprovalController::class, 'exportCsv'])->name('export.bookings');
     
     // Coworking Table Management
