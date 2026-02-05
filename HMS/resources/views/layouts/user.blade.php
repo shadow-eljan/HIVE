@@ -12,6 +12,55 @@
         html { font-size: 81%; }
         body { font-family: 'Poppins', sans-serif; }
     </style>
+    <script>
+        window.submitAjax = function(config) {
+            const { url, method = 'POST', data = null, onSuccess = null, onError = null, confirmText = null } = config;
+            
+            const execute = () => {
+                let body = data;
+                if (data && !(data instanceof FormData)) {
+                    body = new FormData();
+                    for (const key in data) body.append(key, data[key]);
+                }
+
+                fetch(url, {
+                    method: method,
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: body
+                })
+                .then(response => response.json())
+                .then(result => {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: result.message, type: result.status === 'error' ? 'error' : 'success' } 
+                    }));
+                    if (onSuccess) onSuccess(result);
+                })
+                .catch(err => {
+                    console.error('AJAX Error:', err);
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: 'Something went wrong', type: 'error' } 
+                    }));
+                    if (onError) onError(err);
+                });
+            };
+
+            if (confirmText) {
+                window.dispatchEvent(new CustomEvent('open-confirm-modal', {
+                    detail: {
+                        title: 'Are you sure?',
+                        message: confirmText,
+                        onConfirm: execute
+                    }
+                }));
+            } else {
+                execute();
+            }
+        };
+    </script>
 </head>
 <body class="bg-jack-grey" x-data="{ sidebarMinimized: localStorage.getItem('sidebarMinimized') === 'true' }" x-init="$watch('sidebarMinimized', value => localStorage.setItem('sidebarMinimized', value))">
     @include('components.navbar')

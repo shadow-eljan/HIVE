@@ -96,11 +96,11 @@ class BookingController extends Controller
             Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Seat booking request sent to admin!';
-            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
+            return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
             \Log::error('Booking Error: ' . $e->getMessage());
             $msg = 'Something went wrong. Please try again.';
-            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 500) : back()->with('error', $msg);
         }
     }
 
@@ -197,10 +197,10 @@ class BookingController extends Controller
             Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Full table reservation request sent!';
-            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
+            return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
             $msg = 'Table booking failed.';
-            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 500) : back()->with('error', $msg);
         }
     }
 
@@ -283,10 +283,10 @@ class BookingController extends Controller
             Notification::send($admins, new NewBookingRequest($booking));
 
             $msg = 'Book borrowing request sent to admin.';
-            return $request->ajax() ? response()->json(['success' => $msg]) : back()->with('success', $msg);
+            return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
             $msg = 'Book borrowing failed.';
-            return $request->ajax() ? response()->json(['error' => $msg], 500) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 500) : back()->with('error', $msg);
         }
     }
     public function cancel(Request $request)
@@ -299,6 +299,10 @@ class BookingController extends Controller
             ->firstOrFail();
 
         $booking->delete();
+
+        if ($request->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Request cancelled successfully.']);
+        }
 
         return back()->with('success', 'Request cancelled successfully.');
     }
@@ -330,6 +334,10 @@ class BookingController extends Controller
             'extension_requested' => true,
             'extension_status' => 'pending'
         ]);
+
+        if ($request->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Extension request sent to admin!']);
+        }
 
         return back()->with('success', 'Extension request sent to admin!');
     }

@@ -48,10 +48,20 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['nullable', 'string', 'digits:10', 'regex:/^9[78]\d{8}$/'],
+        ], [
+            'phone.regex' => 'The phone number must be a valid 10-digit Nepal mobile number.',
+            'phone.digits' => 'The phone number must be exactly 10 digits.',
         ]);
 
         $user->update($validated);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Profile updated successfully!'
+            ]);
+        }
 
         return back()->with('success', 'Profile updated successfully!');
     }
@@ -60,11 +70,17 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'email_notifications' => ['required', 'boolean'],
+        $user->update([
+            'email_notifications' => $request->boolean('email_notifications'),
+            'email_bk_reminders' => $request->boolean('email_bk_reminders'),
         ]);
 
-        $user->update($validated);
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Settings updated successfully!'
+            ]);
+        }
 
         return back()->with('success', 'Settings updated successfully!');
     }

@@ -76,7 +76,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         @foreach($bookings ?? [] as $booking)
-                        <tr class="hover:bg-jack-grey/30 transition group">
+                        <tr class="hover:bg-jack-grey/30 transition group" x-data="{ removed: false }" x-show="!removed" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
                             <td class="px-8 py-6">
                                 <div class="font-black text-charcoal transition-colors group-hover:text-amber">{{ $booking->user->name }}</div>
                                 <div class="text-[10px] font-extrabold text-gray-400 uppercase">SYS UID: {{ $booking->user->id }}</div>
@@ -100,7 +100,6 @@
                                 </div>
                             </td>
                             <td class="px-8 py-6">
-                                <div class="text-xs font-black text-charcoal">
                                 <div class="text-xs font-black text-charcoal">
                                     @if($booking->bookable_type === 'App\\Models\\Book')
                                         {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} 
@@ -135,38 +134,49 @@
                             <td class="px-8 py-6">
                                 <div class="flex justify-end gap-3 translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                     @if($booking->status === 'pending')
-                                        <form action="{{ route('admin.bookings.approve', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Approve Request" class="p-3 bg-green-500 text-white rounded-2xl hover:bg-green-600 transition shadow-lg active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
-                                            </button>
-                                        </form>
-                                        <form action="{{ route('admin.bookings.reject', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Reject Request" class="p-3 bg-crimson text-white rounded-2xl hover:bg-red-700 transition shadow-lg active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.bookings.approve', $booking) }}',
+                                                    onSuccess: () => removed = true
+                                                })"
+                                                title="Approve Request" class="p-3 bg-green-500 text-white rounded-2xl hover:bg-green-600 transition shadow-lg active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                                        </button>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.bookings.reject', $booking) }}',
+                                                    onSuccess: () => removed = true,
+                                                    confirmText: 'Are you sure you want to reject this booking?'
+                                                })"
+                                                title="Reject Request" class="p-3 bg-crimson text-white rounded-2xl hover:bg-red-700 transition shadow-lg active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
                                     @elseif($booking->status === 'handover_pending')
-                                        <form action="{{ route('admin.bookings.handover', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="px-5 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-2xl hover:bg-amber hover:text-charcoal transition shadow-2xl active:scale-95">
-                                                Confirm Handover
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.bookings.handover', $booking) }}',
+                                                    onSuccess: () => removed = true
+                                                })"
+                                                class="px-5 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-2xl hover:bg-amber hover:text-charcoal transition shadow-2xl active:scale-95">
+                                            Confirm Handover
+                                        </button>
                                     @elseif($booking->extension_requested && $booking->extension_status === 'pending')
-                                        <form action="{{ route('admin.extension.approve', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Approve Extension" class="p-3 bg-amber text-charcoal rounded-2xl hover:bg-amber/80 transition shadow-lg active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            </button>
-                                        </form>
-                                        <form action="{{ route('admin.extension.reject', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Reject Extension" class="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-gray-200 transition shadow-sm active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.extension.approve', $booking) }}',
+                                                    onSuccess: () => removed = true
+                                                })"
+                                                title="Approve Extension" class="p-3 bg-amber text-charcoal rounded-2xl hover:bg-amber/80 transition shadow-lg active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </button>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.extension.reject', $booking) }}',
+                                                    onSuccess: () => removed = true
+                                                })"
+                                                title="Reject Extension" class="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-gray-200 transition shadow-sm active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
                                     @endif
                                 </div>
                             </td>

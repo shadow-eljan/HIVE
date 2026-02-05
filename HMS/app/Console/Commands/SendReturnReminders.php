@@ -40,7 +40,7 @@ class SendReturnReminders extends Command
 
         $count = 0;
         foreach ($bookings as $booking) {
-            if ($booking->user && $booking->user->email_notifications) {
+            if ($booking->user && $booking->user->email_bk_reminders) {
                 Mail::to($booking->user->email)->send(new BookDueReminderMail($booking));
                 $count++;
             }

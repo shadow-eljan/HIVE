@@ -27,6 +27,7 @@ class User extends Authenticatable
         'permissions',
         'phone',
         'email_notifications',
+        'email_bk_reminders',
         'status',
     ];
 
@@ -52,6 +53,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'permissions' => 'array',
             'email_notifications' => 'boolean',
+            'email_bk_reminders' => 'boolean',
         ];
     }
 

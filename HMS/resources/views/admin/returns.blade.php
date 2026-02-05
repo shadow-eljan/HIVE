@@ -25,7 +25,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-50">
                         @forelse($bookings as $booking)
-                        <tr class="hover:bg-jack-grey/30 transition group">
+                        <tr class="hover:bg-jack-grey/30 transition group" x-data="{ removed: false }" x-show="!removed" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
                             <td class="px-8 py-6">
                                 <div class="font-black text-charcoal">{{ $booking->user->name }}</div>
                                 <div class="text-[10px] font-extrabold text-gray-400 uppercase">UID: {{ $booking->user->id }}</div>
@@ -68,34 +68,40 @@
                             <td class="px-8 py-6 text-right">
                                 <div class="flex justify-end gap-3 translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                     @if($booking->extension_requested && $booking->extension_status === 'pending')
-                                        <form action="{{ route('admin.extension.approve', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Approve Extension" class="p-3 bg-amber text-charcoal rounded-2xl hover:bg-amber/80 transition shadow-lg active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            </button>
-                                        </form>
-                                        <form action="{{ route('admin.extension.reject', $booking) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" title="Reject Extension" class="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-gray-200 transition shadow-sm active:scale-95">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.extension.approve', $booking) }}',
+                                                    onSuccess: (res) => {
+                                                        // For returns page, we don't remove if they just extended?
+                                                        // Actually, usually you approve extension from the bookings page.
+                                                        // If it's here, it's already marked as OUT.
+                                                        // We'll just refresh or update UI. 
+                                                        // For simplicity, let's remove so it goes to bookings or re-enters workflow.
+                                                        removed = true;
+                                                    }
+                                                })"
+                                                title="Approve Extension" class="p-3 bg-amber text-charcoal rounded-2xl hover:bg-amber/80 transition shadow-lg active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                        </button>
+                                        <button type="button" 
+                                                @click="window.submitAjax({
+                                                    url: '{{ route('admin.extension.reject', $booking) }}',
+                                                    onSuccess: () => removed = true
+                                                })"
+                                                title="Reject Extension" class="p-3 bg-gray-100 text-gray-400 rounded-2xl hover:bg-gray-200 transition shadow-sm active:scale-95">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                        </button>
                                     @endif
 
-                                    <form action="{{ route('admin.bookings.return', $booking) }}" method="POST" 
-                                          @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
-                                              detail: { 
-                                                  title: 'Confirm Return', 
-                                                  message: 'Confirm book return and fine collection of NPR {{ $booking->calculateFine() }}?', 
-                                                  confirmText: 'Return Asset',
-                                                  onConfirm: () => $el.submit() 
-                                              } 
-                                          }))">
-                                        @csrf
-                                        <button type="submit" class="px-6 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-2xl hover:bg-amber hover:text-charcoal transition shadow-xl active:scale-95">
-                                            Mark as Returned
-                                        </button>
-                                    </form>
+                                    <button type="button" 
+                                            @click="window.submitAjax({
+                                                url: '{{ route('admin.bookings.return', $booking) }}',
+                                                onSuccess: () => removed = true,
+                                                confirmText: 'Confirm book return and fine collection of NPR {{ $booking->calculateFine() }}?'
+                                            })"
+                                            class="px-6 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-2xl hover:bg-amber hover:text-charcoal transition shadow-xl active:scale-95">
+                                        Mark as Returned
+                                    </button>
                                 </div>
                             </td>
                         </tr>

@@ -7,7 +7,71 @@
     editingName: false, 
     editingPhone: false,
     name: '{{ $user->name }}',
-    phone: '{{ $user->phone ?? '' }}'
+    phone: '{{ $user->phone ?? '' }}',
+    saving: false,
+    toggleSetting(fieldName, e) {
+        if (this.saving) return;
+        this.saving = true;
+        
+        let formData = new FormData(e.target.form);
+        
+        fetch('{{ route('profile.settings') }}', {
+            method: 'PUT',
+            headers: {
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            window.dispatchEvent(new CustomEvent('notify', { 
+                detail: { message: data.message, type: 'success' } 
+            }));
+        })
+        .catch(error => {
+            window.dispatchEvent(new CustomEvent('notify', { 
+                detail: { message: 'Failed to update settings', type: 'error' } 
+            }));
+            e.target.checked = !e.target.checked; // Revert on error
+        })
+        .finally(() => {
+            this.saving = false;
+        });
+    },
+    saveProfile(e) {
+        if (this.saving) return;
+        this.saving = true;
+        
+        let form = e.target;
+        let formData = new FormData(form);
+        
+        fetch(form.action, {
+            method: 'POST', // Laravel uses POST with @method('PUT')
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            window.dispatchEvent(new CustomEvent('notify', { 
+                detail: { message: data.message, type: 'success' } 
+            }));
+            this.editingName = false;
+            this.editingPhone = false;
+        })
+        .catch(error => {
+            window.dispatchEvent(new CustomEvent('notify', { 
+                detail: { message: 'Failed to update profile', type: 'error' } 
+            }));
+        })
+        .finally(() => {
+            this.saving = false;
+        });
+    }
 }">
     <div class="max-w-5xl mx-auto">
         <!-- Header -->
@@ -81,7 +145,7 @@
                         Personal Information
                     </h3>
 
-                    <form method="POST" action="{{ route('profile.update') }}" class="space-y-6">
+                    <form method="POST" action="{{ route('profile.update') }}" class="space-y-6" @submit.prevent="saveProfile">
                         @csrf
                         @method('PUT')
 
@@ -96,8 +160,10 @@
                                        class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-crimson focus:ring-0 font-medium transition"
                                        required>
                                 <button type="submit" 
-                                        class="px-6 py-3 bg-crimson text-white rounded-xl font-black uppercase tracking-wider hover:bg-crimson/90 transition shadow-sm">
-                                    Save
+                                        :disabled="saving"
+                                        class="px-6 py-3 bg-crimson text-white rounded-xl font-black uppercase tracking-wider hover:bg-crimson/90 transition shadow-sm disabled:opacity-50 min-w-[100px]">
+                                    <span x-show="!saving">Save</span>
+                                    <span x-show="saving" x-cloak>Saving...</span>
                                 </button>
                             </div>
                         </div>
@@ -113,8 +179,10 @@
                                        placeholder="Enter your phone number"
                                        class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-crimson focus:ring-0 font-medium transition">
                                 <button type="submit" 
-                                        class="px-6 py-3 bg-crimson text-white rounded-xl font-black uppercase tracking-wider hover:bg-crimson/90 transition shadow-sm">
-                                    Save
+                                        :disabled="saving"
+                                        class="px-6 py-3 bg-crimson text-white rounded-xl font-black uppercase tracking-wider hover:bg-crimson/90 transition shadow-sm disabled:opacity-50 min-w-[100px]">
+                                    <span x-show="!saving">Save</span>
+                                    <span x-show="saving" x-cloak>Saving...</span>
                                 </button>
                             </div>
                         </div>
@@ -216,21 +284,43 @@
                         Preferences
                     </h3>
 
-                    <form method="POST" action="{{ route('profile.settings') }}">
+                    <form method="POST" action="{{ route('profile.settings') }}" class="space-y-4">
                         @csrf
                         @method('PUT')
 
+                        <!-- Booking Status Updates -->
                         <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
                             <div class="flex-1">
-                                <p class="font-black text-charcoal">Email Notifications</p>
-                                <p class="text-sm text-gray-600">Receive updates about your bookings and account</p>
+                                <p class="font-black text-charcoal">Booking Status Updates</p>
+                                <p class="text-sm text-gray-600">Emails when your booking is approved or rejected</p>
                             </div>
                             <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="hidden" name="email_notifications" value="0">
                                 <input type="checkbox" 
                                        name="email_notifications" 
                                        value="1"
                                        {{ $user->email_notifications ? 'checked' : '' }}
-                                       onchange="this.form.submit()"
+                                       @change="toggleSetting('email_notifications', $event)"
+                                       :disabled="saving"
+                                       class="sr-only peer">
+                                <div class="w-14 h-8 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-crimson/20 rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-crimson"></div>
+                            </label>
+                        </div>
+
+                        <!-- Book Return Reminders -->
+                        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-2xl">
+                            <div class="flex-1">
+                                <p class="font-black text-charcoal">Book Return Reminders</p>
+                                <p class="text-sm text-gray-600">Reminders when your borrowed books are due</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="hidden" name="email_bk_reminders" value="0">
+                                <input type="checkbox" 
+                                       name="email_bk_reminders" 
+                                       value="1"
+                                       {{ $user->email_bk_reminders ? 'checked' : '' }}
+                                       @change="toggleSetting('email_bk_reminders', $event)"
+                                       :disabled="saving"
                                        class="sr-only peer">
                                 <div class="w-14 h-8 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-crimson/20 rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-crimson"></div>
                             </label>

@@ -59,6 +59,10 @@ class BookingApprovalController extends Controller
                     Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
                 }
 
+                if (request()->ajax()) {
+                    return response()->json(['status' => 'success', 'message' => 'Digital asset request approved. Member now has access.']);
+                }
+
                 return back()->with('success', 'Digital asset request approved. Member now has access.');
             }
             
@@ -67,6 +71,10 @@ class BookingApprovalController extends Controller
             
             if ($booking->user->email_notifications) {
                 Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
+            }
+
+            if (request()->ajax()) {
+                return response()->json(['status' => 'success', 'message' => 'Book request approved. Awaiting physical handover.']);
             }
 
             return back()->with('success', 'Book request approved. Awaiting physical handover.');
@@ -82,6 +90,11 @@ class BookingApprovalController extends Controller
             'booking_id' => $booking->id,
             'member_name' => $booking->user->name
         ]);
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Booking approved successfully.']);
+        }
+
         return back()->with('success', 'Booking approved successfully.');
     }
 
@@ -112,6 +125,10 @@ class BookingApprovalController extends Controller
             'member_name' => $booking->user->name
         ]);
         
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Handover confirmed. Status updated to: OUT']);
+        }
+
         return back()->with('success', 'Handover confirmed. Status updated to: OUT');
     }
 
@@ -127,6 +144,11 @@ class BookingApprovalController extends Controller
             'booking_id' => $booking->id,
             'member_name' => $booking->user->name
         ]);
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Booking rejected successfully.']);
+        }
+
         return back()->with('success', 'Booking rejected successfully.');
     }
 
@@ -202,6 +224,10 @@ class BookingApprovalController extends Controller
             $msg .= " Fine recorded: NPR $fine.";
         }
 
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => $msg]);
+        }
+
         return back()->with('success', $msg);
     }
 
@@ -224,6 +250,10 @@ class BookingApprovalController extends Controller
             'new_due_date' => $newEndTime->toDateString()
         ]);
 
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Extension approved! New due date: ' . $newEndTime->toDateString()]);
+        }
+
         return back()->with('success', 'Extension approved! New due date: ' . $newEndTime->toDateString());
     }
 
@@ -236,6 +266,10 @@ class BookingApprovalController extends Controller
         $booking->update([
             'extension_status' => 'rejected'
         ]);
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Extension request rejected.']);
+        }
 
         return back()->with('success', 'Extension request rejected.');
     }
