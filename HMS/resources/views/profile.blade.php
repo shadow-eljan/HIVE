@@ -3,76 +3,7 @@
 @section('title', 'My Profile - HMS Platform')
 
 @section('content')
-<div class="p-8" x-data="{ 
-    editingName: false, 
-    editingPhone: false,
-    name: '{{ $user->name }}',
-    phone: '{{ $user->phone ?? '' }}',
-    saving: false,
-    toggleSetting(fieldName, e) {
-        if (this.saving) return;
-        this.saving = true;
-        
-        let formData = new FormData(e.target.form);
-        
-        fetch('{{ route('profile.settings') }}', {
-            method: 'PUT',
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            window.dispatchEvent(new CustomEvent('notify', { 
-                detail: { message: data.message, type: 'success' } 
-            }));
-        })
-        .catch(error => {
-            window.dispatchEvent(new CustomEvent('notify', { 
-                detail: { message: 'Failed to update settings', type: 'error' } 
-            }));
-            e.target.checked = !e.target.checked; // Revert on error
-        })
-        .finally(() => {
-            this.saving = false;
-        });
-    },
-    saveProfile(e) {
-        if (this.saving) return;
-        this.saving = true;
-        
-        let form = e.target;
-        let formData = new FormData(form);
-        
-        fetch(form.action, {
-            method: 'POST', // Laravel uses POST with @method('PUT')
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest',
-                'Accept': 'application/json'
-            },
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            window.dispatchEvent(new CustomEvent('notify', { 
-                detail: { message: data.message, type: 'success' } 
-            }));
-            this.editingName = false;
-            this.editingPhone = false;
-        })
-        .catch(error => {
-            window.dispatchEvent(new CustomEvent('notify', { 
-                detail: { message: 'Failed to update profile', type: 'error' } 
-            }));
-        })
-        .finally(() => {
-            this.saving = false;
-        });
-    }
-}">
+<div class="p-8" x-data="profileData()">
     <div class="max-w-5xl mx-auto">
         <!-- Header -->
         <div class="mb-12">
@@ -392,8 +323,81 @@
             document.querySelector("#statusChart").innerHTML = '<p class="text-xs text-center text-gray-400 italic">No data available</p>';
         }
     });
-</script>
-    });
+
+    // Profile page Alpine.js component
+    function profileData() {
+        return {
+            editingName: false, 
+            editingPhone: false,
+            name: '{{ $user->name }}',
+            phone: '{{ $user->phone ?? '' }}',
+            saving: false,
+            toggleSetting(fieldName, e) {
+                if (this.saving) return;
+                this.saving = true;
+                
+                let formData = new FormData(e.target.form);
+                
+                fetch('{{ route('profile.settings') }}', {
+                    method: 'PUT',
+                    headers: {
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: data.message, type: 'success' } 
+                    }));
+                })
+                .catch(error => {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: 'Failed to update settings', type: 'error' } 
+                    }));
+                    e.target.checked = !e.target.checked;
+                })
+                .finally(() => {
+                    this.saving = false;
+                });
+            },
+            saveProfile(e) {
+                if (this.saving) return;
+                this.saving = true;
+                
+                let form = e.target;
+                let formData = new FormData(form);
+                
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: data.message, type: 'success' } 
+                    }));
+                    this.editingName = false;
+                    this.editingPhone = false;
+                })
+                .catch(error => {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: 'Failed to update profile', type: 'error' } 
+                    }));
+                })
+                .finally(() => {
+                    this.saving = false;
+                });
+            }
+        }
+    }
+
 </script>
 @endpush
 @endif
