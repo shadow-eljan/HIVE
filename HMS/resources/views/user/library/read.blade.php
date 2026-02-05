@@ -7,7 +7,7 @@
     <!-- Reader Header -->
     <div class="h-16 px-6 bg-charcoal border-b border-white/10 flex items-center justify-between relative z-10 shadow-2xl">
         <div class="flex items-center gap-4">
-            <a href="{{ route('user.library.my-books') }}" class="p-2 text-gray-400 hover:text-white transition">
+            <a href="{{ route('user.books') }}" class="p-2 text-gray-400 hover:text-white transition">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             </a>
             <div class="hidden md:block">

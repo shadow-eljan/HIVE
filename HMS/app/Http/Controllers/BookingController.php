@@ -207,31 +207,35 @@ class BookingController extends Controller
     public function bookBook(Request $request, Book $book)
     {
         // Hard Cap: Phone number required
-    if (!$request->user()->phone) {
-        $msg = 'Please update your profile with a phone number to borrow books.';
-        return $request->ajax() 
-            ? response()->json(['error' => $msg, 'redirect_to_profile' => true], 422) 
-            : redirect()->route('profile.show')->with('error', $msg);
-    }
+        if (!$request->user()->phone) {
+            $msg = 'Please update your profile with a phone number to borrow books.';
+            return $request->ajax() 
+                ? response()->json(['error' => $msg, 'redirect_to_profile' => true], 422) 
+                : redirect()->route('profile.show')->with('error', $msg);
+        }
 
-    $request->validate([
-            'date'       => ['required', 'date', 'after_or_equal:today'],
-            'end_date'   => ['required', 'date', 'after:date'],
-            'start_time' => ['required'],
-            'end_time'   => ['required'],
-        ]);
+        // Handle both legacy (date/time) and new (duration_days) logic
+        if ($request->has('duration_days')) {
+            $request->validate([
+                'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
+            ]);
 
-        $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
-        $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
+            $start = now()->setHour(9)->setMinute(0)->setSecond(0);
+            $end = $start->copy()->addDays($request->duration_days)->setHour(17)->setMinute(0);
+        } else {
+            $request->validate([
+                'date'       => ['required', 'date', 'after_or_equal:today'],
+                'end_date'   => ['required', 'date', 'after:date'],
+                'start_time' => ['required'],
+                'end_time'   => ['required'],
+            ]);
+
+            $start = \Carbon\Carbon::parse($request->date . ' ' . $request->start_time);
+            $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
+        }
 
         if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
-        }
-
-        // Hard Cap: Within 7 days of current time for request ISSUE date
-        if ($start->diffInDays(now()) > 7) {
-            $msg = 'You can only issue a request within 7 days of the current time.';
             return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
         }
 

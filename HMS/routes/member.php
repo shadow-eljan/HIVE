@@ -26,8 +26,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/library/progress', [BookReaderController::class, 'saveProgress'])->name('library.progress');
 
         // My Books Routes
-        Route::get('/my-books', [\App\Http\Controllers\User\MyBooksController::class, 'index'])->name('library.my-books');
-        Route::post('/my-books/{booking}/extend', [BookingController::class, 'requestExtension'])->name('library.my-books.extend');
+        Route::get('/my-books', [\App\Http\Controllers\User\MyBooksController::class, 'index'])->name('books');
+        Route::post('/my-books/{booking}/extend', [BookingController::class, 'requestExtension'])->name('books.extend');
     });
 
     // Booking Management Routes

@@ -1,117 +1,173 @@
 @extends('layouts.user')
 
-@section('title', 'My Books - HMS Platform')
+@section('title', 'My Books – HMS Platform')
 
 @section('content')
-<div class="p-8">
-    <div class="max-w-7xl mx-auto">
-        <div class="mb-12">
-            <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">My Books</h1>
-            <p class="text-gray-500 font-medium italic">Manage your active library borrowings and access digital assets.</p>
+
+{{-- Main Content --}}
+<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative">
+    
+    <!-- Page Header -->
+    <div class="mb-10">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">My Books</h1>
+                <p class="text-base text-theme-text-muted">Manage your active library borrowings and access digital assets</p>
+            </div>
+            <a href="{{ route('user.library') }}" class="inline-flex items-center justify-center px-6 py-2.5 bg-accent-gradient text-white rounded-lg text-sm font-semibold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 disabled:bg-theme-text-muted/20 disabled:cursor-not-allowed disabled:shadow-none active:scale-95 whitespace-nowrap">
+                Browse Library →
+            </a>
         </div>
+    </div>
+    
+    @php
+        // Calculate stats from the available bookings collection
+        $activeLoansCount = $bookings->count();
+        $dueSoonCount = $bookings->filter(function($booking) {
+            return !$booking->end_time->isPast() && now()->diffInDays($booking->end_time, false) <= 3;
+        })->count();
+    @endphp
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @forelse($bookings as $booking)
-                <div class="bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col group">
-                    <!-- Book Cover Area -->
-                    <div class="h-48 bg-jack-grey relative overflow-hidden">
-                        @if($booking->bookable->cover_image_url)
-                            <img src="{{ $booking->bookable->cover_image_url }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" alt="{{ $booking->bookable->title }}">
-                        @else
-                            <div class="w-full h-full flex items-center justify-center opacity-20">
-                                <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                            </div>
-                        @endif
-
-                        <div class="absolute top-4 left-4">
-                            <span class="px-3 py-1.5 {{ $booking->bookable->type === 'Virtual' ? 'bg-amber text-charcoal' : 'bg-charcoal text-white' }} text-[10px] font-black uppercase rounded-full shadow-lg">
-                                {{ $booking->bookable->type }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="p-8 flex-1 flex flex-col">
-                        <div class="flex-1">
-                            <h3 class="font-black text-charcoal text-xl mb-1 truncate">{{ $booking->bookable->title }}</h3>
-                            <p class="text-xs text-gray-400 font-bold mb-6">by {{ $booking->bookable->author }}</p>
-
-                            <div class="space-y-3 mb-8">
-                                <div class="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-gray-400">
-                                    <span>Due Date</span>
-                                    <span class="{{ $booking->end_time->isPast() ? 'text-crimson' : 'text-charcoal' }}">
-                                        {{ $booking->end_time->format('M d, Y') }}
-                                    </span>
-                                </div>
-                                @if(!$booking->end_time->isPast())
-                                    <div class="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
-                                        @php
-                                            $total = (int) $booking->start_time->diffInDays($booking->end_time) ?: 1;
-                                            $remaining = (int) now()->diffInDays($booking->end_time, false);
-                                            $percent = max(0, min(100, ($remaining / $total) * 100));
-                                        @endphp
-                                        <div class="h-full bg-amber transition-all duration-1000" style="width: {{ 100 - $percent }}%"></div>
-                                    </div>
-                                    <div class="text-[9px] font-bold text-gray-500 text-right">
-                                        {{ max(0, $remaining) }} DAYS REMAINING
-                                    </div>
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-10">
+        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 p-2.5 bg-theme-accent-bg text-theme-accent-text rounded-[0.625rem]">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <span class="text-[0.9375rem] text-theme-text-muted font-medium">Active Loans</span>
+            </div>
+            <div class="font-sans text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">{{ $activeLoansCount }}</div>
+        </div>
+        
+        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 p-2.5 bg-theme-accent-bg text-theme-accent-text rounded-[0.625rem]">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <span class="text-[0.9375rem] text-theme-text-muted font-medium">Due Soon</span>
+            </div>
+            <div class="font-sans text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">{{ $dueSoonCount }}</div>
+        </div>
+    </div>
+    
+    <!-- Books Section -->
+    <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-8">
+        <div class="mb-8 pb-5 border-b border-theme-border">
+            <h2 class="font-sans text-[1.75rem] font-bold text-theme-text-primary mb-1.5 tracking-tight">Asset Schedule</h2>
+            <p class="text-[0.9375rem] text-theme-text-muted">Tracked Library Holdings</p>
+        </div>
+        
+        @if(isset($bookings) && $bookings->count() > 0)
+            <!-- Books Grid -->
+            <div class="space-y-6">
+                @foreach($bookings as $booking)
+                <div class="bg-theme-accent-subtle border border-theme-border rounded-2xl p-6 transition-all duration-200 hover:bg-theme-accent-bg hover:shadow-md group">
+                    <div class="flex flex-col md:flex-row gap-6 md:items-center">
+                        
+                        {{-- Icon / Thumbnail --}}
+                        <div class="flex gap-5 flex-1">
+                            <div class="w-16 aspect-2/3 bg-theme-surface border border-theme-border rounded-lg shrink-0 overflow-hidden shadow-sm">
+                                @if($booking->bookable->cover_image_url)
+                                    <img src="{{ $booking->bookable->cover_image_url }}" alt="{{ $booking->bookable->title }}" class="w-full h-full object-cover">
                                 @else
-                                    <div class="p-3 bg-red-50 border border-red-100 rounded-xl">
-                                        <p class="text-[10px] font-black text-crimson uppercase text-center">OVERDUE - FINE ACCRUING</p>
+                                    <div class="w-full h-full flex items-center justify-center text-theme-accent-text">
+                                        <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                        </svg>
                                     </div>
                                 @endif
                             </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="text-xs uppercase tracking-wider text-theme-text-muted font-bold">
+                                        {{ $booking->bookable->type }}
+                                    </span>
+                                    @if($booking->end_time->isPast())
+                                        <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-[10px] font-bold uppercase">Overdue</span>
+                                    @endif
+                                </div>
+                                <div class="text-xl font-bold text-theme-text-primary leading-tight mb-1">{{ $booking->bookable->title }}</div>
+                                <div class="text-sm text-theme-text-secondary font-medium">by {{ $booking->bookable->author }}</div>
+                            </div>
                         </div>
 
-                        <div class="space-y-3">
+                        {{-- Dates & Status --}}
+                        <div class="flex flex-col md:items-end gap-2 md:gap-1 min-w-[200px]">
+                            <div class="flex items-center gap-2 text-sm font-medium">
+                                <span class="text-theme-text-muted">Due:</span>
+                                <span class="{{ $booking->end_time->isPast() ? 'text-crimson font-bold' : 'text-theme-text-primary' }}">
+                                    {{ $booking->end_time->format('M d, Y') }}
+                                </span>
+                            </div>
+                            <div class="w-full bg-theme-border h-1.5 rounded-full overflow-hidden mt-1 max-w-[200px]">
+                                @php
+                                    $total = (int) $booking->start_time->diffInDays($booking->end_time) ?: 1;
+                                    $remaining = (int) now()->diffInDays($booking->end_time, false);
+                                    $percent = $booking->end_time->isPast() ? 100 : max(0, min(100, (1 - ($remaining / $total)) * 100)); // Percent complete
+                                @endphp
+                                <div class="h-full {{ $booking->end_time->isPast() ? 'bg-crimson' : 'bg-amber' }}" style="width: {{ $percent }}%"></div>
+                            </div>
+                            <div class="text-xs text-theme-text-muted mt-1">
+                                {{ max(0, $remaining) }} days remaining
+                            </div>
+                        </div>
+
+                        {{-- Actions --}}
+                        <div class="flex items-center gap-3 mt-4 md:mt-0 md:ml-6">
                             @if($booking->bookable->type === 'Virtual')
-                                <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="w-full py-4 bg-charcoal text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-lg flex items-center justify-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                                    Open eBook
+                                <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="px-5 py-2.5 bg-charcoal text-white rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-theme-accent-text transition shadow-md whitespace-nowrap">
+                                    Read Now
                                 </a>
                             @else
+                                {{-- Determine Extension Eligibility --}}
                                 @php
-                                    $remainingDays = now()->diffInDays($booking->end_time, false);
-                                    $canExtend = !$booking->end_time->isPast() && $remainingDays > 2 && !$booking->extension_requested;
+                                    $diffInDays = now()->diffInDays($booking->end_time, false);
+                                    // Can extend if within 2 days of due date AND valid booking
+                                    $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
                                 @endphp
-                                @if($booking->extension_requested && $booking->extension_status === 'pending')
-                                    <div class="w-full py-4 bg-amber/20 text-amber rounded-2xl text-[10px] font-black uppercase tracking-widest flex items-center justify-center gap-2 border border-amber/30">
-                                        <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                                        Extension Pending
-                                    </div>
+
+                                @if($booking->extension_requested)
+                                    <button disabled class="px-5 py-2.5 bg-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide cursor-default opacity-75 whitespace-nowrap">
+                                        Pending
+                                    </button>
                                 @elseif($canExtend)
-                                    <form action="{{ route('user.library.my-books.extend', $booking) }}" method="POST">
+                                    <form action="{{ route('user.books.extend', $booking) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="w-full py-4 bg-amber text-charcoal rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition shadow-lg flex items-center justify-center gap-2">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                            Extend by 3 Days
+                                        <button type="submit" class="px-5 py-2.5 bg-amber text-charcoal rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-amber-dark transition shadow-md whitespace-nowrap">
+                                            Extend
                                         </button>
                                     </form>
                                 @else
-                                    <button disabled class="w-full py-4 bg-gray-100 text-gray-400 rounded-2xl text-[10px] font-black uppercase tracking-widest cursor-not-allowed opacity-50 flex items-center justify-center gap-2">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        Extension Unavailable
+                                    <button disabled class="px-5 py-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide cursor-not-allowed opacity-50 whitespace-nowrap" title="Available 2 days before due date">
+                                        Extend
                                     </button>
-                                    @if($remainingDays <= 2 && !$booking->end_time->isPast() && !$booking->extension_requested)
-                                        <p class="text-[8px] text-gray-400 font-bold uppercase text-center mt-2 tracking-tighter italic">Cannot extend with 2 or fewer days left</p>
-                                    @endif
                                 @endif
                             @endif
                         </div>
                     </div>
                 </div>
-            @empty
-                <div class="col-span-full py-20 bg-white rounded-[3rem] border-2 border-dashed border-gray-200 flex flex-col items-center justify-center">
-                    <div class="w-20 h-20 bg-jack-grey rounded-full flex items-center justify-center mb-6 text-gray-300">
-                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
-                    </div>
-                    <h3 class="text-2xl font-black text-charcoal mb-2">Shelf is Empty</h3>
-                    <p class="text-gray-400 font-medium max-w-xs text-center mb-8">You haven't borrowed any assets yet. Visit the library to browse our collection.</p>
-                    <a href="{{ route('user.library') }}" class="px-8 py-4 bg-charcoal text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-xl">
-                        Browse Library
-                    </a>
+                @endforeach
+            </div>
+        @else
+            <!-- Empty State -->
+            <div class="text-center py-16 px-8">
+                <div class="w-20 h-20 mx-auto mb-6 p-5 bg-theme-accent-subtle border border-theme-border rounded-2xl flex items-center justify-center">
+                    <svg width="40" height="40" fill="none" stroke="#8B7355" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
                 </div>
-            @endforelse
-        </div>
+                <h3 class="font-sans text-2xl font-bold text-theme-text-primary mb-2">Shelf is Empty</h3>
+                <p class="text-base text-theme-text-muted mb-8 leading-relaxed">You haven't borrowed any assets yet.<br>Visit the library to browse our collection.</p>
+                <a href="{{ route('user.library') }}" class="inline-flex items-center justify-center px-6 py-2.5 bg-accent-gradient text-white rounded-lg text-sm font-semibold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 disabled:bg-theme-text-muted/20 disabled:cursor-not-allowed disabled:shadow-none active:scale-95">
+                    Browse Library
+                </a>
+            </div>
+        @endif
     </div>
 </div>
 @endsection
