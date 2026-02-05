@@ -1,72 +1,141 @@
 @extends('layouts.user')
 
-@section('title', 'Library Catalog - HMS Platform')
+@section('title', 'Library Resources - HMS Platform')
 
 @section('content')
-<div class="p-8" x-data="{ 
-    search: '', 
-    authorFilter: '', 
-    alphaFilter: '', 
-    statusFilter: '',
-    borrowModal: false,
-    selectedBook: null,
-    selectedBookTitle: '',
-    selectedBookAuthor: '',
-    borrowStep: 1,
-    startDate: '{{ date('Y-m-d') }}',
-    endDate: '{{ date('Y-m-d', strtotime('+7 days')) }}',
+@php
+    $booksJson = $books->map(function($book) use ($userBookings) {
+        $isPending = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'pending')->first();
+        $isApproved = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'approved')->first();
+        $currentBookingId = $isPending ? $isPending->id : ($isApproved ? $isApproved->id : null);
 
-    get filteredBooks() {
-        let filtered = this.books.filter(book => {
-            const matchesSearch = book.title.toLowerCase().includes(this.search.toLowerCase()) || 
-                                 book.author.toLowerCase().includes(this.search.toLowerCase());
-            const matchesAuthor = !this.authorFilter || book.author === this.authorFilter;
-            const matchesAlpha = !this.alphaFilter || book.title.startsWith(this.alphaFilter);
-            const matchesStatus = !this.statusFilter || 
-                                 (this.statusFilter === 'available' ? !book.is_out : book.is_out);
-            
-            return matchesSearch && matchesAuthor && matchesAlpha && matchesStatus;
-        });
+        return [
+            'id' => $book->id,
+            'title' => $book->title ?? 'Untitled',
+            'author' => $book->author ?? 'Unknown Author',
+            'is_pending' => (bool)$isPending,
+            'is_approved' => (bool)$isApproved,
+            'booking_id' => $currentBookingId,
+            'cover_image' => $book->cover_image_url,
+            'stock' => $book->remaining_stock,
+            'type' => $book->type,
+            'is_out' => $book->remaining_stock <= 0 && $book->type === 'Physical',
+        ];
+    });
 
-        if (this.alphaFilter === 'AZ') filtered.sort((a, b) => a.title.localeCompare(b.title));
-        else if (this.alphaFilter === 'ZA') filtered.sort((a, b) => b.title.localeCompare(a.title));
-        
-        return filtered;
-    },
+    $defaultStartDate = date('Y-m-d');
+    $defaultEndDate = date('Y-m-d', strtotime('+7 days'));
+@endphp
 
-    books: [
-        @foreach($books as $book)
-        {
-            id: {{ $book->id }},
-            title: '{{ addslashes($book->title) }}',
-            author: '{{ addslashes($book->author) }}',
-            @php
-                $isPending = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'pending')->first();
-                $isApproved = $userBookings->where('bookable_id', $book->id)->where('bookable_type', \App\Models\Book::class)->where('status', 'approved')->first();
-                $currentBookingId = $isPending ? $isPending->id : ($isApproved ? $isApproved->id : null);
-            @endphp
-            is_pending: {{ $isPending ? 'true' : 'false' }},
-            is_approved: {{ $isApproved ? 'true' : 'false' }},
-            booking_id: {{ $currentBookingId ?? 'null' }},
-            is_out: {{ ($book->stock <= $book->bookings()->whereIn('status', ['approved', 'out'])->count()) ? 'true' : 'false' }}
-        },
-        @endforeach
-    ],
+<script>
+    function libraryComponent() {
+        return {
+            search: '', 
+            alphaFilter: '', 
+            statusFilter: '',
+            typeFilter: '',
+            borrowModal: false,
+            selectedBook: null,
+            selectedBookTitle: '',
+            selectedBookAuthor: '',
+            borrowStep: 1,
+            startDate: @json($defaultStartDate),
+            durationDays: 7,
+            books: @json($booksJson),
 
-    openBorrow(book) {
-        this.selectedBook = book.id;
-        this.selectedBookTitle = book.title;
-        this.selectedBookAuthor = book.author;
-        this.borrowStep = 1;
-        this.borrowModal = true;
+            get filteredBooks() {
+                let filtered = this.books.filter(book => {
+                    const title = (book.title || '').toLowerCase();
+                    const author = (book.author || '').toLowerCase();
+                    const search = this.search.toLowerCase();
+                    
+                    const matchesSearch = title.includes(search) || author.includes(search);
+                    const matchesAlpha = !this.alphaFilter || (book.title || '').startsWith(this.alphaFilter);
+                    const matchesStatus = !this.statusFilter || 
+                                         (this.statusFilter === 'available' ? !book.is_out : book.is_out);
+                    
+                    const matchesType = !this.typeFilter || book.type === this.typeFilter;
+                    
+                    return matchesSearch && matchesAlpha && matchesStatus && matchesType;
+                });
+
+                if (this.alphaFilter === 'AZ') filtered.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+                else if (this.alphaFilter === 'ZA') filtered.sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+                
+                return filtered;
+            },
+
+            openBorrow(book) {
+                this.selectedBook = book.id;
+                this.selectedBookTitle = book.title;
+                this.selectedBookAuthor = book.author;
+                this.borrowStep = 1;
+                this.borrowModal = true;
+            },
+
+            async submitBorrow() {
+                try {
+                    const response = await fetch(`/books/${this.selectedBook}/book`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({
+                            date: this.startDate,
+                            end_date: this.calculateEndDate(),
+                            start_time: '09:00',
+                            end_time: '17:00'
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        window.dispatchEvent(new CustomEvent('notify', { 
+                            detail: { message: data.success, type: 'success' } 
+                        }));
+                        this.borrowModal = false;
+                        // Optionally update book status in UI without reload
+                        const book = this.books.find(b => b.id === this.selectedBook);
+                        if (book) book.is_pending = true;
+                    } else {
+                        if (data.redirect_to_profile) {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.error, type: 'error' } 
+                            }));
+                            setTimeout(() => window.location.href = '{{ route('profile.show') }}', 2000);
+                        } else {
+                            window.dispatchEvent(new CustomEvent('notify', { 
+                                detail: { message: data.error || 'Request failed', type: 'error' } 
+                            }));
+                        }
+                    }
+                } catch (error) {
+                    window.dispatchEvent(new CustomEvent('notify', { 
+                        detail: { message: 'Network error. Please try again.', type: 'error' } 
+                    }));
+                }
+            },
+
+            calculateEndDate() {
+                const date = new Date(this.startDate);
+                date.setDate(date.getDate() + parseInt(this.durationDays));
+                return date.toISOString().split('T')[0];
+            }
+        }
     }
-}">
+</script>
+
+<div class="p-8" x-data="libraryComponent()">
     <div class="max-w-7xl mx-auto">
         <!-- Header & Filters -->
         <div class="mb-10">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div>
-                    <h1 class="text-4xl font-black text-charcoal mb-2 tracking-tighter">Library Catalog</h1>
+                    <h1 class="text-4xl font-black text-charcoal mb-2 tracking-tighter">Library Resources</h1>
                     <div class="flex items-center gap-2 text-gray-500 font-medium">
                         <span class="w-2 h-2 bg-amber rounded-full"></span>
                         <p>Browse and request physical holdings from our collection.</p>
@@ -83,17 +152,16 @@
                         <svg class="w-5 h-5 text-gray-400 absolute right-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
 
-                    <select x-model="authorFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
-                        <option value="">All Authors</option>
-                        @foreach($books->pluck('author')->unique() as $author)
-                            <option value="{{ $author }}">{{ $author }}</option>
-                        @endforeach
-                    </select>
-
-                    <select x-model="statusFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none">
+                    <select x-model="statusFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[160px]">
                         <option value="">All Status</option>
                         <option value="available">Available</option>
                         <option value="borrowed">Borrowed</option>
+                    </select>
+
+                    <select x-model="typeFilter" class="px-4 py-3.5 bg-white border-2 border-transparent rounded-2xl text-sm font-bold text-gray-600 focus:ring-4 focus:ring-amber/20 focus:border-amber shadow-sm appearance-none min-w-[140px]">
+                        <option value="">All Types</option>
+                        <option value="Physical">Physical</option>
+                        <option value="Virtual">Virtual</option>
                     </select>
                 </div>
             </div>
@@ -104,35 +172,50 @@
             <template x-for="book in filteredBooks" :key="book.id">
                 <div class="group bg-white rounded-[2.5rem] overflow-hidden shadow-sm hover:shadow-2xl transition-all duration-500 border border-gray-100 flex flex-col relative">
                     <!-- Book Cover Area -->
-                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden p-8">
-                        <!-- Decorative geometric background -->
+                    <div class="h-64 bg-jack-grey flex items-center justify-center relative overflow-hidden transition-all duration-500">
+                        <!-- Decorative geometric background (fallback) -->
                         <div class="absolute inset-0 opacity-5 group-hover:opacity-10 transition duration-500">
                             <div class="absolute -right-4 -top-4 w-32 h-32 bg-amber rounded-full"></div>
                             <div class="absolute -left-4 -bottom-4 w-32 h-32 bg-crimson rounded-full"></div>
                         </div>
 
-                        <div class="text-charcoal group-hover:scale-110 transition duration-500 transform drop-shadow-2xl relative z-10">
-                            <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                            </svg>
-                        </div>
-                        
+                        <!-- Actual Image -->
+                        <template x-if="book.cover_image">
+                            <img :src="book.cover_image" 
+                                 class="w-full h-full object-cover relative z-10 transition-transform duration-700 group-hover:scale-110 shadow-2xl" 
+                                 :alt="book.title">
+                        </template>
+
+                        <!-- Fallback Placeholder -->
+                        <template x-if="!book.cover_image">
+                            <div class="text-charcoal group-hover:scale-110 transition duration-500 transform drop-shadow-2xl relative z-10">
+                                <svg class="w-24 h-24" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                </svg>
+                            </div>
+                        </template>
+
                         <!-- Status Badge -->
-                        <div class="absolute top-6 left-6">
+                        <div class="absolute top-6 left-6 z-30">
                             <template x-if="book.is_out">
-                                <span class="px-4 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md">Out of Stock</span>
+                                <span class="px-3 py-1.5 bg-red-50 text-red-600 text-[10px] font-black uppercase rounded-full border border-red-100 backdrop-blur-md shadow-sm">Out of Stock</span>
                             </template>
                             <template x-if="!book.is_out">
-                                <span class="px-4 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md">In Stock</span>
+                                <span class="px-3 py-1.5 bg-green-50 text-green-600 text-[10px] font-black uppercase rounded-full border border-green-100 backdrop-blur-md shadow-sm">
+                                    <span x-text="book.type === 'Virtual' ? 'Cloud Instance' : book.stock + ' Available'"></span>
+                                </span>
                             </template>
                         </div>
                     </div>
 
                     <!-- Book Details -->
-                    <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-20">
+                    <div class="p-8 flex-1 flex flex-col bg-white rounded-t-[2.5rem] -mt-8 relative z-40">
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-2">
-                                <span class="px-2 py-0.5 bg-jack-grey text-[9px] font-bold text-gray-500 rounded uppercase">Physical</span>
+                                <span class="px-2 py-0.5 text-[9px] font-bold rounded uppercase" 
+                                      :class="book.type === 'Virtual' ? 'bg-amber text-charcoal' : 'bg-jack-grey text-gray-500'">
+                                    <span x-text="book.type"></span>
+                                </span>
                                 <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
                                 <span class="text-[9px] font-bold text-gray-400 uppercase">Archive ID: <span x-text="'#' + (1000 + book.id)"></span></span>
                             </div>
@@ -144,7 +227,7 @@
                         <div class="mt-auto pt-4">
                             <!-- Step 1: Request -->
                             <template x-if="!book.is_pending && !book.is_approved">
-                                <button @click="openBorrow(book)" 
+                                <button type="button" @click="openBorrow(book)" 
                                         :disabled="book.is_out"
                                         :class="book.is_out ? 'opacity-50 cursor-not-allowed bg-gray-200 text-gray-400' : 'bg-charcoal text-white hover:bg-amber hover:text-charcoal shadow-lg hover:shadow-amber/20'"
                                         class="w-full py-4 rounded-2xl text-xs font-black uppercase tracking-widest transition duration-300 active:scale-95 flex items-center justify-center gap-2">
@@ -179,10 +262,19 @@
 
                             <!-- Step 3: Approved -->
                             <template x-if="book.is_approved">
-                                <button class="w-full py-4 bg-green-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20 flex items-center justify-center gap-2">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
-                                    Active Loan
-                                </button>
+                                <div class="flex flex-col gap-2">
+                                    <template x-if="book.type === 'Virtual'">
+                                        <a :href="'/user/library/read/' + book.id" 
+                                           class="w-full py-4 bg-charcoal text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-amber hover:text-charcoal shadow-lg transition duration-300 text-center flex items-center justify-center gap-2">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                            Read Online
+                                        </a>
+                                    </template>
+                                    <button class="w-full py-4 bg-green-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest cursor-default shadow-lg shadow-green-500/20 flex items-center justify-center gap-2">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>
+                                        <span x-text="book.type === 'Virtual' ? 'Access Granted' : 'Active Loan'"></span>
+                                    </button>
+                                </div>
                             </template>
                         </div>
                     </div>
@@ -241,7 +333,7 @@
                                 <div class="text-2xl font-black text-charcoal leading-tight mb-2" x-text="selectedBookTitle"></div>
                                 <div class="text-sm font-bold text-gray-400 italic mb-6 shadow-sm" x-text="'by ' + selectedBookAuthor"></div>
                                 <div class="inline-flex items-center px-4 py-2 bg-charcoal/5 rounded-full text-[10px] font-black text-charcoal uppercase tracking-tighter border border-charcoal/10">
-                                    Standard Library Asset
+                                    <span x-text="book.type === 'Virtual' ? 'Digital Library Asset' : 'Standard Library Asset'"></span>
                                 </div>
                             </div>
                             
@@ -268,8 +360,7 @@
                             </button>
                         </div>
 
-                        <form :action="'/books/' + selectedBook + '/book'" method="POST" class="space-y-6">
-                            @csrf
+                        <div class="space-y-6">
                             <div class="grid grid-cols-1 gap-6">
                                 <div class="space-y-2">
                                     <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Start Picking Date</label>
@@ -277,27 +368,31 @@
                                            class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
                                 </div>
                                 <div class="space-y-2">
-                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Expected Return Date</label>
-                                    <input type="date" name="end_date" x-model="endDate" 
-                                           class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                    <label class="block text-[10px] font-black text-gray-400 uppercase tracking-widest ml-4">Loan Duration</label>
+                                    <select x-model="durationDays" 
+                                            class="w-full px-6 py-5 bg-jack-grey border-2 border-transparent rounded-[1.5rem] font-black text-charcoal focus:ring-4 focus:ring-amber/10 focus:border-amber transition appearance-none">
+                                        <option value="1">1 Day</option>
+                                        <option value="2">2 Days</option>
+                                        <option value="3">3 Days</option>
+                                        <option value="4">4 Days</option>
+                                        <option value="5">5 Days</option>
+                                        <option value="6">6 Days</option>
+                                        <option value="7" selected>1 Week (Max)</option>
+                                    </select>
                                     <div class="mt-4 p-4 bg-amber/5 rounded-2xl border border-amber/10 flex items-start gap-3">
                                         <svg class="w-5 h-5 text-amber mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Approval required within 24h. Default loan duration is set to 7 days.</p>
+                                        <p class="text-[10px] text-amber/80 font-bold uppercase leading-relaxed">System policy: Max 1 week loan. Return by <span x-text="calculateEndDate()"></span>.</p>
                                     </div>
                                 </div>
                             </div>
     
-                            <!-- Compatibility payloads -->
-                            <input type="hidden" name="start_time" value="09:00">
-                            <input type="hidden" name="end_time" value="17:00">
-    
                             <div class="pt-6">
-                                <button type="submit" class="w-full py-5 bg-amber text-charcoal rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all duration-300 shadow-xl shadow-amber/20 active:scale-95 flex items-center justify-center gap-3">
+                                <button type="button" @click="submitBorrow()" class="w-full py-5 bg-amber text-charcoal rounded-[1.5rem] font-black uppercase tracking-widest hover:bg-charcoal hover:text-white transition-all duration-300 shadow-xl shadow-amber/20 active:scale-95 flex items-center justify-center gap-3">
                                     Confirm Reservation
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                                 </button>
                             </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>

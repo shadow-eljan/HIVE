@@ -98,16 +98,16 @@
                                 <div class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Station Allocation</div>
                                 <div class="text-sm font-black text-charcoal tracking-tighter">
                                     @if($booking->bookable_type === 'App\\Models\\Seat')
-                                        Seat {{ $booking->bookable->seat_number }} (Hub H{{ $booking->bookable->table->table_number ?? '?' }})
+                                        Seat {{ $booking->bookable?->seat_number ?? '?' }} (Hub H{{ $booking->bookable?->table?->table_number ?? '?' }})
                                     @else
-                                        Full Hub Cluster H{{ $booking->bookable->table_number ?? '?' }}
+                                        Full Hub Cluster H{{ $booking->bookable?->table_number ?? '?' }}
                                     @endif
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="text-[10px] font-black text-gray-500">
-                                {{ \Carbon\Carbon::parse($booking->start_time)->format('D, M d | H:i') }}
+                                {{ \Carbon\Carbon::parse($booking->start_time)->format('D, M d | H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                             </div>
                             <span class="px-3 py-1 text-[9px] font-black uppercase rounded-full
                                 {{ $booking->status == 'approved' ? 'bg-green-500 text-white' : ($booking->status == 'rejected' ? 'bg-crimson text-white' : 'bg-amber text-charcoal') }}">
@@ -139,14 +139,14 @@
                             </div>
                             <div class="flex-1">
                                 <div class="text-[9px] font-black text-gray-400 uppercase tracking-widest">Asset Title</div>
-                                <div class="text-sm font-black text-charcoal tracking-tighter line-clamp-1" title="{{ $booking->bookable->title ?? 'Unknown' }}">
-                                    {{ $booking->bookable->title ?? 'Unknown Asset' }}
+                                <div class="text-sm font-black text-charcoal tracking-tighter line-clamp-1" title="{{ $booking->bookable?->title ?? 'Unknown Asset' }}">
+                                    {{ $booking->bookable?->title ?? 'Unknown Asset' }}
                                 </div>
                             </div>
                         </div>
                         <div class="flex items-center justify-between">
                             <div class="text-[10px] font-black text-gray-500">
-                                Due {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
+                                {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
                             </div>
                             @php
                                 $statusColors = [

@@ -11,6 +11,11 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
+        // Redirect admins to the admin dashboard
+        if ($user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+        
         $activeBookingsCount = \App\Models\Booking::where('user_id', $user->id)
             ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])
             ->where('status', 'approved')
@@ -26,7 +31,11 @@ class DashboardController extends Controller
             ->where('status', 'pending')
             ->count();
 
-        $spaceBookings = \App\Models\Booking::with('bookable.table')
+        $spaceBookings = \App\Models\Booking::with(['bookable' => function ($query) {
+            $query->morphWith([
+                \App\Models\Seat::class => ['table'],
+            ]);
+        }])
             ->where('user_id', $user->id)
             ->whereIn('status', ['approved', 'pending', 'rejected'])
             ->whereIn('bookable_type', [\App\Models\Seat::class, \App\Models\CoworkingTable::class])
@@ -42,7 +51,16 @@ class DashboardController extends Controller
             ->latest()
             ->get();
 
-        $recommendedBooks = \App\Models\Book::inRandomOrder()->take(3)->get();
+        $borrowedBookIds = \App\Models\Booking::where('user_id', $user->id)
+            ->whereIn('status', ['approved', 'pending', 'handover_pending', 'out'])
+            ->where('bookable_type', \App\Models\Book::class)
+            ->pluck('bookable_id');
+
+        // Use current week number as seed for random order to keep it sticky for a week
+        $recommendedBooks = \App\Models\Book::whereNotIn('id', $borrowedBookIds)
+            ->inRandomOrder(date('W'))
+            ->take(3)
+            ->get();
 
         return view('user.dashboard', compact(
             'user', 

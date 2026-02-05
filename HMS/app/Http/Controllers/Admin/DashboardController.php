@@ -39,27 +39,47 @@ class DashboardController extends Controller
         $totalTables = \App\Models\CoworkingTable::count();
         $totalBooks = \App\Models\Book::count();
 
-        // Urgent Alerts - Bookings ending soon or just finished
-        $urgentAlerts = \App\Models\Booking::with(['bookable', 'user'])
-            ->whereIn('status', ['approved', 'handover_pending', 'out'])
-            ->where(function($query) {
-                // Bookings ending within the next hour
-                $query->whereBetween('end_time', [now(), now()->addHour()])
-                      // OR bookings that ended in the last 30 minutes
-                      ->orWhereBetween('end_time', [now()->subMinutes(30), now()]);
-            })
-            ->orderBy('end_time', 'asc')
-            ->get();
-
         return view('admin.dashboard', [
             'dates'  => $dates,
             'bookData' => $bookData,
             'tableData' => $tableData,
             'pendingBookingsCount' => $pendingBookingsCount,
             'totalTables' => $totalTables,
-            'totalBooks' => $totalBooks,
-            'urgentAlerts' => $urgentAlerts
+            'totalBooks' => $totalBooks
         ]);
+    }
+
+    public function alertsAPI()
+    {
+        /** @var \App\Models\User $user */
+        $user = auth()->user();
+        
+        $notifications = $user->notifications()->take(20)->get();
+        
+        $formattedNotifications = $notifications->map(function($notification) {
+            $data = $notification->data;
+            $type = $data['type'] ?? 'info';
+            
+            // Icon mapping
+            $icon = 'activity';
+            if (in_array($type, ['Seat', 'CoworkingTable'])) $icon = 'table';
+            if ($type === 'Book') $icon = 'book';
+
+            return [
+                'id' => $notification->id,
+                'message' => $data['message'] ?? 'Notification',
+                'user_name' => $data['user_name'] ?? 'System',
+                'type' => $type,
+                'icon' => $icon,
+                'status_label' => 'REQUEST',
+                'color_class' => 'bg-amber/20 text-amber',
+                'time' => $notification->created_at->format('h:i A'),
+                'date' => $notification->created_at->isToday() ? 'Today' : $notification->created_at->format('M d'),
+                'ago' => $notification->created_at->diffForHumans(),
+            ];
+        });
+
+        return response()->json($formattedNotifications);
     }
 }
 

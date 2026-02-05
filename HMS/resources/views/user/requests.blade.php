@@ -15,10 +15,20 @@
         @foreach($bookings as $booking)
         {
             id: 'B-{{ $booking->id }}',
-            title: '{{ addslashes($booking->bookable->table->table_number ?? '') }} {{ addslashes($booking->bookable->seat_number ?? $booking->bookable->title) }}',
-            type: '{{ $booking->bookable_type === \App\Models\Seat::class ? 'Workspace' : 'Library' }}',
-            date: '{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}',
-            time: '{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}',
+            title: '@php
+                if ($booking->bookable_type === "App\\Models\\Seat") {
+                     $tableNum = $booking->bookable?->table?->table_number ?? "?";
+                     $seatNum = $booking->bookable?->seat_number ?? "?";
+                     echo "Cluster " . $tableNum . " - Station " . $seatNum;
+                } elseif ($booking->bookable_type === "App\\Models\\CoworkingTable") {
+                     echo "Entire Cluster Hub " . ($booking->bookable?->table_number ?? "?");
+                } else {
+                     echo addslashes($booking->bookable?->title ?? "Deleted Item");
+                }
+            @endphp',
+            type: '{{ in_array($booking->bookable_type, [\App\Models\Seat::class, \App\Models\CoworkingTable::class]) ? 'Workspace' : 'Library' }}',
+            date: '{{ $booking->bookable_type === "App\\Models\\Book" ? \Carbon\Carbon::parse($booking->start_time)->format("M d") . " - " . \Carbon\Carbon::parse($booking->end_time)->format("M d, Y") : \Carbon\Carbon::parse($booking->start_time)->format("M d, Y") }}',
+            time: '{{ $booking->bookable_type === "App\\Models\\Book" ? (int)\Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) . " Days" : \Carbon\Carbon::parse($booking->start_time)->format("H:i") . " - " . \Carbon\Carbon::parse($booking->end_time)->format("H:i") }}',
             status: '{{ $booking->status }}',
             statusLabel: '{{ strtoupper($booking->status) }}'
         },

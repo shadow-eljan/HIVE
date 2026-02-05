@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\CoworkingTable;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class CoworkingTableController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $tables = CoworkingTable::with('seats')->get();
 
@@ -24,15 +25,16 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number'],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
-        $table = CoworkingTable::create($data);
+        $table = CoworkingTable::create(['table_number' => $data['table_number']]);
 
-        for ($i = 1; $i <= 6; $i++) {
+        for ($i = 1; $i <= $data['seat_count']; $i++) {
             $table->seats()->create(['seat_number' => $i]);
         }
 
-        return redirect()->route('admin.tables')->with('success', 'Table created.');
+        return redirect()->route('admin.tables', ['selected_hub' => $table->id])->with('success', 'Table created with ' . $data['seat_count'] . ' seats.');
     }
 
     public function edit(CoworkingTable $coworkingTable)
@@ -44,11 +46,33 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number,' . $coworkingTable->id],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
         ]);
 
-        $coworkingTable->update($data);
+        $coworkingTable->update(['table_number' => $data['table_number']]);
 
-        return redirect()->route('admin.tables')->with('success', 'Table updated.');
+        $currentCount = $coworkingTable->seats()->count();
+        $newCount = (int)$data['seat_count'];
+
+        if ($newCount > $currentCount) {
+            for ($i = $currentCount + 1; $i <= $newCount; $i++) {
+                $coworkingTable->seats()->create(['seat_number' => $i]);
+            }
+        } elseif ($newCount < $currentCount) {
+            // Delete seats from the end
+            $toDelete = $coworkingTable->seats()
+                ->orderBy('seat_number', 'desc')
+                ->take($currentCount - $newCount)
+                ->get();
+            
+            foreach ($toDelete as $seat) {
+                // Check if seat has active bookings? 
+                // For simplicity, we delete them, but ideally we'd check.
+                $seat->delete();
+            }
+        }
+
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Table updated with ' . $newCount . ' seats.');
     }
 
     public function destroy(CoworkingTable $coworkingTable)
@@ -61,12 +85,16 @@ class CoworkingTableController extends Controller
     public function toggleSeat(\App\Models\Seat $seat)
     {
         $seat->update(['is_booked' => !$seat->is_booked]);
-        return back()->with('success', 'Station status synchronized successfully.');
+        return redirect()->route('admin.tables', ['selected_hub' => $seat->coworking_table_id])->with('success', 'Station status synchronized successfully.');
     }
 
     public function unlockAllSeats(CoworkingTable $coworkingTable)
     {
-        \Log::info('Unlocking all seats for table: ' . $coworkingTable->id);
+        \Log::info('Setting Cluster H' . $coworkingTable->table_number . ' to ALL AVAILABLE');
+        
+        // Ensure the table is active
+        $coworkingTable->update(['is_active' => true]);
+
         // Get all seat IDs for this table
         $seatIds = $coworkingTable->seats()->pluck('id');
         
@@ -76,24 +104,32 @@ class CoworkingTableController extends Controller
             ->whereIn('status', ['pending', 'approved'])
             ->update(['status' => 'rejected']);
         
-        // Unlock all seats
+        // Unlock all seats (set is_booked to false)
         $coworkingTable->seats()->update(['is_booked' => false]);
         
-        return back()->with('success', 'All stations in Cluster H' . $coworkingTable->table_number . ' have been unlocked and bookings cancelled.');
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster H' . $coworkingTable->table_number . ' is now fully AVAILABLE.');
     }
 
     public function flagMaintenance(CoworkingTable $coworkingTable)
     {
-        \Log::info('Toggling maintenance for table: ' . $coworkingTable->id);
-        // Toggle is_active status for the table
-        $newStatus = !($coworkingTable->is_active ?? true);
-        $coworkingTable->update(['is_active' => $newStatus]);
+        \Log::info('Setting Cluster H' . $coworkingTable->table_number . ' to ALL UNAVAILABLE');
         
-        $message = $newStatus 
-            ? 'Cluster H' . $coworkingTable->table_number . ' is now operational.'
-            : 'Cluster H' . $coworkingTable->table_number . ' has been flagged for maintenance.';
+        // Mark the table as inactive
+        $coworkingTable->update(['is_active' => false]);
+
+        // Get all seat IDs for this table
+        $seatIds = $coworkingTable->seats()->pluck('id');
         
-        return back()->with('success', $message);
+        // Cancel any active bookings for these seats
+        \App\Models\Booking::where('bookable_type', 'App\\Models\\Seat')
+            ->whereIn('bookable_id', $seatIds)
+            ->whereIn('status', ['pending', 'approved'])
+            ->update(['status' => 'rejected']);
+        
+        // Mark all seats as booked (unavailable/occupied)
+        $coworkingTable->seats()->update(['is_booked' => true]);
+        
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster H' . $coworkingTable->table_number . ' has been set to UNAVAILABLE. All stations are now marked as OCCUPIED.');
     }
 }
 

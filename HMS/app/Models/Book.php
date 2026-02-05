@@ -12,8 +12,30 @@ class Book extends Model
     protected $fillable = [
         'title',
         'author',
+        'type',
+        'isbn',
+        'pdf_path',
+        'cover_image',
         'stock',
     ];
+
+    public function getCoverImageUrlAttribute()
+    {
+        if (!$this->cover_image) {
+            return null;
+        }
+
+        if (filter_var($this->cover_image, FILTER_VALIDATE_URL)) {
+            return $this->cover_image;
+        }
+
+        return \Illuminate\Support\Facades\Storage::url($this->cover_image);
+    }
+
+    public function readingProgress()
+    {
+        return $this->hasMany(ReadingProgress::class);
+    }
 
     public function bookings()
     {

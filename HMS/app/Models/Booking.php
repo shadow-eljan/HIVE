@@ -16,7 +16,32 @@ class Booking extends Model
         'end_time',
         'bookable_id',
         'bookable_type',
+        'fine_amount',
+        'extension_requested',
+        'extension_status',
     ];
+
+    protected $casts = [
+        'start_time' => 'datetime',
+        'end_time' => 'datetime',
+    ];
+
+    public function calculateFine()
+    {
+        if ($this->status !== 'out' || !$this->end_time) {
+            return 0;
+        }
+
+        $due = \Carbon\Carbon::parse($this->end_time)->startOfDay();
+        $now = now()->startOfDay();
+
+        if ($now->lte($due)) {
+            return 0;
+        }
+
+        $daysLate = $due->diffInDays($now);
+        return (int) ($daysLate * 15);
+    }
 
     public function user()
     {
