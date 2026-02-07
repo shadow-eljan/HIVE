@@ -76,13 +76,16 @@ Follow these steps to set up the project on your local machine using our built-i
    ```bash
    php artisan serve
    ```
+3. **Frontend Asset Development (Vite)**
 
-### Docker (Laravel Sail)
-
-If you prefer using Docker, you can start the environment using Laravel Sail:
-```bash
-./vendor/bin/sail up
-```
+    This project uses Vite for compiling frontend assets such as Tailwind CSS and JavaScript.
+    
+    To start the Vite development server:
+    ```bash
+    npm install
+    npm run dev
+    ``` 
+    Note: Keep this process running in a separate terminal while working on the frontend.
 
 ## Technology Stack
 
