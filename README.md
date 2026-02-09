@@ -68,6 +68,83 @@ Follow these steps to set up the project on your local machine using our built-i
    composer dev
    ```
 ### If using Xampp
+
+## XAMPP Control Panel Steps
+
+Follow these steps when running the project using XAMPP.
+
+### 1. Start Apache and MySQL
+
+Open the XAMPP Control Panel.
+Start:
+
+* Apache
+* MySQL
+
+---
+
+### 2. Open phpMyAdmin
+
+Click **Admin** next to the MySQL service.
+
+---
+
+### 3. Select the Database
+
+Inside phpMyAdmin:
+
+1. Open the database **`hive`**
+2. Click **`coworking_tables`**
+3. Go to the **SQL** tab
+
+---
+
+### 4. Add the Required SQL
+
+Run the following SQL query to create the missing table or fix visibility:
+
+```
+INSERT INTO coworking_tables(table_number,is_active) VALUES
+("T1",1);
+
+SELECT * FROM coworking_tables WHERE 1;
+
+```
+---
+
+### 5. Update User Role
+
+To change your role:
+
+1. Open the **users** table
+2. Double-click the **role** column
+3. Change it to the role you want (e.g., `admin`)
+
+---
+
+### 6. Fix MySQL Port Issue
+
+If MySQL fails to start, it is usually a port conflict.
+
+Steps:
+
+1. In XAMPP, click **Config** next to MySQL
+2. Open **my.ini**
+3. Change both port entries to a new port, for example:
+
+```
+port=3307
+```
+
+4. Save the file
+5. Restart MySQL
+
+---
+
+### 7. Continue With Laravel Setup
+
+After MySQL is running:
+
 1. **Run migrations**
    ```bash
    php artisan migrate
