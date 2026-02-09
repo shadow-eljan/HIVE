@@ -99,26 +99,32 @@ Inside phpMyAdmin:
 
 ---
 
-### 4. Add the Required SQL
-
-Run the following SQL query to create the missing table or fix visibility:
-
-```
-INSERT INTO coworking_tables(table_number,is_active) VALUES
-("T1",1);
-
-SELECT * FROM coworking_tables WHERE 1;
-
-```
----
-
-### 5. Update User Role
+### 4. Update User Role
 
 To change your role:
 
 1. Open the **users** table
 2. Double-click the **role** column
 3. Change it to the role you want (e.g., `admin`)
+
+---
+### 5. Add Seats and Tables Through the GUI
+
+After updating your role:
+
+1. Log in to the HMS system
+
+2. Go to Admin Dashboard
+
+3. Use the built-in GUI to:
+
+4. Add seats
+
+5. Add coworking tables
+
+6. Add books
+
+7. Manage inventory
 
 ---
 
