@@ -336,7 +336,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="closePDF()"
-         class="fixed inset-0 bg-charcoal/90 backdrop-blur-md z-10000 flex items-center justify-center p-4 md:p-10"
+         class="fixed inset-0 bg-charcoal/90 backdrop-blur-md z-9999 flex items-center justify-center p-4 md:p-10"
          style="display: none;">
         
         <div x-show="pdfModalOpen"
@@ -408,7 +408,7 @@
     
     {{-- Borrow Modal (Keeping existing logic) --}}
     <div x-show="borrowModal" 
-             class="fixed inset-0 z-100 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
              x-transition.opacity
              @click.self="borrowModal = false">

@@ -79,7 +79,7 @@
         /* ═══════════════════════════════════════════
            LAYOUT — Fixed Single Viewport
            ═══════════════════════════════════════════ */
-        .container {
+        .welcome-viewport {
             width: 100%;
             height: 100vh;
             display: flex;
@@ -92,7 +92,7 @@
         }
         
         /* Noise texture overlay (subtle grain) */
-        .container::before {
+        .welcome-viewport::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -677,7 +677,7 @@
 </head>
 <body>
 
-    <div class="container">
+    <div class="welcome-viewport">
         
         <!-- ═══════════════════════════════════════════
              HEADER
@@ -879,7 +879,7 @@
         // ═══════════════════════════════════════════
         (function() {
             const brandMark = document.querySelector('.brand-mark__image');
-            const container = document.querySelector('.container');
+            const container = document.querySelector('.welcome-viewport');
             
             if (brandMark && container) {
                 container.addEventListener('mousemove', function(e) {

@@ -97,7 +97,7 @@
                     </div>
                     <div class="relative z-10">
                         <div class="text-theme-text-muted text-xs font-bold uppercase tracking-widest mb-1">Total Penalties</div>
-                        <div class="text-4xl font-black text-theme-text-primary tracking-tighter">{{ $stats['total_penalties'] > 0 ? '$'.number_format($stats['total_penalties'], 2) : '$0.00' }}</div>
+                        <div class="text-4xl font-black text-theme-text-primary tracking-tighter">{{ $stats['total_penalties'] > 0 ? 'NRP'.number_format($stats['total_penalties'], 2) : 'NRP0.00' }}</div>
                         <div class="mt-4 text-xs font-bold {{ $stats['total_penalties'] > 0 ? 'text-crimson' : 'text-theme-text-muted' }}">
                              {{ $stats['total_penalties'] > 0 ? 'Action Required' : 'All Clear' }}
                         </div>
@@ -382,7 +382,7 @@
     </div>
 
     <!-- Cancel Confirmation Modal -->
-    <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showCancelModal = false">
@@ -402,7 +402,7 @@
     </div>
 
     <!-- Extend Confirmation Modal -->
-    <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showExtendModal = false">
