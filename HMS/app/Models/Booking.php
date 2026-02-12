@@ -26,7 +26,7 @@ class Booking extends Model
         'end_time' => 'datetime',
     ];
 
-    public function calculateFine()
+    public function calculateFine(): int
     {
         if ($this->status !== 'out' || !$this->end_time) {
             return 0;

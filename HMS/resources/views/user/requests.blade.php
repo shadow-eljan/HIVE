@@ -38,7 +38,7 @@
          cancelUrl: '{{ route('member.bookings.cancel') }}',
          extendUrl: '',
          searchBooks(query) {
-            console.log('Searching for:', query);
+            // Search functionality placeholder
          }
      }">
     

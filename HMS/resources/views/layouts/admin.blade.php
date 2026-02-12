@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>@yield('title', 'Admin - HMS Platform')</title>
     {{-- Google Fonts ──────────────────────────────────────────────
          DM Sans → primary body font
@@ -133,7 +134,7 @@
         };
     </script>
 </head>
-<body class="bg-theme-bg overflow-hidden font-body" x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value))">
+<body class="bg-theme-bg overflow-hidden font-body" x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" x-init="`$`watch('expanded', value => localStorage.setItem('sidebarExpanded', value))">
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
         @include('components.sidebar-admin')

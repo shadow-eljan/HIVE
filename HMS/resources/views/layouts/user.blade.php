@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>@yield('title', 'User - HMS Platform')</title>
     {{-- Google Fonts ──────────────────────────────────────────────
          DM Sans → primary body font
@@ -95,17 +96,27 @@
                     },
                     body: body
                 })
-                .then(response => response.json())
+                .then(async response => {
+                    const result = await response.json();
+                    if (!response.ok) {
+                        // Handle validation errors or server errors
+                        let message = result.message || 'Something went wrong';
+                        if (result.errors) {
+                            message = Object.values(result.errors).flat().join(' ');
+                        }
+                        throw new Error(message);
+                    }
+                    return result;
+                })
                 .then(result => {
                     window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: result.message, type: result.status === 'error' ? 'error' : 'success' } 
+                        detail: { message: result.message || 'Success!', type: 'success' } 
                     }));
                     if (onSuccess) onSuccess(result);
                 })
                 .catch(err => {
-                    console.error('AJAX Error:', err);
                     window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: 'Something went wrong', type: 'error' } 
+                        detail: { message: err.message || 'Something went wrong', type: 'error' } 
                     }));
                     if (onError) onError(err);
                 });

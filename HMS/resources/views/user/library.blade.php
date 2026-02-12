@@ -506,10 +506,10 @@
                             window.location.href = "{{ route('profile.show') }}";
                             return;
                         }
-                        window.dispatchEvent(new CustomEvent('notify', { detail: { message: data.error || 'Failed', type: 'error' } }));
+                        window.dispatchEvent(new CustomEvent('notify', { detail: { message: data.message || 'Failed', type: 'error' } }));
                     }
                 } catch(e) {
-                    console.error(e);
+                    // Error already handled by notify event
                 }
             },
 
@@ -539,7 +539,6 @@
                     self.totalPages = pdf.numPages;
                     self.renderPage(1);
                 }).catch(err => {
-                    console.error('PDF Error:', err);
                     alert('Could not load PDF');
                 });
             },

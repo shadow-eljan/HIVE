@@ -143,16 +143,14 @@
                          successCount++;
                      } else {
                          // Extract meaningful error message
-                         let errorMsg = result.error || result.message || 'Unknown error';
+                         let errorMsg = result.message || 'Unknown error';
                          if (result.errors) {
                              errorMsg = Object.values(result.errors).flat().join(', ');
                          }
                          errors.push(`Seat ${seatId}: ${errorMsg}`);
-                         console.error(`Booking failed for seat ${seatId}:`, result);
                      }
                  } catch (e) {
                      errors.push(`Seat ${seatId}: Network or parsing error`);
-                     console.error(`Network error for seat ${seatId}:`, e);
                  }
              }
 

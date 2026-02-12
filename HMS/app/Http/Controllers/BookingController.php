@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Book;
+use App\Models\CoworkingTable;
 use App\Models\Seat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -31,18 +32,18 @@ class BookingController extends Controller
 
         if ($start->lt($openTime) || $end->gt($closeTime)) {
             $msg = 'Bookings are only allowed between 8:00 AM and 6:00 PM.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
         
         // Hard Cap: Within 7 days of current time
         if ($start->diffInDays(now()) > 7) {
             $msg = 'You can only book within 7 days of the current time.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Hard Cap: Prevent duplicate booking of same seat
@@ -54,7 +55,7 @@ class BookingController extends Controller
 
         if ($hasActive) {
             $msg = 'You already have an active request or booking for this seat.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         $end = $start->copy()->addMinutes((int)$request->duration);
@@ -79,7 +80,7 @@ class BookingController extends Controller
 
         if ($hasConflict) {
             $msg = 'Time intersects with another user.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         try {
@@ -104,7 +105,7 @@ class BookingController extends Controller
         }
     }
 
-    public function bookTable(Request $request, \App\Models\CoworkingTable $coworkingTable)
+    public function bookTable(Request $request, CoworkingTable $coworkingTable)
     {
         $request->validate([
             'date'       => ['required', 'date'],
@@ -121,37 +122,37 @@ class BookingController extends Controller
 
         if ($start->lt($openTime) || $end->gt($closeTime)) {
             $msg = 'Bookings are only allowed between 8:00 AM and 6:00 PM.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Hard Cap: Within 7 days of current time
         if ($start->diffInDays(now()) > 7) {
             $msg = 'You can only book within 7 days of the current time.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Hard Cap: Prevent duplicate booking of same table
         $hasActive = Booking::where('user_id', $request->user()->id)
-            ->where('bookable_type', \App\Models\CoworkingTable::class)
+            ->where('bookable_type', CoworkingTable::class)
             ->where('bookable_id', $coworkingTable->id)
             ->whereIn('status', ['pending', 'approved', 'out'])
             ->exists();
 
         if ($hasActive) {
             $msg = 'You already have an active request or reservation for this table.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         $end = $start->copy()->addMinutes((int)$request->duration);
 
         // Check for intersection on the table itself OR any of its seats
         $tableConflict = Booking::where('bookable_id', $coworkingTable->id)
-            ->where('bookable_type', \App\Models\CoworkingTable::class)
+            ->where('bookable_type', CoworkingTable::class)
             ->where('status', 'approved')
             ->where(function ($query) use ($start, $end) {
                 $query->whereBetween('start_time', [$start, $end])
@@ -164,7 +165,7 @@ class BookingController extends Controller
             ->exists();
             
         // Also check if any individual seats are booked during this time
-        $seatConflict = Booking::whereIn('bookable_id', $coworkingTable->seats->pluck('id'))
+        $seatConflict = Booking::whereIn('bookable_id', $coworkingTable->seats()->pluck('id'))
             ->where('bookable_type', Seat::class)
             ->where('status', 'approved')
             ->where(function ($query) use ($start, $end) {
@@ -179,14 +180,14 @@ class BookingController extends Controller
 
         if ($tableConflict || $seatConflict) {
             $msg = 'Time intersects with another user.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         try {
             // Create a booking for the table itself
             $booking = Booking::create([
                 'user_id'       => $request->user()->id,
-                'bookable_type' => \App\Models\CoworkingTable::class,
+                'bookable_type' => CoworkingTable::class,
                 'bookable_id'   => $coworkingTable->id,
                 'status'        => 'pending',
                 'start_time'    => $start,
@@ -210,7 +211,7 @@ class BookingController extends Controller
         if (!$request->user()->phone) {
             $msg = 'Please update your profile with a phone number to borrow books.';
             return $request->ajax() 
-                ? response()->json(['error' => $msg, 'redirect_to_profile' => true], 422) 
+                ? response()->json(['status' => 'error', 'message' => $msg, 'redirect_to_profile' => true], 422) 
                 : redirect()->route('profile.show')->with('error', $msg);
         }
 
@@ -236,13 +237,13 @@ class BookingController extends Controller
 
         if ($start->lt(now()->startOfMinute())) {
             $msg = 'Start time cannot be in the past.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Hard Cap: Max borrowing time 1 week
         if ($end->diffInDays($start) > 7) {
             $msg = 'Maximum borrowing duration is 1 week.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Hard Cap: Prevent duplicate borrowing of same book
@@ -254,7 +255,7 @@ class BookingController extends Controller
 
         if ($hasActive) {
             $msg = 'You already have an active request or borrowing for this book.';
-            return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+            return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
         // Check for 3 Virtual Books limit
@@ -269,7 +270,7 @@ class BookingController extends Controller
 
             if ($activeVirtualCount >= 3) {
                 $msg = 'You can only have up to 3 virtual books at a time. Please return one before borrowing another.';
-                return $request->ajax() ? response()->json(['error' => $msg], 422) : back()->with('error', $msg);
+                return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
             }
         }
 
@@ -323,15 +324,15 @@ class BookingController extends Controller
             return back()->with('error', 'Only borrowed physical books can be extended.');
         }
 
-        // Remaining time must be > 2 days
+        // Extension only allowed when 2 or fewer days remain
         $remainingDays = now()->diffInDays($booking->end_time, false);
-        if ($remainingDays <= 2) {
-            return back()->with('error', 'Extensions are not allowed if you have 2 or fewer days remaining.');
+        if ($remainingDays > 2) {
+            return back()->with('error', 'Extensions can only be requested when you have 2 or fewer days remaining.');
         }
 
-        // Cannot request twice
-        if ($booking->extension_requested) {
-            return back()->with('error', 'An extension has already been requested for this book.');
+        // Cannot request if already pending
+        if ($booking->extension_requested && $booking->extension_status === 'pending') {
+            return back()->with('error', 'An extension request is already pending for this book.');
         }
 
         $booking->update([
