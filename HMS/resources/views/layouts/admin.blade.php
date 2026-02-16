@@ -121,7 +121,7 @@
             };
 
             if (confirmText) {
-                window.dispatchEvent(new CustomEvent('open-confirm-modal', {
+                window.dispatchEvent(new CustomEvent('confirm', {
                     detail: {
                         title: 'Are you sure?',
                         message: confirmText,

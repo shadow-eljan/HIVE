@@ -408,17 +408,38 @@
     
     {{-- Borrow Modal (Keeping existing logic) --}}
     <div x-show="borrowModal" 
-             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md rounded-lg"
              x-cloak
              x-transition.opacity
              @click.self="borrowModal = false">
-            <div class="bg-white rounded-4xl w-full max-w-lg overflow-hidden shadow-2xl relative p-8">
+            <div class="bg-white rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl relative p-8">
+                <!-- Close Button -->
+                <div class="absolute top-6 right-6">
+                    <button @click="borrowModal = false" class="text-gray-400 hover:text-charcoal transition-colors">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                
                 <h3 class="text-2xl font-black text-charcoal mb-4">Confirm Request</h3>
                 <p class="mb-6">Requesting <strong><span x-text="selectedBookTitle"></span></strong> for loan.</p>
                 <div class="mb-6">
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Starting Date</label>
+                    <input type="date" 
+                           x-model="startDate" 
+                           :min="new Date().toISOString().split('T')[0]"
+                           class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-amber/20 focus:border-amber transition">
+                </div>
+                <div class="mb-6">
                     <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Duration</label>
-                    <select x-model="durationDays" class="w-full border p-3 rounded-lg">
+                    <select x-model="durationDays" class="w-full border border-gray-300 p-3 rounded-lg focus:ring-2 focus:ring-amber/20 focus:border-amber transition">
                         <option value="1">1 Day</option>
+                        <option value="2">2 Days</option>
+                        <option value="3">3 Days</option>
+                        <option value="4">4 Days</option>
+                        <option value="5">5 Days</option>
+                        <option value="6">6 Days</option>
                         <option value="7" selected>7 Days</option>
                     </select>
                 </div>
@@ -491,7 +512,8 @@
                             'X-Requested-With': 'XMLHttpRequest'
                         },
                         body: JSON.stringify({
-                            duration_days: this.durationDays
+                            duration_days: this.durationDays,
+                            start_date: this.startDate
                         })
                     });
                     const data = await response.json();

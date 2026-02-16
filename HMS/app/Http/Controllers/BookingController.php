@@ -219,9 +219,12 @@ class BookingController extends Controller
         if ($request->has('duration_days')) {
             $request->validate([
                 'duration_days' => ['required', 'integer', 'min:1', 'max:7'],
+                'start_date' => ['nullable', 'date', 'after_or_equal:today'],
             ]);
 
-            $start = now()->setHour(9)->setMinute(0)->setSecond(0);
+            // Use provided start_date or default to today
+            $startDate = $request->start_date ? \Carbon\Carbon::parse($request->start_date) : now();
+            $start = $startDate->setHour(9)->setMinute(0)->setSecond(0);
             $end = $start->copy()->addDays($request->duration_days)->setHour(17)->setMinute(0);
         } else {
             $request->validate([
