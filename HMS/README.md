@@ -35,6 +35,58 @@ Hive is a collaborative workspace and community club that provides members with 
 - **Export Functionality**: Download booking history as CSV for reporting
 - **Search & Filters**: Advanced filtering by user, asset type, and status
 
+## Getting Started
+
+Follow these steps to set up the project on your local machine using our built-in Laravel scripts.
+
+### Prerequisites
+
+- **Docker Desktop** (Recommended for Laravel Sail)
+- **OR** Local development environment:
+  - PHP 8.2+
+  - Composer
+  - Node.js & npm
+  - MySQL
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone <repository-url>
+   cd HMS
+   ```
+
+2. **Run the automated setup:**
+   This command installs dependencies, sets up your `.env`, generates app keys, and runs migrations.
+   ```bash
+   composer setup
+   ```
+
+3. **Start the development environment:**
+   We use a unified command to start the Laravel server, Vite, and the background queue listener simultaneously.
+   ```bash
+   composer dev
+   ```
+### If using Xampp
+1. **Run migrations**
+   ```bash
+   php artisan migrate
+   ```
+2. **Run the development server**
+   ```bash
+   php artisan serve
+   ```
+3. **Frontend Asset Development (Vite)**
+
+    This project uses Vite for compiling frontend assets such as Tailwind CSS and JavaScript.
+    
+    To start the Vite development server:
+    ```bash
+    npm install
+    npm run dev
+    ``` 
+    Note: Keep this process running in a separate terminal while working on the frontend.
+
 ## Technology Stack
 
 - **Framework**: Laravel 11.x
@@ -107,5 +159,3 @@ This project was custom-built for Hive Club. All rights reserved.
 For issues or feature requests, please contact the Hive Club administration team.
 
 ---
-
-**Built with ❤️ for Hive Club**

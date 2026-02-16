@@ -80,7 +80,7 @@
         /* ═══════════════════════════════════════════
            LAYOUT — Fixed Single Viewport
            ═══════════════════════════════════════════ */
-        .container {
+        .welcome-viewport {
             width: 100%;
             height: 100vh;
             display: flex;
@@ -93,7 +93,7 @@
         }
         
         /* Noise texture overlay (subtle grain) */
-        .container::before {
+        .welcome-viewport::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -678,7 +678,7 @@
 </head>
 <body>
 
-    <div class="container">
+    <div class="welcome-viewport">
         
         <!-- ═══════════════════════════════════════════
              HEADER
@@ -686,10 +686,8 @@
         <header class="header">
             <div class="logo">
                 <img src="{{ asset('images/hive.png') }}" alt="HIVE Logo" class="logo__image">
-                <span style="font-size: 1.35rem; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;">HIVE</span>
             </div>
             <div class="header__actions">
-                <a href="#" class="footer__link" style="font-size: 0.9rem; color: var(--ink-60); text-decoration: none; font-weight: 500;">About</a>
             </div>
         </header>
         
@@ -835,7 +833,7 @@
         // ═══════════════════════════════════════════
         (function() {
             const brandMark = document.querySelector('.brand-mark__image');
-            const container = document.querySelector('.container');
+            const container = document.querySelector('.welcome-viewport');
             
             if (brandMark && container) {
                 container.addEventListener('mousemove', function(e) {
