@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\CoworkingTable;
+use App\Models\PlatformSetting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -12,8 +13,9 @@ class CoworkingTableController extends Controller
     public function index(Request $request)
     {
         $tables = CoworkingTable::with('seats')->get();
+        $isWorkspaceLocked = PlatformSetting::get('workspace_lockdown', false);
 
-        return view('admin.tables', compact('tables'));
+        return view('admin.tables', compact('tables', 'isWorkspaceLocked'));
     }
 
     public function create()
@@ -130,6 +132,19 @@ class CoworkingTableController extends Controller
         $coworkingTable->seats()->update(['is_booked' => true]);
         
         return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster H' . $coworkingTable->table_number . ' has been set to UNAVAILABLE. All stations are now marked as OCCUPIED.');
+    }
+
+    public function toggleLockdown(Request $request)
+    {
+        $currentState = PlatformSetting::get('workspace_lockdown', false);
+        $newState = !$currentState;
+        
+        PlatformSetting::set('workspace_lockdown', $newState);
+        
+        $statusMessage = $newState ? 'LOCKED (Emergency Mode)' : 'OPEN (Normal Operations)';
+        \Log::info("Workspace status changed to: " . $statusMessage);
+        
+        return redirect()->back()->with('success', "Workspace is now " . ($newState ? 'CLOSED for emergency/events.' : 'OPEN for reservations.'));
     }
 }
 

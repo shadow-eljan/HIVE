@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\CoworkingTable;
+use App\Models\PlatformSetting;
 
 class SeatBrowseController extends Controller
 {
     public function index(\Illuminate\Http\Request $request)
     {
         $tables = CoworkingTable::with(['seats.bookings', 'bookings'])->get();
+        $isWorkspaceLocked = PlatformSetting::get('workspace_lockdown', false);
         
         // Parse time filters or default to current time
         $date = $request->input('date', date('Y-m-d'));
@@ -33,11 +35,12 @@ class SeatBrowseController extends Controller
             };
 
             // Check table status
+            $table->is_active = $isWorkspaceLocked ? false : ($table->is_active ?? true);
             $table->is_booked = $isOverlap($table->bookings()->getQuery());
 
             foreach ($table->seats as $seat) {
                 // If the whole table is booked, the seat is booked
-                if ($table->is_booked) {
+                if ($table->is_booked || !$table->is_active) {
                     $seat->is_booked = true;
                 } else {
                      $seat->is_booked = $isOverlap($seat->bookings()->getQuery());

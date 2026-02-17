@@ -52,6 +52,20 @@
             </div>
             
             <div class="flex items-center gap-4">
+                <form action="{{ route('admin.workspace.lockdown') }}" method="POST" onsubmit="return confirm('{{ $isWorkspaceLocked ? 'Restore normal operations?' : 'This will make ALL tables unavailable for users. Proceed with Emergency Close?' }}')">
+                    @csrf
+                    <button type="submit" 
+                            class="px-6 py-2.5 rounded-full text-sm font-medium border-[1.5px] transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group shadow-md hover:-translate-y-1 {{ $isWorkspaceLocked ? 'bg-green-600 text-white border-green-500 shadow-green-500/20 hover:bg-green-700' : 'bg-crimson text-white border-crimson shadow-crimson/20 hover:bg-red-700' }}">
+                        @if($isWorkspaceLocked)
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0"></path></svg>
+                            Resume Operations
+                        @else
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            Emergency Close
+                        @endif
+                    </button>
+                </form>
+
                 <button @click="openTableCreate()" class="px-6 py-2.5 bg-accent-gradient text-white rounded-full text-sm font-medium border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group">
                     <svg class="w-4 h-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m8-8H4"></path></svg>
                     Register New Table
