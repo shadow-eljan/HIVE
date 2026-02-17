@@ -13,7 +13,7 @@
                     Back to Member Management
                 </a>
                 <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Manage Permissions</h1>
-                <p class="text-gray-500 font-medium italic">Configuring administrative access for <span class="text-charcoal font-black">{{ $user->name }}</span> ({{ $user->email }})</p>
+                <p class="text-sm text-theme-text-muted">Configuring administrative access for <span class="text-theme-text-primary font-black">{{ $user->name }}</span> ({{ $user->email }})</p>
             </div>
             <div class="hidden md:block">
                 <div class="px-6 py-4 bg-white rounded-2xl shadow-sm border border-gray-100">

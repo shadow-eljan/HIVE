@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Hub Operations - HMS Platform')
+@section('title', 'Table Operations - HMS Platform')
 
 @section('content')
 
@@ -31,7 +31,7 @@
 @endphp
 
 <div class="p-6 lg:p-10 w-full relative transition-all duration-300" 
-     x-data="createTableManager({{ $tables->toJson() }}, {{ request('selected_hub') ?? ($tables->first()->id ?? 'null') }})">
+     x-data="createTableManager({{ $tables->toJson() }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
     
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
@@ -41,34 +41,34 @@
                 opacity: 0.085;"></div>
 
     <div class="max-w-[1600px] mx-auto relative z-10" x-init="
-        $nextTick(() => scrollToActiveHub());
-        $watch('selectedTable', () => scrollToActiveHub());
+        $nextTick(() => scrollToActiveTable());
+        $watch('selectedTable', () => scrollToActiveTable());
     ">
         <!-- Dashboard Header -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
             <div>
                 <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">Table Management</h1>
-                <p class="text-sm font-medium text-theme-text-muted italic">Command center for hub occupancy and mission-critical desk logistics.</p>
+                <p class="text-sm text-theme-text-muted">Command center for table occupancy and mission-critical desk logistics.</p>
             </div>
             
             <div class="flex items-center gap-4">
-                <button @click="openHubCreate()" class="px-6 py-3 bg-charcoal text-white rounded-full text-xs font-bold uppercase tracking-widest hover:bg-amber hover:text-charcoal transition shadow-btn-primary active:scale-95 flex items-center gap-2 group font-sans">
-                    <svg class="w-4 h-4 transition-transform group-hover:rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
-                    Register New Cluster
+                <button @click="openTableCreate()" class="px-6 py-2.5 bg-accent-gradient text-white rounded-full text-sm font-medium border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group">
+                    <svg class="w-4 h-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m8-8H4"></path></svg>
+                    Register New Table
                 </button>
             </div>
         </div>
 
-        <!-- Horizontal Cluster Navigation Bar -->
+        <!-- Horizontal Table Navigation Bar -->
         <div class="mb-10 w-full overflow-hidden">
-            <div class="flex gap-3 overflow-x-auto custom-scrollbar-horizontal pb-4 pr-12 w-full">
+            <div class="flex gap-3 overflow-x-auto custom-scrollbar-horizontal pt-4 pb-4 pr-12 w-full">
                 @foreach($tables as $table)
                 <button @click="selectedTable = {{ $table->id }}"
-                        id="hub-btn-{{ $table->id }}"
-                        :class="selectedTable === {{ $table->id }} ? 'bg-accent-gradient text-white shadow-btn-primary border-amber ring-4 ring-amber/5' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:text-theme-text-primary'"
-                        class="px-6 py-2.5 rounded-full border-[1.5px] font-bold text-[10px] tracking-widest transition-all duration-300 active:scale-95 flex items-center gap-2 whitespace-nowrap shrink-0 uppercase font-sans">
-                    <span class="opacity-40 text-[9px]">#{{ sprintf('%02d', $table->id) }}</span>
-                    Cluster H{{ $table->table_number }}
+                        id="table-btn-{{ $table->id }}"
+                        :class="selectedTable === {{ $table->id }} ? 'bg-accent-gradient text-white border-amber shadow-btn-primary ring-4 ring-amber/5' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:bg-theme-surface hover:-translate-y-1 hover:shadow-md'"
+                        class="px-6 py-2.5 rounded-full border-[1.5px] text-[0.88rem] font-medium transition-all duration-300 ease-in-out active:scale-95 flex items-center gap-2 whitespace-nowrap shrink-0 font-sans">
+                    <span class="opacity-40 text-[9px] font-bold">#{{ sprintf('%02d', $table->id) }}</span>
+                    Table T{{ $table->table_number }}
                 </button>
                 @endforeach
             </div>
@@ -82,7 +82,7 @@
                         <div class="w-1.5 h-1.5 bg-amber rounded-full animate-pulse"></div>
                         <div class="text-[9px] font-bold text-theme-text-primary uppercase tracking-[0.2em] font-sans">Live View Matrix</div>
                     </div>
-                    <div class="text-[9px] font-bold text-theme-text-muted uppercase tracking-widest font-sans" x-text="'Tracking Cluster H' + (currentTable ? currentTable.table_number : '??')"></div>
+                    <div class="text-[9px] font-bold text-theme-text-muted uppercase tracking-widest font-sans" x-text="'Tracking Table T' + (currentTable ? currentTable.table_number : '??')"></div>
                 </div>
 
                 {{-- PRE-RENDERED SVGs (One per cluster for absolute rendering reliability) --}}
@@ -93,16 +93,16 @@
                     
                     <div class="relative w-80 h-80">
                         <svg class="w-full h-full" viewBox="0 0 320 320">
-                            <!-- HUB (Hexagon) -->
+                            <!-- TABLE (Hexagon) -->
                             <polygon class="stroke-amber fill-transparent transition-all duration-300 stroke-3"
                                      points="{{ hexPoints(160, 160, 85) }}" />
                             
                             <text x="160" y="152" 
-                                  class="text-[9px] font-bold fill-theme-text-muted uppercase text-anchor-middle pointer-events-none tracking-widest transition-all font-sans">HUB</text>
+                                  class="text-[9px] font-bold fill-theme-text-muted uppercase text-anchor-middle pointer-events-none tracking-widest transition-all font-sans">TABLE</text>
                             <text x="160" y="172" 
                                   class="text-sm font-bold fill-theme-text-primary text-anchor-middle pointer-events-none transition-all font-sans">{{ $table->table_number }}</text>
-                            
-                            <!-- SATELLITE STATIONS (Blade-Rendered for reliability) -->
+                             
+                            <!-- SEATS (Blade-Rendered for reliability) -->
                             @foreach($table->seats as $index => $seat)
                                 @php $pos = seatPosition($index, 160, 160, 115); @endphp
                                 <g class="transition-all duration-300 cursor-pointer" 
@@ -137,23 +137,23 @@
                         <div>
                             <div class="flex items-center gap-2 mb-1">
                                 <div class="w-1.5 h-1.5 bg-amber rounded-full"></div>
-                                <div class="text-[9px] font-bold text-theme-text-muted uppercase tracking-[0.2em] font-sans">Management Console</div>
+                                <div class="text-[9px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] font-sans">Management Console</div>
                             </div>
-                            <h2 class="text-2xl font-bold text-theme-text-primary tracking-tight font-sans" x-text="'Cluster H' + (currentTable ? currentTable.table_number : '')"></h2>
+                            <h2 class="text-2xl font-semibold text-theme-text-primary tracking-tight" x-text="'Table T' + (currentTable ? currentTable.table_number : '')"></h2>
                         </div>
-                        <div class="bg-theme-bg border border-theme-border px-3 py-1.5 rounded-xl text-[9px] font-bold text-theme-text-muted uppercase tracking-widest font-sans"
-                                x-text="currentTable ? currentTable.seats.length + ' Stations' : ''"></div>
+                        <div class="bg-theme-bg border border-theme-border px-3 py-1.5 rounded-xl text-[9px] font-medium text-theme-text-muted uppercase tracking-widest font-sans"
+                                x-text="currentTable ? currentTable.seats.length + ' Seats' : ''"></div>
                     </div>
 
                     <!-- Hub CRUD Actions -->
                     <div class="grid grid-cols-2 gap-3 mb-4 font-sans">
-                        <button @click="openHubEdit()" class="py-2.5 bg-theme-bg border border-theme-border text-theme-text-primary rounded-xl font-bold uppercase text-[9px] tracking-wider hover:bg-theme-accent-subtle hover:border-amber transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <button @click="openTableEdit()" class="py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-amber hover:text-amber-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
-                            Modify Hub
+                            Modify Table
                         </button>
-                        <button @click="triggerHubDelete()" class="py-2.5 bg-red-50 border border-red-100 text-crimson rounded-xl font-bold uppercase text-[9px] tracking-wider hover:bg-crimson hover:text-white transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <button @click="triggerTableDelete()" class="py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                            Decommission
+                            Delete Table
                         </button>
                     </div>
 
@@ -161,14 +161,14 @@
                     <div class="flex gap-3 mb-6 font-sans">
                         <form :action="currentTable ? `/admin/tables/${currentTable.id}/unlock-all` : '#'" method="POST" class="flex-1">
                             @csrf
-                            <button type="submit" class="w-full py-3 bg-accent-gradient text-white rounded-xl font-bold uppercase text-[10px] tracking-widest hover:shadow-btn-primary transition-all duration-300 shadow-sm active:scale-95 flex items-center justify-center gap-2 border-none">
+                            <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Bulk Vacant
                             </button>
                         </form>
                         <form :action="currentTable ? `/admin/tables/${currentTable.id}/maintenance` : '#'" method="POST" class="flex-1">
                             @csrf
-                            <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-bold uppercase text-[10px] tracking-widest hover:bg-crimson hover:text-white hover:border-crimson transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
+                            <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
                                 Bulk Busy
                             </button>
@@ -178,21 +178,21 @@
                     <div class="h-px bg-theme-border/50 mb-6"></div>
                 </div>
 
-                <!-- Station List -->
+                <!-- Seat List -->
                 <div class="flex-1 overflow-y-auto px-8 pb-8 custom-scrollbar space-y-3 font-sans">
                     <template x-for="(seat, index) in (currentTable ? currentTable.seats : [])" :key="seat.id">
                         <div class="p-4 bg-theme-bg rounded-2xl border border-transparent hover:border-theme-border hover:shadow-sm transition-all duration-300">
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-4">
                                     <div :class="seat.is_booked ? 'bg-crimson text-white shadow-md' : 'bg-green-500 text-white shadow-md'" 
-                                            class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-[10px] transition-all duration-500">
+                                            class="w-10 h-10 rounded-xl flex items-center justify-center font-semibold text-[10px] transition-all duration-500">
                                         <span x-text="seat.seat_number"></span>
                                     </div>
                                     <div>
-                                        <div class="text-[11px] font-bold text-theme-text-primary uppercase tracking-tight" x-text="'Station S' + seat.seat_number"></div>
+                                        <div class="text-[11px] font-semibold text-theme-text-primary uppercase tracking-tight" x-text="'Seat S' + seat.seat_number"></div>
                                         <div class="flex items-center gap-1.5 mt-0.5">
                                             <div class="w-1.5 h-1.5 rounded-full shadow-[0_0_5px_currentColor]" :class="seat.is_booked ? 'text-crimson bg-crimson' : 'text-green-500 bg-green-500'"></div>
-                                            <span class="text-[8px] font-bold uppercase tracking-widest opacity-80" :class="seat.is_booked ? 'text-crimson' : 'text-green-500'" x-text="seat.is_booked ? 'Occupied' : 'Vacant'"></span>
+                                            <span class="text-[8px] font-semibold uppercase tracking-widest opacity-80" :class="seat.is_booked ? 'text-crimson' : 'text-green-500'" x-text="seat.is_booked ? 'Occupied' : 'Vacant'"></span>
                                         </div>
                                     </div>
                                 </div>
@@ -212,13 +212,13 @@
                                 <form :action="'/admin/seats/' + seat.id + '/toggle'" method="POST" class="flex gap-2">
                                     @csrf
                                     <button type="submit" name="status" value="vacant"
-                                            class="flex-1 py-2.5 rounded-xl border-[1.5px] font-bold text-[9px] uppercase tracking-widest transition-all"
-                                            :class="!seat.is_booked ? 'bg-green-500 border-green-500 text-white shadow-md scale-105' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-green-500 hover:text-green-500'">
+                                            class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
+                                            :class="!seat.is_booked ? 'bg-green-500 border-green-500 text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Vacant
                                     </button>
                                     <button type="submit" name="status" value="occupied"
-                                            class="flex-1 py-2.5 rounded-xl border-[1.5px] font-bold text-[9px] uppercase tracking-widest transition-all"
-                                            :class="seat.is_booked ? 'bg-crimson border-crimson text-white shadow-md scale-105' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-crimson hover:text-crimson'">
+                                            class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
+                                            :class="seat.is_booked ? 'bg-crimson border-crimson text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Occupied
                                     </button>
                                 </form>
@@ -230,54 +230,55 @@
         </div>
     </template>
 
-    <!-- Hub Modal -->
+    <!-- Table Modal -->
     <template x-teleport="body">
-        <div x-show="hubModal" 
+        <div x-show="tableModal" 
              class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
-             @click.self="hubModal = false">
-            <div class="bg-theme-surface rounded-4xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
-                 x-show="hubModal"
+             @click.self="tableModal = false">
+            <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
+                 x-show="tableModal"
                  x-transition:enter="ease-out duration-300"
                  x-transition:enter-start="opacity-0 scale-95"
                  x-transition:enter-end="opacity-100 scale-100">
                 
-                <div class="p-10 sm:p-12 font-sans">
+                <div class="p-8 font-sans">
                     <div class="flex justify-between items-center mb-8">
-                        <h3 class="text-2xl font-bold text-theme-text-primary tracking-tight" x-text="editMode ? 'Edit Workspace' : 'Register Workspace'"></h3>
-                        <button @click="hubModal = false" class="w-10 h-10 rounded-full flex items-center justify-center text-theme-text-muted hover:bg-theme-bg hover:text-theme-text-primary transition-all">
+                        <h3 class="font-display text-4xl font-bold text-theme-text-primary mb-2 tracking-tight" x-text="editMode ? 'Edit Table' : 'Register Table'"></h3>
+                        <button @click="tableModal = false" class="text-theme-text-muted hover:text-theme-text-primary transition p-2 hover:bg-theme-bg rounded-xl">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
                     </div>
 
-                    <form :action="editMode ? '/admin/tables/' + hubData.id : '/admin/tables'" method="POST" class="space-y-6">
+                    <form :action="editMode ? '/admin/tables/' + tableData.id : '/admin/tables'" method="POST" class="space-y-6">
                         @csrf
                         <template x-if="editMode">
                             <input type="hidden" name="_method" value="PUT">
                         </template>
                         <div>
-                            <label class="block text-[10px] font-bold text-theme-text-muted mb-3 uppercase tracking-widest">Workspace ID (e.g. 01, 02)</label>
+                            <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Table ID (e.g. 01, 02)</label>
                             <div class="relative group">
-                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl italic transition-transform group-focus-within:scale-110">W</span>
-                                <input type="text" name="table_number" x-model="hubData.table_number" required
-                                       class="w-full pl-14 pr-6 py-4.5 bg-theme-bg border-[1.5px] border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber transition text-lg tracking-tighter shadow-inner outline-none">
+                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl Transition-transform group-focus-within:scale-110">T</span>
+                                <input type="text" name="table_number" x-model="tableData.table_number" placeholder="Enter ID" required
+                                       class="w-full pl-14 pr-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-medium text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber focus:outline-none placeholder:text-theme-text-muted/50 placeholder:font-normal transition text-lg tracking-tighter shadow-sm">
                             </div>
-                            <p class="mt-4 text-[9px] font-bold text-theme-text-muted uppercase tracking-widest leading-relaxed">This identifier helps members locate the cluster in the physical space.</p>
+                            <p class="text-sm text-theme-text-muted">This identifier helps members locate the table in the physical space.</p>
                         </div>
-
+ 
                         <div>
-                            <label class="block text-[10px] font-bold text-theme-text-muted mb-3 uppercase tracking-widest">Number of Stations</label>
+                            <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Number of Seats</label>
                             <div class="relative group">
-                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl italic transition-transform group-focus-within:scale-110">#</span>
-                                <input type="number" name="seat_count" x-model="hubData.seat_count" required min="1" max="20"
-                                       class="w-full pl-14 pr-6 py-4.5 bg-theme-bg border-[1.5px] border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber transition text-lg tracking-tighter shadow-inner outline-none">
+                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl Transition-transform group-focus-within:scale-110">#</span>
+                                <input type="number" name="seat_count" x-model="tableData.seat_count" required min="1" max="6" placeholder="6"
+                                       @input="if(tableData.seat_count > 6) tableData.seat_count = 6"
+                                       class="w-full pl-14 pr-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-medium text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber focus:outline-none placeholder:text-theme-text-muted/50 placeholder:font-normal transition text-lg tracking-tighter shadow-sm">
                             </div>
-                            <p class="mt-4 text-[9px] font-bold text-theme-text-muted uppercase tracking-widest leading-relaxed">Define how many work stations this cluster provides (1-20).</p>
+                            <p class="text-sm text-theme-text-muted">Define how many work seats this table provides (1-6).</p>
                         </div>
-
+ 
                         <div class="pt-6">
-                            <button type="submit" class="w-full py-5 bg-charcoal text-white rounded-2xl font-bold uppercase tracking-[0.2em] text-[10px] hover:bg-amber hover:text-charcoal transition-all shadow-btn-primary active:scale-95 shadow-xl"
-                                    x-text="editMode ? 'Update Space Registry' : 'Finalize Registration'">
+                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-full font-bold uppercase tracking-widest text-[10px] border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95"
+                                    x-text="editMode ? 'Update Table Registry' : 'Finalize Registration'">
                             </button>
                         </div>
                     </form>
@@ -286,37 +287,37 @@
         </div>
     </template>
 
-    <!-- Hub Decommission Confirmation Modal -->
+    <!-- Table Delete Confirmation Modal -->
     <template x-teleport="body">
-        <div x-show="deleteHubModal" 
-             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-lg"
+        <div x-show="deleteTableModal" 
+             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
-             @click.self="deleteHubModal = false">
-            <div class="bg-theme-surface rounded-4xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-theme-border font-sans"
-                 x-show="deleteHubModal"
+             @click.self="deleteTableModal = false">
+            <div class="bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-theme-border font-sans"
+                 x-show="deleteTableModal"
                  x-transition:enter="ease-out duration-300"
                  x-transition:enter-start="opacity-0 scale-90 translate-y-4"
                  x-transition:enter-end="opacity-100 scale-100 translate-y-0">
                 
-                <div class="p-10 sm:p-12 text-center">
-                    <div class="w-20 h-20 bg-red-50 text-crimson rounded-[1.75rem] flex items-center justify-center mx-auto mb-8 shadow-inner">
-                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                <div class="p-8 sm:p-10 text-center">
+                    <div class="w-20 h-20 bg-red-50 text-crimson rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm border border-red-100">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                     </div>
                     
-                    <h3 class="text-xl font-bold text-theme-text-primary tracking-tight mb-4 uppercase">Decommission Hub</h3>
-                    <p class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mb-10 leading-loose px-2">
-                        Are you certain you want to permanently delete <span class="text-crimson transition-colors" x-text="'WORKSPACE H' + hubData.table_number"></span>? This will remove all associated member stations.
+                    <h3 class="font-sans text-3xl font-bold text-theme-text-primary tracking-tight mb-4">Delete Table</h3>
+                    <p class="text-[0.9375rem] text-theme-text-muted mb-10 leading-relaxed px-2">
+                        Are you certain you want to permanently delete <span class="text-crimson font-bold" x-text="'TABLE T' + tableData.table_number"></span>? This action is irreversible.
                     </p>
-
+ 
                     <div class="flex flex-col gap-3">
-                        <form :action="'/admin/tables/' + hubData.id" method="POST">
+                        <form :action="'/admin/tables/' + tableData.id" method="POST">
                             @csrf
                             <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="w-full py-4.5 bg-crimson text-white rounded-xl font-bold uppercase tracking-widest text-[10px] hover:bg-red-700 hover:shadow-lg transition shadow-md active:scale-95">
+                            <button type="submit" class="w-full py-4 bg-crimson text-white rounded-full font-bold uppercase tracking-widest text-[10px] hover:bg-red-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-crimson/30 transition-all duration-300 shadow-lg shadow-crimson/20 active:scale-95 border-none">
                                 Confirm Deletion
                             </button>
                         </form>
-                        <button @click="deleteHubModal = false" class="w-full py-3 text-[10px] font-bold text-theme-text-muted uppercase tracking-[0.3em] hover:text-theme-text-primary transition-colors">
+                        <button @click="deleteTableModal = false" class="w-full py-3 text-[0.88rem] font-medium text-theme-text-muted hover:text-theme-text-primary transition-colors">
                             Cancel Request
                         </button>
                     </div>
@@ -346,45 +347,45 @@ function createTableManager(tables, selectedTableId = null) {
     return {
         selectedTable: selectedTableId,
         tables: tables,
-        hubModal: false,
-        deleteHubModal: false,
+        tableModal: false,
+        deleteTableModal: false,
         editMode: false,
         editingSeat: null,
-        hubData: { id: null, table_number: '', seat_count: 6 },
+        tableData: { id: null, table_number: '', seat_count: 6 },
 
         get currentTable() {
             return this.tables.find(t => t.id === this.selectedTable) || this.tables[0];
         },
 
-        openHubCreate() {
+        openTableCreate() {
             this.editMode = false;
-            this.hubData = { id: null, table_number: '', seat_count: 6 };
-            this.hubModal = true;
+            this.tableData = { id: null, table_number: '', seat_count: 6 };
+            this.tableModal = true;
         },
 
-        openHubEdit() {
+        openTableEdit() {
             if (!this.currentTable) return;
             this.editMode = true;
-            this.hubData = {
+            this.tableData = {
                 id: this.currentTable.id,
                 table_number: this.currentTable.table_number,
                 seat_count: this.currentTable.seats ? this.currentTable.seats.length : 0
             };
-            this.hubModal = true;
+            this.tableModal = true;
         },
 
-        triggerHubDelete() {
+        triggerTableDelete() {
             if (!this.currentTable) return;
-            this.hubData = {
+            this.tableData = {
                 id: this.currentTable.id,
                 table_number: this.currentTable.table_number,
                 seat_count: this.currentTable.seats ? this.currentTable.seats.length : 0
             };
-            this.deleteHubModal = true;
+            this.deleteTableModal = true;
         },
 
-        scrollToActiveHub() {
-            const activeBtn = document.getElementById('hub-btn-' + this.selectedTable);
+        scrollToActiveTable() {
+            const activeBtn = document.getElementById('table-btn-' + this.selectedTable);
             if (activeBtn) {
                 activeBtn.scrollIntoView({
                     behavior: 'smooth',

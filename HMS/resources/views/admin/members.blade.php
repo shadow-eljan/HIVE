@@ -16,7 +16,7 @@
             <div class="flex justify-between items-center mb-12">
                 <div>
                     <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">User Management</h1>
-                    <p class="text-base text-theme-text-muted">Manage platform access, roles, and administrative permissions.</p>
+                    <p class="text-sm text-theme-text-muted">Manage platform access, roles, and administrative permissions.</p>
                 </div>
             </div>
 

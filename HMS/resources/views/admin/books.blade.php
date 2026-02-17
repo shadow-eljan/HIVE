@@ -17,7 +17,7 @@
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
             <div>
                 <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">Library Inventory</h1>
-                <p class="text-base text-theme-text-muted">Manage book library and track physical holdings.</p>
+                <p class="text-sm text-theme-text-muted">Manage book library and track physical holdings.</p>
             </div>
             <div class="flex flex-wrap gap-4 items-center">
                 <button @click="openSmartCatalog()" class="px-6 py-2.5 bg-accent-gradient text-white rounded-full text-sm font-medium border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group">

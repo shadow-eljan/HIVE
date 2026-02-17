@@ -16,7 +16,7 @@
             <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
                 <div>
                     <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">Active Returns</h1>
-                    <p class="text-base text-theme-text-muted">Confirm returns and manage fine collections for late book submissions.</p>
+                    <p class="text-sm text-theme-text-muted">Confirm returns and manage fine collections for late book submissions.</p>
                 </div>
             </div>
 

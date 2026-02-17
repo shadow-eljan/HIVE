@@ -20,7 +20,7 @@
                 </a>
                 <div>
                     <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-1">Member Profile</h1>
-                    <p class="text-sm font-medium text-theme-text-muted">Viewing details for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
+                    <p class="text-sm text-theme-text-muted">Viewing details for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
                 </div>
             </div>
             

@@ -15,7 +15,7 @@
         <!-- Header -->
         <div class="mb-10">
             <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">Admin Dashboard</h1>
-            <p class="text-sm font-medium text-theme-text-muted italic">Real-time platform telemetry and administrative control center.</p>
+            <p class="text-sm text-theme-text-muted">Real-time platform telemetry and administrative control center.</p>
         </div>
 
         <!-- Stats Cards -->
