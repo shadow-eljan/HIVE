@@ -23,7 +23,7 @@
             @if(auth()->user()->isSuperAdmin())
             <!-- Super Admins (Only visible to Super Admins) -->
             <div class="mb-14">
-                <h2 class="font-sans text-2xl font-bold text-theme-text-primary mb-6 flex items-center">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
                     <span class="w-2 h-6 bg-amber mr-3 rounded-full shadow-sm"></span>
                     Super Administrators
                 </h2>
@@ -31,37 +31,39 @@
                     {{ $superAdmins->appends(['members_page' => $members->currentPage(), 'admins_page' => $admins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
                 </div>
                 <div class="bg-theme-surface rounded-3xl shadow-sm border border-theme-border overflow-hidden">
-                    <table class="w-full text-sm">
-                        <thead class="bg-theme-bg/50 border-b border-theme-border">
-                            <tr>
-                                <th class="px-8 py-5 text-left font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Name</th>
-                                <th class="px-8 py-5 text-left font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Email Address</th>
-                                <th class="px-8 py-5 text-right font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-theme-border whitespace-nowrap">
-                            @foreach($superAdmins as $sa)
-                            <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
-                                <td class="px-8 py-6 font-bold text-theme-text-primary text-[1.0625rem]">{{ $sa->name }}</td>
-                                <td class="px-8 py-6 text-theme-text-muted font-medium">{{ $sa->email }}</td>
-                                <td class="px-8 py-6 text-right">
-                                    <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
-                                        <a href="{{ route('admin.members.history', $sa) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-amber hover:text-white transition shadow-sm" title="View History">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-theme-bg/50 border-b border-theme-border">
+                                <tr>
+                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Name</th>
+                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Email Address</th>
+                                    <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-theme-border whitespace-nowrap">
+                                @foreach($superAdmins as $sa)
+                                <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
+                                    <td class="px-8 py-6 font-medium text-theme-text-primary text-[1.0625rem]">{{ $sa->name }}</td>
+                                    <td class="px-8 py-6 text-theme-text-muted font-medium">{{ $sa->email }}</td>
+                                    <td class="px-8 py-6 text-right">
+                                        <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                            <a href="{{ route('admin.members.history', $sa) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-amber hover:text-white transition shadow-sm" title="View History">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
             @endif
 
             <!-- Administrators -->
             <div class="mb-14">
-                <h2 class="font-sans text-2xl font-bold text-theme-text-primary mb-6 flex items-center">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
                     <span class="w-2 h-6 bg-crimson mr-3 rounded-full shadow-sm"></span>
                     Administrator Team
                 </h2>
@@ -69,30 +71,31 @@
                     {{ $admins->appends(['members_page' => $members->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
                 </div>
                 <div class="bg-theme-surface rounded-3xl shadow-sm border border-theme-border overflow-hidden">
-                    <table class="w-full text-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
                         <thead class="bg-theme-bg/50 border-b border-theme-border">
                             <tr>
-                                <th class="px-8 py-5 text-left font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Administrator</th>
-                                <th class="px-8 py-5 text-left font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Permissions</th>
-                                <th class="px-8 py-5 text-right font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Actions</th>
+                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Administrator</th>
+                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Permissions</th>
+                                <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-theme-border">
                             @foreach($admins as $admin)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-bold text-theme-text-primary text-[1.0625rem]">{{ $admin->name }}</div>
-                                    <div class="text-[10px] text-theme-text-muted font-bold uppercase tracking-wider mt-1">{{ $admin->email }}</div>
+                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $admin->name }}</div>
+                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $admin->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex flex-wrap gap-2">
                                         @foreach($admin->permissions ?? [] as $perm)
-                                        <span class="px-3 py-1 bg-green-500/10 text-green-600 text-[9px] font-black rounded-full uppercase border border-green-200 tracking-wider">
+                                        <span class="px-3 py-1 bg-green-500/10 text-green-600 text-[10px] font-semibold rounded-full uppercase border border-green-200 tracking-wide">
                                             {{ str_replace('can_', '', $perm) }}
                                         </span>
                                         @endforeach
                                         @if(empty($admin->permissions))
-                                        <span class="text-[10px] font-bold text-theme-text-muted/40 italic uppercase tracking-widest">Base Access Only</span>
+                                        <span class="text-xs font-medium text-theme-text-muted/50 italic">Base Access Only</span>
                                         @endif
                                     </div>
                                 </td>
@@ -126,13 +129,14 @@
                             </tr>
                             @endforeach
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- Members Section -->
             <div class="mb-14">
-                <h2 class="font-sans text-2xl font-bold text-theme-text-primary mb-6 flex items-center">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
                     <span class="w-2 h-6 bg-charcoal mr-3 rounded-full shadow-sm"></span>
                     Active Members
                 </h2>
@@ -140,19 +144,20 @@
                     {{ $members->appends(['admins_page' => $admins->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
                 </div>
                 <div class="bg-theme-surface rounded-3xl shadow-sm border border-theme-border overflow-hidden">
-                    <table class="w-full text-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
                         <thead class="bg-theme-bg/50 border-b border-theme-border">
                             <tr>
-                                <th class="px-8 py-5 text-left font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Member</th>
-                                <th class="px-8 py-5 text-right font-black text-theme-text-muted uppercase tracking-widest text-[10px]">Actions</th>
+                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Member</th>
+                                <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-theme-border">
                             @foreach($members as $member)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-bold text-theme-text-primary text-[1.0625rem]">{{ $member->name }}</div>
-                                    <div class="text-[10px] text-theme-text-muted font-bold uppercase tracking-wider mt-1">{{ $member->email }}</div>
+                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $member->name }}</div>
+                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $member->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
@@ -202,15 +207,16 @@
                             </tr>
                             @endforeach
                         </tbody>
-                    </table>
+                        </table>
+                    </div>
                 </div>
             </div>
 
             <!-- System Settings (Super Admin Only) -->
             @if(auth()->user()->isSuperAdmin())
             <div class="mt-20 pt-16 border-t border-theme-border">
-                <h2 class="font-sans text-4xl font-black text-theme-text-primary mb-10 flex items-center tracking-tight italic">
-                    <svg class="w-8 h-8 mr-4 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <h2 class="font-sans text-3xl font-semibold text-theme-text-primary mb-10 flex items-center tracking-tight">
+                    <svg class="w-8 h-8 mr-4 text-theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                     Platform Control Center
                 </h2>
 
@@ -220,7 +226,7 @@
                     <form action="{{ route('admin.settings.save') }}" method="POST" class="relative z-10">
                         @csrf
                         <div>
-                            <h3 class="text-[10px] font-black text-theme-text-muted uppercase tracking-[0.2em] mb-8 border-b border-theme-border pb-4">Admin Dashboard Notification Rules</h3>
+                            <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wide mb-8 border-b border-theme-border pb-4">Admin Dashboard Notification Rules</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                                 @php
                                     $visibility = \App\Models\PlatformSetting::get('admin_notification_visibility', ['booking_request', 'booking_approval', 'booking_rejection']);
@@ -244,15 +250,15 @@
                                                class="w-5 h-5 rounded-md border-theme-border text-amber focus:ring-amber focus:ring-offset-0 transition"
                                                {{ in_array($type, $visibility) ? 'checked' : '' }}>
                                     </div>
-                                    <span class="ml-4 text-xs font-bold text-theme-text-primary uppercase tracking-tight group-hover/label:text-amber transition-colors">{{ $label }}</span>
+                                    <span class="ml-4 text-sm font-semibold text-theme-text-primary group-hover/label:text-theme-accent-text transition-colors">{{ $label }}</span>
                                 </label>
                                 @endforeach
                             </div>
                         </div>
 
                         <div class="mt-12 flex justify-end">
-                            <button type="submit" class="px-10 py-5 bg-accent-gradient text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 shadow-btn-primary active:scale-95">
-                                Synchronize Platform Settings
+                            <button type="submit" class="px-10 py-4 bg-accent-gradient text-white text-sm font-semibold rounded-xl hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 shadow-btn-primary active:scale-95">
+                                Save Settings
                             </button>
                         </div>
                     </form>

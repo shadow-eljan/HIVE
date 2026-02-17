@@ -32,7 +32,7 @@
     <!-- Grid Layout -->
     <div class="grid grid-cols-1 lg:grid-cols-[380px_1fr] gap-8 items-start">
         <!-- Left Column: Profile Card -->
-        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-10 text-center sticky top-6">
+        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-10 text-center lg:sticky lg:top-6">
             <div class="relative inline-block mb-6">
                 @if($user->avatar_url)
                     <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-[120px] h-[120px] rounded-full object-cover border-4 border-theme-border shadow-[0_8px_16px_rgba(255,193,7,0.3)]">
@@ -130,7 +130,8 @@
                 </form>
             </div>
             
-            <!-- Preferences -->
+            <!-- Preferences (Members Only) -->
+            @if(!$user->isAdmin() && !$user->isSuperAdmin())
             <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-8">
                  <div class="flex items-center gap-3.5 mb-8 pb-4 border-b border-theme-border">
                     <svg class="w-6 h-6 text-theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -181,6 +182,7 @@
                     </div>
                 </form>
             </div>
+            @endif
 
             <!-- Booking Statistics (Members Only) -->
             @if(!$user->isAdmin() && !$user->isSuperAdmin())

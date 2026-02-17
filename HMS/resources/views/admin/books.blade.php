@@ -20,8 +20,8 @@
                 <p class="text-base text-theme-text-muted">Manage book library and track physical holdings.</p>
             </div>
             <div class="flex flex-wrap gap-4 items-center">
-                <button @click="openSmartCatalog()" class="px-6 py-3 bg-theme-surface border border-theme-border text-theme-text-primary font-bold rounded-xl hover:bg-theme-accent-subtle transition-all duration-300 flex items-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5">
-                    <svg class="w-4 h-4 text-theme-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v-3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 17h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                <button @click="openSmartCatalog()" class="px-6 py-3 bg-theme-surface border border-theme-border text-theme-text-muted font-bold rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent hover:border-amber/30 transition-all duration-300 flex items-center gap-2 shadow-sm hover:shadow-md hover:-translate-y-0.5 group">
+                    <svg class="w-4 h-4 text-theme-accent group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v-3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 17h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                     Smart Catalog
                 </button>
                 <button @click="openCreate()" class="px-7 py-3 bg-accent-gradient text-white rounded-xl text-sm font-bold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95">
@@ -44,15 +44,15 @@
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
                         <input type="text" x-model="search" placeholder="Search by title, author, or asset ID..." 
-                               class="w-full pl-16 pr-8 py-4 bg-theme-surface border border-theme-border rounded-2xl focus:ring-2 focus:ring-amber focus:border-amber font-bold text-theme-text-primary placeholder:text-theme-text-muted/50 transition-all text-sm">
+                               class="w-full pl-16 pr-8 py-4 bg-theme-surface border border-theme-border rounded-2xl focus:ring-2 focus:ring-amber focus:border-amber focus:outline-none text-theme-text-muted placeholder:text-theme-text-muted/50 transition-all text-sm">
                     </div>
                     <div class="flex gap-4 w-full md:w-auto">
-                        <select x-model="typeFilter" class="flex-1 md:flex-none px-6 py-4 border-theme-border bg-theme-surface rounded-2xl text-xs font-bold uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px] text-theme-text-primary">
+                        <select x-model="typeFilter" class="flex-1 md:flex-none px-6 py-4 border border-theme-border bg-theme-surface rounded-2xl text-xs font-bold uppercase tracking-widest focus:ring-2 focus:ring-amber focus:border-amber focus:outline-none shadow-sm min-w-[140px] text-theme-text-muted cursor-pointer transition-all">
                             <option value="ALL">TYPE: ALL</option>
                             <option value="Physical">PHYSICAL</option>
                             <option value="Virtual">VIRTUAL</option>
                         </select>
-                        <select class="flex-1 md:flex-none px-6 py-4 border-none bg-white rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px]">
+                        <select class="flex-1 md:flex-none px-6 py-4 border border-theme-border bg-theme-surface rounded-2xl text-xs font-bold uppercase tracking-widest focus:ring-2 focus:ring-amber focus:border-amber focus:outline-none shadow-sm min-w-[140px] text-theme-text-muted cursor-pointer transition-all">
                             <option>STATUS: ALL</option>
                             <option>AVAILABLE</option>
                             <option>OUT OF STOCK</option>
@@ -159,20 +159,21 @@
     </div>
 
     <!-- Asset Modal -->
-    <div x-show="bookModal" 
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-         x-cloak
-         @click.self="bookModal = false">
-        <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
-             x-show="bookModal"
-             x-transition:enter="ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100">
+    <template x-teleport="body">
+        <div x-show="bookModal" 
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
+             x-cloak
+             @click.self="bookModal = false">
+            <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
+                 x-show="bookModal"
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100">
             
             <div class="p-8">
                 <div class="flex justify-between items-center mb-8">
-                    <h3 class="font-sans text-4xl font-black text-theme-text-primary mb-2 tracking-tight" x-text="editMode ? 'Edit Asset' : 'Catalog Asset'"></h3>
-                    <button @click="bookModal = false" class="text-theme-text-muted hover:text-theme-text-primary transition">
+                    <h3 class="font-display text-4xl font-bold text-theme-text-primary mb-2 tracking-tight" x-text="editMode ? 'Edit Asset' : 'Catalog Asset'"></h3>
+                    <button @click="bookModal = false" class="text-theme-text-muted hover:text-theme-text-primary transition p-2 hover:bg-theme-bg rounded-xl">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
@@ -184,55 +185,55 @@
                         <!-- Type Toggle -->
                         <div class="bg-theme-bg p-2 rounded-2xl flex gap-2 mb-8 border border-theme-border">
                             <button type="button" @click="selectedBook.type = 'Physical'" 
-                                    :class="selectedBook.type === 'Physical' ? 'bg-charcoal text-white shadow-lg' : 'text-theme-text-muted hover:text-theme-text-primary'"
-                                    class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                    :class="selectedBook.type === 'Physical' ? 'bg-amber text-white shadow-lg' : 'text-theme-text-muted hover:bg-theme-accent-subtle hover:text-theme-accent'"
+                                    class="flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all">
                                 Physical Book
                             </button>
                             <button type="button" @click="selectedBook.type = 'Virtual'" 
-                                    :class="selectedBook.type === 'Virtual' ? 'bg-amber text-charcoal shadow-lg' : 'text-theme-text-muted hover:text-theme-text-primary'"
-                                    class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                    :class="selectedBook.type === 'Virtual' ? 'bg-amber text-white shadow-lg' : 'text-theme-text-muted hover:bg-theme-accent-subtle hover:text-theme-accent'"
+                                    class="flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all">
                                 Digital eBook
                             </button>
                             <input type="hidden" name="type" :value="selectedBook.type">
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset Details</label>
+                            <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Asset Details</label>
                             <div class="space-y-4">
                                 <input type="text" name="title" x-model="selectedBook.title" placeholder="Book Title" required
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                                 <input type="text" name="author" x-model="selectedBook.author" placeholder="Author Name" required
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                                 <input type="text" name="isbn" x-model="selectedBook.isbn" placeholder="ISBN (Optional)"
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition tracking-widest">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-2 gap-4 mt-4">
                             <div x-show="selectedBook.type === 'Physical'">
-                                <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Stock Level</label>
+                                <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Stock Level</label>
                                 <input type="number" name="stock" x-model="selectedBook.stock" min="0" :required="selectedBook.type === 'Physical'"
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                             </div>
                             <div class="col-span-2" x-show="selectedBook.type === 'Virtual'">
-                                <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">PDF File</label>
+                                <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">PDF File</label>
                                 <input type="file" name="pdf_file" accept=".pdf" :required="selectedBook.type === 'Virtual' && !editMode"
-                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
+                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                             </div>
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-black text-theme-text-muted mb-2 mt-4 uppercase tracking-widest">Cover Image</label>
+                            <label class="block text-[10px] font-bold text-theme-text-muted mb-2 mt-4 uppercase tracking-widest ml-2">Cover Image</label>
                             <input type="text" name="cover_image" x-model="selectedBook.cover_image" placeholder="Image URL (Alternative)"
-                                   class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition text-xs mb-3">
+                                   class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition text-xs mb-3">
                             <div class="relative group">
-                                <label class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR Physical Upload</label>
+                                <label class="block text-[8px] font-bold text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR Physical Upload</label>
                                 <input type="file" name="cover_file" accept="image/*"
-                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
+                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                             </div>
                         </div>
                         <div class="pt-6">
-                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-2xl font-black uppercase tracking-widest shadow-2xl active:scale-95 hover:shadow-btn-primary-hover transition-all duration-300">
+                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-2xl font-bold uppercase tracking-widest shadow-premium hover:shadow-premium-hover hover:-translate-y-0.5 transition-all duration-300 active:scale-95">
                                 Finalize Cataloging
                             </button>
                         </div>
@@ -248,13 +249,13 @@
                         <!-- Type Toggle -->
                         <div class="bg-theme-bg p-2 rounded-2xl flex gap-2 border border-theme-border">
                             <button type="button" @click="selectedBook.type = 'Physical'" 
-                                    :class="selectedBook.type === 'Physical' ? 'bg-charcoal text-white shadow-lg' : 'text-theme-text-muted hover:text-theme-text-primary'"
-                                    class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                    :class="selectedBook.type === 'Physical' ? 'bg-amber text-white shadow-lg' : 'text-theme-text-muted hover:bg-theme-accent-subtle hover:text-theme-accent'"
+                                    class="flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all">
                                 Physical
                             </button>
                             <button type="button" @click="selectedBook.type = 'Virtual'" 
-                                    :class="selectedBook.type === 'Virtual' ? 'bg-amber text-charcoal shadow-lg' : 'text-theme-text-muted hover:text-theme-text-primary'"
-                                    class="flex-1 py-3 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all">
+                                    :class="selectedBook.type === 'Virtual' ? 'bg-amber text-white shadow-lg' : 'text-theme-text-muted hover:bg-theme-accent-subtle hover:text-theme-accent'"
+                                    class="flex-1 py-3 rounded-xl text-[10px] font-bold uppercase tracking-widest transition-all">
                                 Virtual
                             </button>
                             <input type="hidden" name="type" :value="selectedBook.type">
@@ -263,49 +264,49 @@
                         <div class="grid grid-cols-1 gap-4">
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset Title</label>
+                                    <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Asset Title</label>
                                     <input type="text" name="title" x-model="selectedBook.title" required
-                                           class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                           class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                                 </div>
                                 <div class="grid grid-cols-2 gap-4">
                                     <div>
-                                        <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Author</label>
+                                        <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Author</label>
                                         <input type="text" name="author" x-model="selectedBook.author" required
-                                               class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                               class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN</label>
+                                        <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">ISBN</label>
                                         <input type="text" name="isbn" x-model="selectedBook.isbn"
-                                               class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                               class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition tracking-widest">
                                     </div>
                                 </div>
                             </div>
 
                             <div x-show="selectedBook.type === 'Virtual'">
-                                <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Update PDF File (Optional)</label>
+                                <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Update PDF File (Optional)</label>
                                 <input type="file" name="pdf_file" accept=".pdf"
-                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
+                                       class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                             </div>
 
                             <div x-show="selectedBook.type === 'Physical'">
-                                <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Stock Level</label>
+                                <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Stock Level</label>
                                 <input type="number" name="stock" x-model="selectedBook.stock" min="0" :required="selectedBook.type === 'Physical'"
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition">
                             </div>
 
                             <div>
-                                <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Cover Image</label>
+                                <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Cover Image</label>
                                 <input type="text" name="cover_image" x-model="selectedBook.cover_image" placeholder="Image URL (Alternative)"
-                                       class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition text-xs mb-3">
+                                       class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition text-xs mb-3">
                                 <div class="relative group">
-                                    <label class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR Physical Upload</label>
+                                    <label class="block text-[8px] font-bold text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR Physical Upload</label>
                                     <input type="file" name="cover_file" accept="image/*"
-                                           class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
+                                           class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                                 </div>
                             </div>
                         </div>
                         <div class="pt-6">
-                            <button type="submit" class="w-full py-5 bg-charcoal text-white rounded-2xl font-black uppercase tracking-widest hover:bg-black transition shadow-2xl active:scale-95">
+                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-2xl font-bold uppercase tracking-widest shadow-premium hover:shadow-premium-hover hover:-translate-y-0.5 transition-all duration-300 active:scale-95">
                                 Update Asset
                             </button>
                         </div>
@@ -313,23 +314,27 @@
                 </div>
             </div>
         </div>
-    </div>
+    </template>
 
     <!-- Smart Catalog Modal -->
-    <div x-show="smartCatalogModal" 
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-md"
-         x-cloak
-         @click.self="closeSmartCatalog()">
-        <div class="bg-theme-surface rounded-[3rem] w-full max-w-2xl overflow-hidden shadow-2xl transform transition-all border border-theme-border"
-             x-show="smartCatalogModal"
-             x-transition:enter="ease-out duration-300"
-             x-transition:enter-start="opacity-0 scale-95"
-             x-transition:enter-end="opacity-100 scale-100">
-            
+    <template x-teleport="body">
+        <div x-show="smartCatalogModal" 
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xl"
+             x-cloak
+             @click.self="closeSmartCatalog()">
+            <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-2xl overflow-hidden shadow-2xl transform transition-all border border-theme-border relative"
+                 x-show="smartCatalogModal"
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0 scale-95"
+                 x-transition:enter-end="opacity-100 scale-100">
+             <button @click="closeSmartCatalog()" class="absolute top-6 right-6 text-theme-text-muted hover:text-theme-text-primary transition-all z-10 p-2 hover:bg-theme-bg rounded-xl">
+                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+             </button>
+
             <div class="flex h-[600px]">
                 <!-- Left: Scanner/Input -->
                 <div class="w-1/2 p-10 border-r border-theme-border flex flex-col justify-center">
-                    <h3 class="font-sans text-4xl font-black text-theme-text-primary mb-8 leading-none italic">Smart<br>Cataloging</h3>
+                    <h3 class="font-display text-4xl font-bold text-theme-text-primary mb-8 leading-none">Smart<br>Cataloging</h3>
                     
                     <div class="space-y-6">
                         <div id="smart-reader" class="w-full aspect-square bg-theme-bg rounded-3xl overflow-hidden border-2 border-dashed border-theme-border flex items-center justify-center relative min-h-[300px]">
@@ -337,17 +342,17 @@
                                 <button @click="startSmartScanner()" class="w-16 h-16 bg-accent-gradient text-white rounded-full flex items-center justify-center mx-auto mb-4 hover:scale-110 transition active:scale-95 shadow-lg">
                                     <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                 </button>
-                                <p class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Start Scanning</p>
+                                <p class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Start Scanning</p>
                             </div>
                         </div>
 
-                        <div class="text-center font-black text-theme-text-muted/30 text-[10px] uppercase tracking-[0.3em]">OR</div>
+                        <div class="text-center font-bold text-theme-text-muted/30 text-[10px] uppercase tracking-[0.3em]">OR</div>
 
                         <div>
-                            <label class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Manual ISBN Entry</label>
+                            <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Manual ISBN Entry</label>
                             <input type="text" x-model="selectedBook.isbn" @input.debounce.500ms="fetchBookData()" 
                                    placeholder="9780132350884..."
-                                   class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 transition text-center tracking-widest">
+                                   class="w-full px-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:outline-none placeholder:text-theme-text-muted/50 transition text-center tracking-widest">
                         </div>
                     </div>
                 </div>
@@ -375,7 +380,7 @@
                                 </div>
 
                                 <div class="bg-theme-surface p-4 rounded-2xl border border-theme-border inline-block mx-auto">
-                                    <div class="text-[8px] font-black text-theme-text-muted uppercase tracking-widest mb-1">Asset Match</div>
+                                    <div class="text-[8px] font-bold text-theme-text-muted uppercase tracking-widest mb-1">Asset Match</div>
                                     <div class="text-xs font-bold text-theme-text-primary uppercase" x-text="'ISBN ' + selectedBook.isbn"></div>
                                 </div>
                             </div>
@@ -384,7 +389,7 @@
                         <template x-if="!selectedBook.title">
                             <div class="text-center opacity-20">
                                 <svg class="w-16 h-16 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                                <p class="text-xs font-black uppercase tracking-widest">Waiting for Input</p>
+                                <p class="text-xs font-bold uppercase tracking-widest text-theme-text-muted/40">Waiting for Input</p>
                             </div>
                         </template>
                     </div>
@@ -392,27 +397,25 @@
                     <div class="space-y-3 pt-6 border-t border-theme-border">
                         <template x-if="selectedBook.title">
                             <div class="grid grid-cols-2 gap-3">
-                                <button @click="addToInventory('Physical')" class="py-4 bg-charcoal text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-black transition shadow-lg active:scale-95">
+                                <button @click="addToInventory('Physical')" class="py-4 bg-charcoal text-white rounded-2xl text-[10px] font-bold uppercase tracking-widest hover:bg-black transition shadow-lg active:scale-95">
                                     Add Physical
                                 </button>
-                                <button @click="addToInventory('Virtual')" class="py-4 bg-accent-gradient text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:scale-105 transition shadow-lg active:scale-95 border border-amber/30">
+                                <button @click="addToInventory('Virtual')" class="py-4 bg-accent-gradient text-white rounded-2xl text-[10px] font-bold uppercase tracking-widest hover:scale-105 transition shadow-lg active:scale-95 border border-amber/30">
                                     Add Digital
                                 </button>
                             </div>
                         </template>
-                        <button @click="closeSmartCatalog()" class="w-full py-4 text-[9px] font-black text-theme-text-muted hover:text-theme-text-primary uppercase tracking-widest transition">
-                            Dismiss Cataloger
-                        </button>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    </template>
     <!-- Delete Modal -->
-    <div x-show="deleteModal" 
-         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md"
-         x-cloak
-         @click.self="deleteModal = false">
+    <template x-teleport="body">
+        <div x-show="deleteModal" 
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md"
+             x-cloak
+             @click.self="deleteModal = false">
         <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-2xl p-10 text-center border border-theme-border">
             <div class="w-20 h-20 bg-crimson/5 text-crimson rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm">
                 <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
@@ -429,7 +432,7 @@
                 </form>
             </div>
         </div>
-    </div>
+    </template>
 @endsection
 
 @push('scripts')
