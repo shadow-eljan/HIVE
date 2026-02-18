@@ -172,10 +172,16 @@ class BookingApprovalController extends Controller
             fputcsv($file, $columns);
 
             foreach ($bookings as $booking) {
+                $assetName = $booking->bookable
+                    ? (method_exists($booking->bookable, 'getNameAttribute')
+                        ? $booking->bookable->name
+                        : ($booking->bookable->title ?? class_basename($booking->bookable_type) . ' #' . $booking->bookable_id))
+                    : 'Deleted Resource';
+
                 fputcsv($file, [
                     $booking->id,
-                    $booking->user->name,
-                    $booking->bookable_type . ' #' . $booking->bookable_id,
+                    $booking->user->name ?? 'N/A',
+                    $assetName,
                     $booking->status,
                     $booking->start_time,
                     $booking->end_time,
@@ -185,6 +191,7 @@ class BookingApprovalController extends Controller
             fclose($file);
         };
 
+        return response()->stream($callback, 200, $headers);
     }
 
     public function returns(Request $request)
