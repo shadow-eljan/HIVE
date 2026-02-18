@@ -12,7 +12,7 @@ class CoworkingTableController extends Controller
 {
     public function index(Request $request)
     {
-        $tables = CoworkingTable::with('seats')->get();
+        $tables = CoworkingTable::with('seats')->paginate(15);
         $isWorkspaceLocked = PlatformSetting::get('workspace_lockdown', false);
 
         return view('admin.tables', compact('tables', 'isWorkspaceLocked'));

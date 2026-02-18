@@ -39,14 +39,8 @@
 @endphp
 
 {{-- Alpine Data Scope --}}
-<div class="flex flex-col h-full bg-theme-bg overflow-hidden" 
+<div class="flex-1 bg-theme-bg p-6 lg:p-10 w-full relative h-full" 
      x-data="libraryComponent()">
-    
-    {{-- Main Content Area (Layout is handled by parent, this fills the @yield) --}}
-    <div class="flex-1 flex flex-col h-full overflow-hidden relative">
-        
-        {{-- Scrollable Library Content --}}
-        <div class="flex-1 overflow-y-auto bg-theme-bg p-6 lg:p-10 w-full relative">
             
             {{-- Hexagon Pattern Overlay --}}
             <div class="fixed inset-0 pointer-events-none z-0" 
@@ -321,11 +315,6 @@
                     <h3 class="text-lg font-bold text-theme-text-primary mb-1">No Books Found</h3>
                     <p class="text-sm text-theme-text-secondary">Try adjusting your search or filters.</p>
                 </div>
-
-            </div>
-        </div>
-        
-    </div>
 
     {{-- Refined PDF Reader Modal --}}
     <div x-show="pdfModalOpen"

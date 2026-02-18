@@ -1,27 +1,39 @@
 <header class="h-16 bg-theme-surface border-b border-theme-border flex items-center justify-between px-6 md:px-8 shrink-0 z-50"
     x-data="{ 
         notifOpen: false, 
-        notifications: [
-            { id: 1, title: 'Book Overdue', message: 'The Alchemist is due today.', type: 'urgent', time: '2h ago', read: false },
-            { id: 2, title: 'Reservation Confirmed', message: 'Table 4 is reserved for 2:00 PM.', type: 'info', time: '5h ago', read: false }
-        ],
-        init() {
-            const savedReadState = JSON.parse(localStorage.getItem('notification_read_state') || '{}');
-            this.notifications = this.notifications.map(n => ({
-                ...n,
-                read: savedReadState[n.id] || false
-            }));
-            this.$watch('notifications', value => {
-                const readState = {};
-                value.forEach(notif => { readState[notif.id] = notif.read; });
-                localStorage.setItem('notification_read_state', JSON.stringify(readState));
-            });
-        },
+        notifications: @js(Auth::user()->unreadNotifications->map(fn($n) => [
+            'id' => $n->id,
+            'title' => $n->data['title'] ?? 'Notification',
+            'message' => $n->data['message'] ?? '',
+            'type' => $n->data['type'] ?? 'info',
+            'time' => $n->created_at->diffForHumans(),
+            'url' => $n->data['url'] ?? '#',
+            'read' => false
+        ])),
         get unreadCount() {
             return this.notifications.filter(n => !n.read).length;
         },
         markAllRead() {
-            this.notifications = this.notifications.map(n => ({ ...n, read: true }));
+            window.submitAjax({
+                url: '{{ route('notifications.readAll') }}',
+                method: 'POST',
+                onSuccess: () => {
+                    this.notifications = this.notifications.map(n => ({ ...n, read: true }));
+                }
+            });
+        },
+        markAsRead(notif) {
+            if (notif.read) return;
+            window.submitAjax({
+                url: '{{ url('/notifications') }}/' + notif.id + '/read',
+                method: 'POST',
+                onSuccess: () => {
+                    notif.read = true;
+                    if (notif.url && notif.url !== '#') {
+                        window.location.href = notif.url;
+                    }
+                }
+            });
         }
     }">
     
@@ -70,16 +82,28 @@
                     <span class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest" x-text="unreadCount + ' New'"></span>
                 </div>
                 <div class="max-h-96 overflow-y-auto">
+                    {{-- Empty State --}}
+                    <template x-if="notifications.length === 0">
+                        <div class="px-8 py-12 text-center">
+                            <div class="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-6 h-6 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                            </div>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest">No new notifications</p>
+                        </div>
+                    </template>
+
                     <template x-for="notif in notifications" :key="notif.id">
-                        <div @click="notif.read = true" class="px-5 py-4 hover:bg-gray-50 border-b border-gray-50 last:border-0 cursor-pointer transition-colors group">
+                        <div x-show="!notif.read" 
+                             @click="markAsRead(notif)" 
+                             class="px-5 py-4 hover:bg-gray-50 border-b border-gray-50 last:border-0 cursor-pointer transition-colors group">
                             <div class="flex items-start gap-3">
                                 <div :class="{
-                                    'bg-red-50 text-red-500': notif.type === 'urgent',
-                                    'bg-blue-50 text-blue-500': notif.type === 'info'
+                                    'bg-red-50 text-red-500': notif.type === 'urgent' || notif.type === 'Seat' || notif.type === 'CoworkingTable',
+                                    'bg-blue-50 text-blue-500': notif.type === 'info' || notif.type === 'Book'
                                 }" class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path x-show="notif.type === 'urgent'" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x-show="notif.type === 'urgent'" x1="12" y1="9" x2="12" y2="13"/><line x-show="notif.type === 'urgent'" x1="12" y1="17" x2="12.01" y2="17"/>
-                                        <circle x-show="notif.type === 'info'" cx="12" cy="12" r="10"/><line x-show="notif.type === 'info'" x1="12" y1="16" x2="12" y2="12"/><line x-show="notif.type === 'info'" x1="12" y1="8" x2="12.01" y2="8"/>
+                                        <path x-show="notif.type !== 'Book' && notif.type !== 'info'" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x-show="notif.type !== 'Book' && notif.type !== 'info'" x1="12" y1="9" x2="12" y2="13"/><line x-show="notif.type !== 'Book' && notif.type !== 'info'" x1="12" y1="17" x2="12.01" y2="17"/>
+                                        <circle x-show="notif.type === 'Book' || notif.type === 'info'" cx="12" cy="12" r="10"/><line x-show="notif.type === 'Book' || notif.type === 'info'" x1="12" y1="16" x2="12" y2="12"/><line x-show="notif.type === 'Book' || notif.type === 'info'" x1="12" y1="8" x2="12.01" y2="8"/>
                                     </svg>
                                 </div>
                                 <div class="flex-1">
@@ -91,8 +115,8 @@
                         </div>
                     </template>
                 </div>
-                <div class="p-2 border-t border-gray-50">
-                    <button @click="markAllRead()" class="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded-xl text-xs font-bold text-gray-500 transition-colors">Mark all as read</button>
+                <div class="p-2 border-t border-gray-50" x-show="unreadCount > 0">
+                    <button @click="markAllRead()" class="w-full py-2 bg-gray-50 hover:bg-gray-100 rounded-xl text-xs font-bold text-gray-500 transition-colors uppercase tracking-widest">Mark all as read</button>
                 </div>
             </div>
         </div>

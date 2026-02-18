@@ -3,12 +3,16 @@
 @section('title', 'My Profile – HMS Platform')
 
 @section('content')
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative" x-data="profileData()">
+<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative h-full" x-data="profileData()">
     
     <!-- Page Header -->
     <div class="mb-10">
-        <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">My Profile</h1>
-        <p class="text-base text-theme-text-muted">Manage your account information and preferences</p>
+        <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+            My Profile
+        </h1>
+        <p class="text-sm font-medium text-theme-text-secondary">
+            Manage your account information and preferences
+        </p>
     </div>
 
     <!-- Notifications for Success/Error (handled by Alpine, but keeping basic session checks as fallback) -->

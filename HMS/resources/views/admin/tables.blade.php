@@ -31,7 +31,7 @@
 @endphp
 
 <div class="p-6 lg:p-10 w-full relative transition-all duration-300" 
-     x-data="createTableManager({{ $tables->toJson() }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
+     x-data="createTableManager({{ json_encode($tables->items()) }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
     
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
@@ -86,6 +86,10 @@
                 </button>
                 @endforeach
             </div>
+        </div>
+
+        <div class="mb-6">
+            {{ $tables->links('vendor.pagination.tailwind-custom') }}
         </div>
 
         <div class="flex flex-col xl:flex-row h-auto lg:h-[calc(100vh-280px)] gap-8">

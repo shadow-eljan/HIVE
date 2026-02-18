@@ -62,6 +62,17 @@ class DashboardController extends Controller
             ->take(3)
             ->get();
 
+        // New Dynamic Data for Cards
+        $totalLibraryItems = \App\Models\Book::count();
+        $totalUserSessions = \App\Models\Booking::where('user_id', $user->id)->count();
+        
+        // Count available seats (active tables, seats that aren't booked)
+        $availableSeatsCount = \App\Models\Seat::whereHas('table', function($q) {
+                $q->where('is_active', true);
+            })
+            ->where('is_booked', false)
+            ->count();
+
         return view('user.dashboard', compact(
             'user', 
             'activeBookingsCount', 
@@ -69,7 +80,10 @@ class DashboardController extends Controller
             'pendingRequestsCount', 
             'spaceBookings',
             'libraryBookings',
-            'recommendedBooks'
+            'recommendedBooks',
+            'totalLibraryItems',
+            'totalUserSessions',
+            'availableSeatsCount'
         ));
     }
 }

@@ -43,7 +43,7 @@
      }">
     
     {{-- Main Content Inner Scrollable --}}
-    <div class="flex-1 overflow-y-auto p-6 md:p-10 space-y-8 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10 w-full max-w-7xl mx-auto">
+    <div class="flex-1 overflow-y-auto p-6 md:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10 w-full max-w-7xl mx-auto">
         
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" 
@@ -53,6 +53,17 @@
                     opacity: 0.085;"></div>
 
         <div class="relative z-10">
+            
+            {{-- Page Header --}}
+            <div class="mb-10">
+                <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+                    My Activity
+                </h1>
+                <p class="text-sm font-medium text-theme-text-secondary">
+                    Track your bookings and borrowing history
+                </p>
+            </div>
+
             <!-- Stats Grid -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-9">
                 <!-- Active Requests Card -->

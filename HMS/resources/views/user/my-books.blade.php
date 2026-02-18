@@ -11,8 +11,12 @@
     <div class="mb-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-                <h1 class="font-display text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">My Books</h1>
-                <p class="text-base text-theme-text-muted">Manage your active library borrowings and access digital assets</p>
+                <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+                    My Books
+                </h1>
+                <p class="text-sm font-medium text-theme-text-secondary">
+                    Manage your active library borrowings and access digital assets
+                </p>
             </div>
             <a href="{{ route('user.library') }}" class="inline-flex items-center justify-center px-6 py-2.5 bg-accent-gradient text-white rounded-lg text-sm font-semibold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 disabled:bg-theme-text-muted/20 disabled:cursor-not-allowed disabled:shadow-none active:scale-95 whitespace-nowrap">
                 Browse Library →
