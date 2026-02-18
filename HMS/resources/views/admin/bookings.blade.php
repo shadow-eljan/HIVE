@@ -91,7 +91,7 @@
                     </thead>
                     <tbody class="divide-y divide-theme-border/50">
                         @foreach($bookings ?? [] as $booking)
-                        <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group" x-data="{ removed: false }" x-show="!removed" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
+                        <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                             <td class="px-8 py-6">
                                 <div class="font-bold text-theme-text-primary transition-colors group-hover:text-amber text-lg leading-tight">{{ $booking->user->name }}</div>
                                 <div class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">UID: {{ $booking->user->id }}</div>
@@ -137,12 +137,12 @@
                                     $statusColors = [
                                         'pending' => 'bg-amber/10 text-amber border border-amber/20 shadow-sm',
                                         'approved' => 'bg-green-500/10 text-green-600 border border-green-200 shadow-md',
-                                        'handover_pending' => 'bg-charcoal text-white border-2 border-amber shadow-lg animate-pulse',
+                                        'handover_pending' => 'bg-theme-accent-bg text-theme-accent-text border border-theme-accent-text shadow-lg animate-pulse',
                                         'out' => 'bg-charcoal text-white shadow-lg',
                                         'rejected' => 'bg-crimson/10 text-crimson border border-crimson/20',
                                     ];
                                 @endphp
-                                <span class="px-3 py-1.5 text-[10px] font-black uppercase rounded-lg tracking-wider {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
+                                <span class="px-3 py-1.5 text-[10px] font-black uppercase rounded-lg tracking-wider whitespace-nowrap {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
                                     {{ str_replace('_', ' ', $booking->status) }}
                                 </span>
                             </td>
@@ -152,7 +152,7 @@
                                         <button type="button" 
                                                 @click="window.submitAjax({
                                                     url: '{{ route('admin.bookings.approve', $booking) }}',
-                                                    onSuccess: () => removed = true
+                                                    onSuccess: () => setTimeout(() => window.location.reload(), 1000)
                                                 })"
                                                 title="Approve Request" class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
@@ -160,8 +160,9 @@
                                         <button type="button" 
                                                 @click="window.submitAjax({
                                                     url: '{{ route('admin.bookings.reject', $booking) }}',
-                                                    onSuccess: () => removed = true,
-                                                    confirmText: 'Are you sure you want to reject this booking?'
+                                                    onSuccess: () => setTimeout(() => window.location.reload(), 1000),
+                                                    confirmText: 'Are you sure you want to reject this booking?',
+                                                    confirmType: 'danger'
                                                 })"
                                                 title="Reject Request" class="w-10 h-10 flex items-center justify-center bg-crimson text-white rounded-xl hover:bg-red-700 transition shadow-md active:scale-95">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -170,16 +171,16 @@
                                         <button type="button" 
                                                 @click="window.submitAjax({
                                                     url: '{{ route('admin.bookings.handover', $booking) }}',
-                                                    onSuccess: () => removed = true
+                                                    onSuccess: () => setTimeout(() => window.location.reload(), 1000)
                                                 })"
-                                                class="px-5 py-3 bg-charcoal text-white text-[10px] font-black uppercase rounded-xl hover:bg-amber hover:text-charcoal transition-all shadow-md active:scale-95 tracking-widest">
+                                                class="px-6 py-3 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-full hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all duration-300 shadow-btn-primary active:scale-95 tracking-widest whitespace-nowrap">
                                             Confirm Handover
                                         </button>
                                     @elseif($booking->extension_requested && $booking->extension_status === 'pending')
                                         <button type="button" 
                                                 @click="window.submitAjax({
                                                     url: '{{ route('admin.extension.approve', $booking) }}',
-                                                    onSuccess: () => removed = true
+                                                    onSuccess: () => setTimeout(() => window.location.reload(), 1000)
                                                 })"
                                                 title="Approve Extension" class="w-10 h-10 flex items-center justify-center bg-amber text-charcoal rounded-xl hover:bg-amber-dark transition shadow-md active:scale-95">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -187,7 +188,7 @@
                                         <button type="button" 
                                                 @click="window.submitAjax({
                                                     url: '{{ route('admin.extension.reject', $booking) }}',
-                                                    onSuccess: () => removed = true
+                                                    onSuccess: () => setTimeout(() => window.location.reload(), 1000)
                                                 })"
                                                 title="Reject Extension" class="w-10 h-10 flex items-center justify-center bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl hover:bg-gray-100 transition shadow-sm active:scale-95">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>

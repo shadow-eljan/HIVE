@@ -76,7 +76,7 @@
     </style>
     <script>
         window.submitAjax = function(config) {
-            const { url, method = 'POST', data = null, onSuccess = null, onError = null, confirmText = null } = config;
+            const { url, method = 'POST', data = null, onSuccess = null, onError = null, confirmText = null, confirmType = 'warning' } = config;
             
             const execute = () => {
                 let body = data;
@@ -125,6 +125,7 @@
                     detail: {
                         title: 'Are you sure?',
                         message: confirmText,
+                        type: confirmType,
                         onConfirm: execute
                     }
                 }));
@@ -133,8 +134,28 @@
             }
         };
     </script>
+    <style>
+        .no-transition * {
+            transition: none !important;
+        }
+        
+        /* Pre-render collapsed state overrides */
+        html.sidebar-collapsed aside { width: 5rem !important; }
+        html.sidebar-collapsed aside .hidden-if-collapsed { display: none !important; }
+        html.sidebar-collapsed aside .show-if-collapsed { display: block !important; }
+    </style>
+    <script>
+        // Immediately check sidebar state to prevent FOUC
+        if (localStorage.getItem('sidebarExpanded') === 'false') {
+            document.documentElement.classList.add('sidebar-collapsed');
+        }
+    </script>
 </head>
-<body class="bg-theme-bg overflow-hidden font-body" x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" x-init="`$`watch('expanded', value => localStorage.setItem('sidebarExpanded', value))">
+<body class="bg-theme-bg overflow-hidden font-body no-transition" 
+      x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" 
+      x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value)); document.documentElement.classList.remove('sidebar-collapsed'); setTimeout(() => { $el.classList.remove('no-transition') }, 50)"
+      @toggle-sidebar.window="expanded = !expanded"
+>
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
         @include('components.sidebar-admin')

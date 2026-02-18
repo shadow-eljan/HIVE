@@ -52,50 +52,54 @@ expanded: true,
                 <section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
                     
                     {{-- Action: Reserve --}}
-                    <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden">
+                    <div onclick="window.location='{{ route('user.bookings') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
                         <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
                         
                         <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6">
-                            <svg class="w-6 h-6 text-theme-text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 8v8m4-8v8m4-8v8m4-8v8"/></svg>
+                            <svg class="w-6 h-6 text-theme-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 8v8m4-8v8m4-8v8m4-8v8"/></svg>
                         </div>
                         <h3 class="text-lg font-bold text-theme-text-primary mb-1">Reserve a Table</h3>
                         <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Book your workspace for focused study sessions</p>
                         
-                        <div class="flex items-center justify-between pt-4 border-t border-theme-border">
+                        <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
                             <span class="text-xs font-bold text-theme-text-muted">12 available</span>
-                            <span class="text-sm text-amber font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
+                            <span class="text-sm text-theme-text-muted font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
                                 Book now <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                             </span>
                         </div>
                     </div>
                     
                     {{-- Action: Browse --}}
-                    <a href="{{ route('user.library') }}" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group flex flex-col">
+                    <div onclick="window.location='{{ route('user.library') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+                        
                         <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6 text-theme-text-secondary">
-                             <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                             <svg class="w-6 h-6 text-theme-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                         </div>
                         <h3 class="text-lg font-bold text-theme-text-primary mb-1">Browse Library</h3>
                         <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Explore digital resources and physical collections</p>
                         
                         <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
                             <span class="text-xs font-bold text-theme-text-muted">2,847 items</span>
-                            <span class="text-sm font-bold text-theme-text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+                            <span class="text-sm font-bold text-theme-text-muted flex items-center gap-1 group-hover:gap-2 transition-all">
                                 Explore <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                             </span>
                         </div>
-                    </a>
+                    </div>
                     
                     {{-- Action: Activity --}}
-                    <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
+                    <div onclick="window.location='{{ route('user.requests') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
+                        <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+                        
                         <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6 text-theme-text-secondary">
-                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            <svg class="w-6 h-6 text-theme-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
                         </div>
                         <h3 class="text-lg font-bold text-theme-text-primary mb-1">Your Activity</h3>
                         <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Track your usage history and patterns</p>
                         
-                        <div class="flex items-center justify-between pt-4 border-t border-theme-border">
+                        <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
                             <span class="text-xs font-bold text-theme-text-muted">8 sessions</span>
-                            <span class="text-sm font-bold text-theme-text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+                            <span class="text-sm font-bold text-theme-text-muted flex items-center gap-1 group-hover:gap-2 transition-all">
                                 View stats <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                             </span>
                         </div>
