@@ -5,15 +5,17 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        // Using raw SQL because Laravel doesn't support modifying ENUM columns natively without extra dependencies
-        DB::statement("ALTER TABLE bookings MODIFY COLUMN status ENUM('pending', 'approved', 'rejected', 'handover_pending', 'out', 'completed', 'cancelled') DEFAULT 'pending'");
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->string('status')
+                ->default('pending')
+                ->change();
+        });
     }
 
     /**
@@ -21,6 +23,10 @@ return new class extends Migration
      */
     public function down(): void
     {
-        DB::statement("ALTER TABLE bookings MODIFY COLUMN status ENUM('pending', 'approved', 'rejected') DEFAULT 'pending'");
+        Schema::table('bookings', function (Blueprint $table) {
+            $table->string('status')
+                ->default('pending')
+                ->change();
+        });
     }
 };
