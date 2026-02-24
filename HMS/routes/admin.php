@@ -12,7 +12,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Dashboard
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/api/alerts', [AdminDashboardController::class, 'alertsAPI'])->name('alerts.api');
-    
+
     // Booking Approval Management
     Route::get('/bookings', [BookingApprovalController::class, 'index'])->name('bookings');
     Route::get('/returns', [BookingApprovalController::class, 'returns'])->name('returns'); // New page
@@ -20,13 +20,13 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('bookings/{booking}/reject', [BookingApprovalController::class, 'reject'])->name('bookings.reject');
     Route::post('bookings/{booking}/handover', [BookingApprovalController::class, 'handover'])->name('bookings.handover');
     Route::post('bookings/{booking}/return', [BookingApprovalController::class, 'confirmReturn'])->name('bookings.return'); // New action
-    
+
     // Extension Requests
     Route::post('bookings/{booking}/extension/approve', [BookingApprovalController::class, 'approveExtension'])->name('extension.approve');
     Route::post('bookings/{booking}/extension/reject', [BookingApprovalController::class, 'rejectExtension'])->name('extension.reject');
-    
+
     Route::get('export/bookings', [BookingApprovalController::class, 'exportCsv'])->name('export.bookings');
-    
+
     // Coworking Table Management
     Route::get('/tables', [CoworkingTableController::class, 'index'])->name('tables');
     Route::post('/tables', [CoworkingTableController::class, 'store'])->name('tables.store');
@@ -35,25 +35,26 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/seats/{seat}/toggle', [CoworkingTableController::class, 'toggleSeat'])->name('tables.toggleSeat');
     Route::post('/tables/{coworkingTable}/unlock-all', [CoworkingTableController::class, 'unlockAllSeats'])->name('tables.unlockAll');
     Route::post('/tables/{coworkingTable}/maintenance', [CoworkingTableController::class, 'flagMaintenance'])->name('tables.maintenance');
-    
+
     // Book Management
     Route::get('/books', [AdminBookController::class, 'index'])->name('books');
     Route::post('/books', [AdminBookController::class, 'store'])->name('books.store');
+    Route::get('/books/fetch/{isbn}', [AdminBookController::class, 'fetchFromOpenLibrary'])->name('books.fetch');
     Route::put('/books/{book}', [AdminBookController::class, 'update'])->name('books.update');
     Route::delete('/books/{book}', [AdminBookController::class, 'destroy'])->name('books.destroy');
-    
+
     // Member Management (requires super_admin or permission)
     Route::get('/members', [MemberController::class, 'index'])->name('members');
     Route::post('/members/{user}/promote', [MemberController::class, 'promote'])->name('members.promote');
     Route::post('/members/{user}/demote', [MemberController::class, 'demote'])->name('members.demote');
     Route::delete('/members/{user}', [MemberController::class, 'destroy'])->name('members.destroy');
-    
+
     // Permission Management (super_admin only)
     Route::get('/members/{user}/permissions', [MemberController::class, 'editPermissions'])->name('members.permissions');
     Route::post('/members/{user}/permissions', [MemberController::class, 'updatePermissions'])->name('members.permissions.update');
     Route::post('/members/{user}/grant-permission', [MemberController::class, 'grantPermission'])->name('members.grant-permission');
     Route::post('/members/{user}/revoke-permission', [MemberController::class, 'revokePermission'])->name('members.revoke-permission');
-    
+
     // User History & Profile (requires super_admin or permission)
     Route::get('/members/{user}/history', [MemberController::class, 'viewHistory'])->name('members.history');
     Route::get('/members/{user}/profile', [MemberController::class, 'show'])->name('members.show');
