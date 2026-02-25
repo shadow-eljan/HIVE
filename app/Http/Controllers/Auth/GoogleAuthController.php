@@ -27,6 +27,9 @@ class GoogleAuthController extends Controller
      */
     public function redirect()
     {
+        //force session save
+        session->save();
+
         $url = $this->client->createAuthUrl();
         return redirect($url);
     }
