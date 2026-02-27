@@ -34,7 +34,13 @@
                         </thead>
                         <tbody class="divide-y divide-theme-border">
                             @forelse($bookings as $booking)
-                            <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group" x-data="{ removed: false }" x-show="!removed" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100 scale-100" x-transition:leave-end="opacity-0 scale-95">
+                            <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group" 
+                                x-data="{ removed: false }" 
+                                x-show="!removed" 
+                                x-on:return-success.window="if($event.detail.bookingId == {{ $booking->id }}) removed = true"
+                                x-transition:leave="transition ease-in duration-300" 
+                                x-transition:leave-start="opacity-100 scale-100" 
+                                x-transition:leave-end="opacity-0 scale-95">
                                 <td class="px-8 py-6">
                                     <div class="font-bold text-theme-text-primary text-lg leading-tight">{{ $booking->user->name }}</div>
                                     <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1">UID: {{ $booking->user->id }}</div>
@@ -103,11 +109,13 @@
                                         @endif
 
                                         <button type="button" 
-                                                @click="window.submitAjax({
-                                                    url: '{{ route('admin.bookings.return', $booking) }}',
-                                                    onSuccess: () => removed = true,
-                                                    confirmText: 'Confirm book return and fine collection of NPR {{ $booking->calculateFine() }}?'
-                                                })"
+                                                @click="window.dispatchEvent(new CustomEvent('open-return-modal', { 
+                                                    detail: { 
+                                                        booking: {{ json_encode($booking->load('user', 'bookable')) }},
+                                                        fineAmount: {{ $booking->calculateFine() }},
+                                                        url: '{{ route('admin.bookings.return', $booking) }}'
+                                                    } 
+                                                }))"
                                                 class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95">
                                             Return Asset
                                         </button>

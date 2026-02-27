@@ -19,6 +19,8 @@ class Booking extends Model
         'fine_amount',
         'extension_requested',
         'extension_status',
+        'pardon_reason',
+        'is_pardoned',
     ];
 
     protected $casts = [
@@ -40,7 +42,8 @@ class Booking extends Model
         }
 
         $daysLate = $due->diffInDays($now);
-        return (int) ($daysLate * 15);
+        $finePerDay = \App\Models\PlatformSetting::get('default_fine_per_day', 15);
+        return (int) ($daysLate * $finePerDay);
     }
 
     public function user()

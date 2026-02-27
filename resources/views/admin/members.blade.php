@@ -226,6 +226,23 @@
                     <form action="{{ route('admin.settings.save') }}" method="POST" class="relative z-10">
                         @csrf
                         <div>
+                            <!-- Financial Settings -->
+                            <div class="mb-12">
+                                <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wide mb-8 border-b border-theme-border pb-4">Financial & Fine Regulations</h3>
+                                <div class="max-w-md">
+                                    <label class="block text-sm font-bold text-theme-text-primary mb-3">Default Fine Amount (NPR per day late)</label>
+                                    <div class="relative group/input">
+                                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                            <span class="text-theme-text-muted font-bold text-sm">NPR</span>
+                                        </div>
+                                        <input type="number" name="default_fine_per_day" 
+                                               value="{{ \App\Models\PlatformSetting::get('default_fine_per_day', 15) }}"
+                                               class="w-full bg-theme-bg border border-theme-border rounded-xl pl-14 pr-4 py-4 text-theme-text-primary font-bold focus:ring-amber focus:border-amber transition shadow-sm group-hover/input:border-amber/50">
+                                    </div>
+                                    <p class="mt-3 text-[11px] text-theme-text-muted font-medium italic">This amount will be used to calculate fines for all late book returns automatically.</p>
+                                </div>
+                            </div>
+
                             <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wide mb-8 border-b border-theme-border pb-4">Admin Dashboard Notification Rules</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                                 @php

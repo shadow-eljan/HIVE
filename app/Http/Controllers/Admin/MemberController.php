@@ -251,6 +251,10 @@ class MemberController extends Controller
             \App\Models\PlatformSetting::set('admin_notification_visibility', $request->input('admin_notification_visibility'));
         }
 
+        if ($request->has('default_fine_per_day')) {
+            \App\Models\PlatformSetting::set('default_fine_per_day', (int) $request->input('default_fine_per_day'));
+        }
+
         return back()->with('success', 'Platform settings updated successfully.');
     }
 }

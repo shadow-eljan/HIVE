@@ -205,17 +205,21 @@ class BookingApprovalController extends Controller
         return view('admin.returns', compact('bookings'));
     }
 
-    public function confirmReturn(Booking $booking)
+    public function confirmReturn(Booking $booking, Request $request)
     {
         if ($booking->status !== 'out') {
             return back()->with('error', 'Only assets marked as OUT can be returned.');
         }
 
-        $fine = $booking->calculateFine();
+        $isPardoned = $request->has('is_pardoned');
+        $fineAmount = $isPardoned ? 0 : ($request->input('fine_amount') ?? $booking->calculateFine());
+        $pardonReason = $request->input('pardon_reason');
         
         $booking->update([
             'status' => 'completed',
-            'fine_amount' => $fine
+            'fine_amount' => $fineAmount,
+            'is_pardoned' => $isPardoned,
+            'pardon_reason' => $pardonReason
         ]);
 
         // Increment stock back (Physical only)
@@ -227,8 +231,10 @@ class BookingApprovalController extends Controller
         }
 
         $msg = 'Return confirmed successfully.';
-        if ($fine > 0) {
-            $msg .= " Fine recorded: NPR $fine.";
+        if ($isPardoned) {
+            $msg .= " Fine pardoned.";
+        } elseif ($fineAmount > 0) {
+            $msg .= " Fine recorded: NPR $fineAmount.";
         }
 
         if (request()->ajax()) {

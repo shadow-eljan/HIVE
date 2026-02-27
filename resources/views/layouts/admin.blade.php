@@ -173,6 +173,7 @@
     </div>
     @stack('scripts')
     @include('components.confirm-modal')
+    @include('components.return-modal')
     @include('components.toast')
 </body>
 </html>
