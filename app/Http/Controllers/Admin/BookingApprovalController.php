@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\BookingStatusMail;
 
@@ -18,7 +19,7 @@ class BookingApprovalController extends Controller
             $search = $request->search;
             $query->whereHas('user', function ($q) use ($search) {
                 $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('id', 'like', '%' . $search . '%');
+                    ->orWhere('id', 'like', '%' . $search . '%');
             });
         }
 
@@ -50,11 +51,11 @@ class BookingApprovalController extends Controller
         // If it's a book
         if ($booking->bookable_type === \App\Models\Book::class) {
             $book = $booking->bookable;
-            
+
             // Virtual books go straight to 'out' (instant access)
             if ($book && $book->type === 'Virtual') {
                 $booking->update(['status' => 'out']);
-                
+
                 if ($booking->user->email_notifications) {
                     Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
                 }
@@ -65,19 +66,22 @@ class BookingApprovalController extends Controller
 
                 return back()->with('success', 'Digital asset request approved. Member now has access.');
             }
-            
-            // Physical books move to handover_pending
-            $booking->update(['status' => 'handover_pending']);
-            
+
+            // Physical books: move to handover_pending and set 2-day pickup deadline
+            $booking->update([
+                'status' => 'handover_pending',
+                'expires_at' => now()->addDays(2),
+            ]);
+
             if ($booking->user->email_notifications) {
                 Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
             }
 
             if (request()->ajax()) {
-                return response()->json(['status' => 'success', 'message' => 'Book request approved. Awaiting physical handover.']);
+                return response()->json(['status' => 'success', 'message' => 'Book request approved. Member has 2 days to collect.']);
             }
 
-            return back()->with('success', 'Book request approved. Awaiting physical handover.');
+            return back()->with('success', 'Book request approved. Member has 2 days to collect.');
         }
 
         $booking->update(['status' => 'approved']);
@@ -88,7 +92,7 @@ class BookingApprovalController extends Controller
 
         \App\Models\ActivityLog::log('booking_approval', 'Booking request approved', [
             'booking_id' => $booking->id,
-            'member_name' => $booking->user->name
+            'member_name' => $booking->user->name,
         ]);
 
         if (request()->ajax()) {
@@ -98,38 +102,109 @@ class BookingApprovalController extends Controller
         return back()->with('success', 'Booking approved successfully.');
     }
 
-    public function handover(Booking $booking)
+    /**
+     * HANDOVER — called via AJAX with scanned ISBN.
+     * Validates barcode, expiry, and stock before handing over.
+     */
+    public function handover(Request $request, Booking $booking)
     {
-        // Stage 2: Physical checkout
-        
-        // If it's a book, decrement stock (Physical only)
-        if ($booking->bookable_type === \App\Models\Book::class) {
-            $book = $booking->bookable;
-            if ($book && $book->type === 'Physical') {
-                if ($book->stock > 0) {
-                    $book->decrement('stock');
-                } else {
-                    return back()->with('error', 'Cannot handover: Physical book is out of stock.');
-                }
-            }
+        $request->validate([
+            'scanned_isbn' => ['required', 'string'],
+        ]);
+
+        // 1. Must be in handover_pending state
+        if ($booking->status !== 'handover_pending') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Booking is not awaiting handover. Current status: ' . $booking->status,
+            ], 422);
         }
 
-        $booking->update(['status' => 'out']);
+        // 2. Check pickup deadline (expires_at)
+        if ($booking->expires_at && now()->gt($booking->expires_at)) {
+            // Auto-cancel the expired booking
+            $booking->update(['status' => 'expired']);
+
+            \App\Models\ActivityLog::log('booking_expired', 'Booking auto-expired: user did not collect in time', [
+                'booking_id' => $booking->id,
+                'member_name' => $booking->user->name,
+                'expired_at' => now()->toDateTimeString(),
+            ]);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Reservation has expired — the user did not collect within 2 days. Booking has been auto-cancelled.',
+            ], 422);
+        }
+
+        // 3. Must be a physical book booking
+        if ($booking->bookable_type !== \App\Models\Book::class) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Barcode scan is only valid for physical book handovers.',
+            ], 422);
+        }
+
+        $book = $booking->bookable;
+
+        if (!$book) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'The booked resource no longer exists.',
+            ], 422);
+        }
+
+        // 4. ISBN must match
+        $scannedIsbn = trim($request->scanned_isbn);
+        $expectedIsbn = trim($book->isbn ?? '');
+
+        if ($scannedIsbn !== $expectedIsbn) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Barcode mismatch! Scanned: {$scannedIsbn} — Expected: {$expectedIsbn}. Please scan the correct book.",
+            ], 422);
+        }
+
+        // 5. Atomically check stock and decrement (prevents race conditions / double scan)
+        $decremented = DB::transaction(function () use ($book, $booking) {
+            // Re-fetch with lock to prevent concurrent handovers draining stock
+            $freshBook = \App\Models\Book::lockForUpdate()->find($book->id);
+
+            $activeOut = $freshBook->bookings()->where('status', 'out')->count();
+            if (!$freshBook || ($freshBook->stock - $activeOut) <= 0) {
+                return false;
+            }
+
+            $booking->update([
+                'status' => 'out',
+                'handed_over_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$decremented) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Cannot complete handover: this book is out of stock.',
+            ], 422);
+        }
 
         if ($booking->user->email_notifications) {
             Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'handover'));
         }
 
-        \App\Models\ActivityLog::log('booking_handover', 'Resource handed over to member', [
+        \App\Models\ActivityLog::log('booking_handover', 'Physical book handed over after barcode scan', [
             'booking_id' => $booking->id,
-            'member_name' => $booking->user->name
+            'member_name' => $booking->user->name,
+            'scanned_isbn' => $scannedIsbn,
+            'handed_over_at' => now()->toDateTimeString(),
         ]);
-        
-        if (request()->ajax()) {
-            return response()->json(['status' => 'success', 'message' => 'Handover confirmed. Status updated to: OUT']);
-        }
 
-        return back()->with('success', 'Handover confirmed. Status updated to: OUT');
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Handover confirmed! Book marked as OUT.',
+        ]);
     }
 
     public function reject(Booking $booking)
@@ -142,7 +217,7 @@ class BookingApprovalController extends Controller
 
         \App\Models\ActivityLog::log('booking_rejection', 'Booking request rejected', [
             'booking_id' => $booking->id,
-            'member_name' => $booking->user->name
+            'member_name' => $booking->user->name,
         ]);
 
         if (request()->ajax()) {
@@ -158,16 +233,16 @@ class BookingApprovalController extends Controller
         $filename = "hms_booking_history_" . date('Ymd_His') . ".csv";
 
         $headers = [
-            "Content-type"        => "text/csv",
+            "Content-type" => "text/csv",
             "Content-Disposition" => "attachment; filename=$filename",
-            "Pragma"              => "no-cache",
-            "Cache-Control"       => "must-revalidate, post-check=0, pre-check=0",
-            "Expires"             => "0"
+            "Pragma" => "no-cache",
+            "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
+            "Expires" => "0",
         ];
 
-        $columns = ['ID', 'User', 'Assets', 'Status', 'Start Time', 'End Time', 'Requested At'];
+        $columns = ['ID', 'User', 'Assets', 'Status', 'Start Time', 'End Time', 'Handed Over At', 'Returned At', 'Requested At'];
 
-        $callback = function() use($bookings, $columns) {
+        $callback = function () use ($bookings, $columns) {
             $file = fopen('php://output', 'w');
             fputcsv($file, $columns);
 
@@ -185,6 +260,8 @@ class BookingApprovalController extends Controller
                     $booking->status,
                     $booking->start_time,
                     $booking->end_time,
+                    $booking->handed_over_at,
+                    $booking->returned_at,
                     $booking->created_at,
                 ]);
             }
@@ -205,43 +282,85 @@ class BookingApprovalController extends Controller
         return view('admin.returns', compact('bookings'));
     }
 
-    public function confirmReturn(Booking $booking, Request $request)
+    /**
+     * RETURN — called via AJAX with scanned ISBN.
+     * Validates barcode before accepting the return and restoring stock.
+     */
+    public function confirmReturn(Request $request, Booking $booking)
     {
-        if ($booking->status !== 'out') {
-            return back()->with('error', 'Only assets marked as OUT can be returned.');
-        }
-
-        $isPardoned = $request->has('is_pardoned');
-        $fineAmount = $isPardoned ? 0 : ($request->input('fine_amount') ?? $booking->calculateFine());
-        $pardonReason = $request->input('pardon_reason');
-        
-        $booking->update([
-            'status' => 'completed',
-            'fine_amount' => $fineAmount,
-            'is_pardoned' => $isPardoned,
-            'pardon_reason' => $pardonReason
+        $request->validate([
+            'scanned_isbn' => ['required', 'string'],
         ]);
 
-        // Increment stock back (Physical only)
-        if ($booking->bookable_type === \App\Models\Book::class) {
-            $book = $booking->bookable;
-            if ($book && $book->type === 'Physical') {
-                $book->increment('stock');
-            }
+        // 1. Must be in 'out' state
+        if ($booking->status !== 'out') {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Only books currently checked OUT can be returned. Current status: ' . $booking->status,
+            ], 422);
         }
 
-        $msg = 'Return confirmed successfully.';
-        if ($isPardoned) {
-            $msg .= " Fine pardoned.";
-        } elseif ($fineAmount > 0) {
-            $msg .= " Fine recorded: NPR $fineAmount.";
+        // 2. Guard against double-scan
+        if ($booking->returned_at !== null) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'This book has already been returned.',
+            ], 422);
         }
 
-        if (request()->ajax()) {
-            return response()->json(['status' => 'success', 'message' => $msg]);
+        // 3. Must be a physical book
+        if ($booking->bookable_type !== \App\Models\Book::class) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Barcode scan is only valid for physical book returns.',
+            ], 422);
         }
 
-        return back()->with('success', $msg);
+        $book = $booking->bookable;
+
+        if (!$book) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'The booked resource no longer exists.',
+            ], 422);
+        }
+
+        // 4. ISBN must match
+        $scannedIsbn = trim($request->scanned_isbn);
+        $expectedIsbn = trim($book->isbn ?? '');
+
+        if ($scannedIsbn !== $expectedIsbn) {
+            return response()->json([
+                'status' => 'error',
+                'message' => "Barcode mismatch! Scanned: {$scannedIsbn} — Expected: {$expectedIsbn}. Please scan the correct book.",
+            ], 422);
+        }
+
+        // 5. Calculate fine, increment stock, update status — all in a transaction
+        $fine = $booking->calculateFine();
+
+        DB::transaction(function () use ($booking, $book, $fine) {
+            $booking->update([
+                'status' => 'returned',
+                'returned_at' => now(),
+                'fine_amount' => $fine,
+            ]);
+        });
+
+        \App\Models\ActivityLog::log('booking_returned', 'Physical book returned after barcode scan', [
+            'booking_id' => $booking->id,
+            'member_name' => $booking->user->name,
+            'scanned_isbn' => $scannedIsbn,
+            'returned_at' => now()->toDateTimeString(),
+            'fine_amount' => $fine,
+        ]);
+
+        $msg = 'Return confirmed! Book stock restored.';
+        if ($fine > 0) {
+            $msg .= " Late return fine recorded: NPR {$fine}.";
+        }
+
+        return response()->json(['status' => 'success', 'message' => $msg]);
     }
 
     public function approveExtension(Booking $booking)
@@ -255,12 +374,12 @@ class BookingApprovalController extends Controller
 
         $booking->update([
             'end_time' => $newEndTime,
-            'extension_status' => 'approved'
+            'extension_status' => 'approved',
         ]);
 
         \App\Models\ActivityLog::log('extension_approved', 'Book extension approved for ' . $booking->user->name, [
             'booking_id' => $booking->id,
-            'new_due_date' => $newEndTime->toDateString()
+            'new_due_date' => $newEndTime->toDateString(),
         ]);
 
         if (request()->ajax()) {
@@ -277,7 +396,7 @@ class BookingApprovalController extends Controller
         }
 
         $booking->update([
-            'extension_status' => 'rejected'
+            'extension_status' => 'rejected',
         ]);
 
         if (request()->ajax()) {
@@ -287,4 +406,3 @@ class BookingApprovalController extends Controller
         return back()->with('success', 'Extension request rejected.');
     }
 }
-
