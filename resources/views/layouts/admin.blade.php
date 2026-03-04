@@ -1,17 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin - HMS Platform')</title>
     {{-- Google Fonts ──────────────────────────────────────────────
-         DM Sans → primary body font
-         Cormorant Garamond → display/heading font
-         Playfair Display → serif accent font --}}
+    DM Sans → primary body font
+    Cormorant Garamond → display/heading font
+    Playfair Display → serif accent font --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -55,7 +59,10 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     @vite(['resources/js/app.js'])
     <style>
-        [x-cloak] { display: none !important; }
+        [x-cloak] {
+            display: none !important;
+        }
+
         :root {
             --bg: #FFFEF9;
             --surface: #FFFFFF;
@@ -67,17 +74,21 @@
             --accent-dark: #F59E0B;
             --accent-gradient: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
         }
-        html { font-size: 90%; }
-        body { 
-            font-family: 'DM Sans', sans-serif; 
+
+        html {
+            font-size: 90%;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
             background-color: var(--bg);
             color: var(--text-primary);
         }
     </style>
     <script>
-        window.submitAjax = function(config) {
+        window.submitAjax = function (config) {
             const { url, method = 'POST', data = null, onSuccess = null, onError = null, confirmText = null, confirmType = 'warning' } = config;
-            
+
             const execute = () => {
                 let body = data;
                 if (data && !(data instanceof FormData)) {
@@ -94,30 +105,30 @@
                     },
                     body: body
                 })
-                .then(async response => {
-                    const result = await response.json();
-                    if (!response.ok) {
-                        // Handle validation errors or server errors
-                        let message = result.message || 'Something went wrong';
-                        if (result.errors) {
-                            message = Object.values(result.errors).flat().join(' ');
+                    .then(async response => {
+                        const result = await response.json();
+                        if (!response.ok) {
+                            // Handle validation errors or server errors
+                            let message = result.message || 'Something went wrong';
+                            if (result.errors) {
+                                message = Object.values(result.errors).flat().join(' ');
+                            }
+                            throw new Error(message);
                         }
-                        throw new Error(message);
-                    }
-                    return result;
-                })
-                .then(result => {
-                    window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: result.message || 'Success!', type: 'success' } 
-                    }));
-                    if (onSuccess) onSuccess(result);
-                })
-                .catch(err => {
-                    window.dispatchEvent(new CustomEvent('notify', { 
-                        detail: { message: err.message || 'Something went wrong', type: 'error' } 
-                    }));
-                    if (onError) onError(err);
-                });
+                        return result;
+                    })
+                    .then(result => {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: { message: result.message || 'Success!', type: 'success' }
+                        }));
+                        if (onSuccess) onSuccess(result);
+                    })
+                    .catch(err => {
+                        window.dispatchEvent(new CustomEvent('notify', {
+                            detail: { message: err.message || 'Something went wrong', type: 'error' }
+                        }));
+                        if (onError) onError(err);
+                    });
             };
 
             if (confirmText) {
@@ -138,9 +149,11 @@
         .no-transition * {
             transition: none !important;
         }
+
         html.sidebar-closed aside {
             width: 5rem !important;
         }
+
         html.sidebar-closed aside .md\:flex {
             display: none !important;
         }
@@ -151,20 +164,20 @@
         }
     </script>
 </head>
-<body class="bg-theme-bg overflow-hidden font-body no-transition" 
-      x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" 
-      x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value)); $el.classList.remove('no-transition'); document.documentElement.classList.remove('sidebar-closed')"
-      @toggle-sidebar.window="expanded = !expanded"
->
+
+<body class="bg-theme-bg overflow-hidden font-body no-transition"
+    x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }"
+    x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value)); $el.classList.remove('no-transition'); document.documentElement.classList.remove('sidebar-closed')"
+    @toggle-sidebar.window="expanded = !expanded">
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
         @include('components.sidebar-admin')
-        
+
         {{-- Main Area --}}
         <div class="flex-1 flex flex-col min-w-0 relative">
             {{-- Navbar --}}
             @include('components.navbar')
-            
+
             {{-- Content area --}}
             <main class="flex-1 overflow-y-auto relative z-10 transition-all duration-300">
                 @yield('content')
@@ -176,4 +189,5 @@
     @include('components.return-modal')
     @include('components.toast')
 </body>
+
 </html>

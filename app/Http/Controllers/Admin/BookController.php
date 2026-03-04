@@ -90,12 +90,18 @@ class BookController extends Controller
 
     public function index()
     {
-        $books = Book::withCount(['bookings as active_bookings_count' => function ($query) {
-            $query->whereIn('status', ['approved', 'out', 'handover_pending']);
-        }])->paginate(10);
+        $books = Book::withCount([
+            'bookings as active_bookings_count' => function ($query) {
+                $query->where('status', 'out');
+            },
+            'bookings as total_bookings_count' => function ($query) {
+                $query->whereIn('status', ['pending', 'approved', 'handover_pending', 'out']);
+            }
+        ])->paginate(10);
 
         foreach ($books as $book) {
             $book->remaining_stock = max(0, $book->stock - $book->active_bookings_count);
+            $book->number_of_bookings = $book->total_bookings_count;
         }
 
         return view('admin.books', compact('books'));

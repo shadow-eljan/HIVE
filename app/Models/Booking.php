@@ -21,11 +21,17 @@ class Booking extends Model
         'extension_status',
         'pardon_reason',
         'is_pardoned',
+        'expires_at',
+        'handed_over_at',
+        'returned_at',
     ];
 
     protected $casts = [
         'start_time' => 'datetime',
         'end_time' => 'datetime',
+        'expires_at' => 'datetime',
+        'handed_over_at' => 'datetime',
+        'returned_at' => 'datetime',
     ];
 
     public function calculateFine(): int
