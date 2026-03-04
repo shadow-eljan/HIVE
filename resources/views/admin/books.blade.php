@@ -6,9 +6,9 @@
     <div class="flex flex-col h-full bg-theme-bg overflow-hidden relative" x-data="createBookManager()">
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
-                                                    background-repeat: repeat; 
-                                                    background-size: 750px; 
-                                                    opacity: 0.085;"></div>
+                                                        background-repeat: repeat; 
+                                                        background-size: 750px; 
+                                                        opacity: 0.085;"></div>
 
         <div
             class="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
@@ -151,7 +151,7 @@
                                             <div class="flex flex-col gap-1.5">
                                                 <span
                                                     class="inline-flex items-center px-3 py-1 text-[10px] font-bold rounded-full w-fit tracking-wider
-                                                                                                                {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
+                                                                                                                        {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
                                                     <span
                                                         class="w-1.5 h-1.5 rounded-full bg-current mr-2 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
                                                     {{ $isAvailable ? 'AVAILABLE' : 'OUT OF STOCK' }}
@@ -160,6 +160,10 @@
                                                     <div
                                                         class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
                                                         {{ $remainingStock }}/{{ $book->stock ?? 1 }} IN STOCK
+                                                    </div>
+                                                    <div
+                                                        class="text-[10px] font-bold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
+                                                        {{ $book->number_of_bookings }}/{{ $book->stock ?? 1 }} BOOKINGS
                                                     </div>
                                                 @else
                                                     <div class="text-[10px] font-bold text-amber uppercase tracking-widest">
@@ -667,8 +671,8 @@
                                                     <span
                                                         class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border"
                                                         :class="selectedBook.type === 'Virtual'
-                                                                            ? 'bg-amber/10 text-amber border-amber/20'
-                                                                            : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
+                                                                                ? 'bg-amber/10 text-amber border-amber/20'
+                                                                                : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
                                                         x-text="selectedBook.type"></span>
                                                 </div>
 
