@@ -1,9 +1,0 @@
-/* Base styles - Tailwind is loaded via CDN in Blade templates */
-
-html {
-    font-size: 81%;
-}
-
-body {
-    font-family: 'Inter', sans-serif;
-}
