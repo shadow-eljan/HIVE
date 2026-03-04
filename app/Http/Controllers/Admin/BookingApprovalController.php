@@ -237,7 +237,7 @@ class BookingApprovalController extends Controller
             "Content-Disposition" => "attachment; filename=$filename",
             "Pragma" => "no-cache",
             "Cache-Control" => "must-revalidate, post-check=0, pre-check=0",
-            "Expires" => "0",
+            "Expires" => "0"
         ];
 
         $columns = ['ID', 'User', 'Assets', 'Status', 'Start Time', 'End Time', 'Handed Over At', 'Returned At', 'Requested At'];
@@ -336,10 +336,10 @@ class BookingApprovalController extends Controller
             ], 422);
         }
 
-        // 5. Calculate fine, increment stock, update status — all in a transaction
+        // 5. Calculate fine, update status — all in a transaction
         $fine = $booking->calculateFine();
 
-        DB::transaction(function () use ($booking, $book, $fine) {
+        DB::transaction(function () use ($booking, $fine) {
             $booking->update([
                 'status' => 'returned',
                 'returned_at' => now(),

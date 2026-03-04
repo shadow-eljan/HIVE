@@ -6,9 +6,9 @@
     <div class="flex flex-col h-full bg-theme-bg overflow-hidden relative" x-data="createBookManager()">
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
-                                                        background-repeat: repeat; 
-                                                        background-size: 750px; 
-                                                        opacity: 0.085;"></div>
+                                                            background-repeat: repeat; 
+                                                            background-size: 750px; 
+                                                            opacity: 0.085;"></div>
 
         <div
             class="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
@@ -151,7 +151,7 @@
                                             <div class="flex flex-col gap-1.5">
                                                 <span
                                                     class="inline-flex items-center px-3 py-1 text-[10px] font-bold rounded-full w-fit tracking-wider
-                                                                                                                        {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
+                                                                                                                                {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
                                                     <span
                                                         class="w-1.5 h-1.5 rounded-full bg-current mr-2 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
                                                     {{ $isAvailable ? 'AVAILABLE' : 'OUT OF STOCK' }}
@@ -417,7 +417,7 @@
                 </div>
             </div>
 
-            <!-- Smart Catalog Modal — Redesigned -->
+            <!-- Smart Catalog Modal � Redesigned -->
             <div x-show="smartCatalogModal"
                 class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-md" x-cloak
                 @click.self="closeSmartCatalog()">
@@ -496,7 +496,7 @@
                                     </div>
                                 </div>
                                 <p class="text-[10px] text-theme-text-muted/50 font-medium mt-2 ml-1">Point your barcode gun
-                                    here and scan — it auto-submits.</p>
+                                    here and scan � it auto-submits.</p>
                             </div>
 
                             <!-- Divider -->
@@ -601,9 +601,9 @@
                             <template x-if="selectedBook.title">
                                 <div class="flex-1 flex flex-col overflow-hidden">
 
-                                    <!-- ═══════════════════════════════════════════ -->
+                                    <!-- G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G�� -->
                                     <!-- STATE A: BOOK ALREADY IN INVENTORY         -->
-                                    <!-- ═══════════════════════════════════════════ -->
+                                    <!-- G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G�� -->
                                     <template x-if="bookExists">
                                         <div class="flex-1 flex flex-col overflow-hidden">
                                             <!-- In-DB Banner -->
@@ -671,8 +671,8 @@
                                                     <span
                                                         class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border"
                                                         :class="selectedBook.type === 'Virtual'
-                                                                                ? 'bg-amber/10 text-amber border-amber/20'
-                                                                                : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
+                                                                                    ? 'bg-amber/10 text-amber border-amber/20'
+                                                                                    : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
                                                         x-text="selectedBook.type"></span>
                                                 </div>
 
@@ -737,15 +737,15 @@
                                                 </button>
                                                 <button @click="resetScan()"
                                                     class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl text-[9px] font-black uppercase tracking-widest hover:text-theme-text-primary hover:border-theme-text-muted/30 transition">
-                                                    ↩ Scan Another Book
+                                                    Scan Another Book
                                                 </button>
                                             </div>
                                         </div>
                                     </template>
 
-                                    <!-- ═══════════════════════════════════════════ -->
-                                    <!-- STATE B: NEW BOOK — NOT IN INVENTORY       -->
-                                    <!-- ═══════════════════════════════════════════ -->
+                                    <!-- G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G�� -->
+                                    <!-- STATE B: NEW BOOK � NOT IN INVENTORY       -->
+                                    <!-- G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G�� -->
                                     <template x-if="!bookExists">
                                         <div class="flex-1 flex flex-col overflow-hidden">
                                             <!-- New Book Banner -->
@@ -762,7 +762,7 @@
                                                 <div>
                                                     <p
                                                         class="text-[10px] font-black text-green-600 uppercase tracking-widest leading-none">
-                                                        Book Found — Not in Inventory</p>
+                                                        Book Found � Not in Inventory</p>
                                                     <p class="text-[10px] text-green-600/60 font-medium mt-0.5">Ready to be
                                                         added to your library.</p>
                                                 </div>
@@ -814,21 +814,21 @@
                                                         class="text-[9px] font-black text-theme-text-muted/50 uppercase tracking-widest mb-1">
                                                         Published</p>
                                                     <p class="text-xs font-bold text-theme-text-primary"
-                                                        x-text="selectedBook.publish_date || '—'"></p>
+                                                        x-text="selectedBook.publish_date || '�'"></p>
                                                 </div>
                                                 <div class="px-4 py-3 text-center">
                                                     <p
                                                         class="text-[9px] font-black text-theme-text-muted/50 uppercase tracking-widest mb-1">
                                                         Pages</p>
                                                     <p class="text-xs font-bold text-theme-text-primary"
-                                                        x-text="selectedBook.pages ? selectedBook.pages + 'pp' : '—'"></p>
+                                                        x-text="selectedBook.pages ? selectedBook.pages + 'pp' : '�'"></p>
                                                 </div>
                                                 <div class="px-4 py-3 text-center">
                                                     <p
                                                         class="text-[9px] font-black text-theme-text-muted/50 uppercase tracking-widest mb-1">
                                                         Publisher</p>
                                                     <p class="text-xs font-bold text-theme-text-primary truncate"
-                                                        x-text="selectedBook.publisher || '—'"></p>
+                                                        x-text="selectedBook.publisher || '�'"></p>
                                                 </div>
                                             </div>
 
@@ -841,7 +841,7 @@
                                                     x-text="selectedBook.description"></p>
                                             </div>
 
-                                            <!-- ★ CREATE ACTIONS -->
+                                            <!-- G�� CREATE ACTIONS -->
                                             <div
                                                 class="px-6 py-5 border-t border-theme-border bg-theme-bg/30 space-y-3 mt-auto">
                                                 <p
@@ -873,7 +873,7 @@
                                                 </div>
                                                 <button @click="resetScan()"
                                                     class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl text-[9px] font-black uppercase tracking-widest hover:text-theme-text-primary hover:border-theme-text-muted/30 transition">
-                                                    ↩ Scan Another Book
+                                                    G� Scan Another Book
                                                 </button>
                                             </div>
                                         </div>

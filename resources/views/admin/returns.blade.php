@@ -6,9 +6,9 @@
     <div class="flex flex-col h-full bg-theme-bg overflow-hidden relative">
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
-                    background-repeat: repeat; 
-                    background-size: 750px; 
-                    opacity: 0.085;"></div>
+                        background-repeat: repeat; 
+                        background-size: 750px; 
+                        opacity: 0.085;"></div>
 
         <div
             class="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
@@ -53,7 +53,8 @@
                                         x-transition:leave-end="opacity-0 scale-95">
                                         <td class="px-8 py-6">
                                             <div class="font-bold text-theme-text-primary text-lg leading-tight">
-                                                {{ $booking->user->name }}</div>
+                                                {{ $booking->user->name }}
+                                            </div>
                                             <div
                                                 class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1">
                                                 UID: {{ $booking->user->id }}</div>
@@ -63,10 +64,12 @@
                                                 {{ $booking->bookable->title ?? 'DELETED BOOK' }}
                                             </div>
                                             <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1">
-                                                {{ $booking->bookable->author ?? 'Unknown Author' }}</div>
+                                                {{ $booking->bookable->author ?? 'Unknown Author' }}
+                                            </div>
                                             @if($booking->bookable?->isbn)
                                                 <div class="text-[10px] font-mono text-theme-text-muted mt-0.5">ISBN:
-                                                    {{ $booking->bookable->isbn }}</div>
+                                                    {{ $booking->bookable->isbn }}
+                                                </div>
                                             @endif
                                         </td>
                                         <td class="px-8 py-6">
@@ -117,9 +120,9 @@
                                                 class="flex justify-end gap-3 translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                                     <button type="button" @click="window.submitAjax({
-                                                                    url: '{{ route('admin.extension.approve', $booking) }}',
-                                                                    onSuccess: (res) => { removed = true; }
-                                                                })" title="Approve Extension"
+                                                                                url: '{{ route('admin.extension.approve', $booking) }}',
+                                                                                onSuccess: (res) => { removed = true; }
+                                                                            })" title="Approve Extension"
                                                         class="p-3 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-white transition shadow-sm active:scale-95">
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -127,9 +130,9 @@
                                                         </svg>
                                                     </button>
                                                     <button type="button" @click="window.submitAjax({
-                                                                    url: '{{ route('admin.extension.reject', $booking) }}',
-                                                                    onSuccess: () => removed = true
-                                                                })" title="Reject Extension"
+                                                                                url: '{{ route('admin.extension.reject', $booking) }}',
+                                                                                onSuccess: () => removed = true
+                                                                            })" title="Reject Extension"
                                                         class="p-3 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm active:scale-95">
                                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -140,13 +143,13 @@
 
                                                 {{-- Scan-to-return button --}}
                                                 <button type="button" onclick="openReturnModal({
-                                                            bookingId: {{ $booking->id }},
-                                                            userName: '{{ addslashes($booking->user->name) }}',
-                                                            bookTitle: '{{ addslashes($booking->bookable?->title ?? 'Unknown') }}',
-                                                            expectedIsbn: '{{ $booking->bookable?->isbn ?? '' }}',
-                                                            fine: {{ $booking->calculateFine() }},
-                                                            returnUrl: '{{ route('admin.bookings.return', $booking) }}'
-                                                        })"
+                                                                    bookingId: {{ $booking->id }},
+                                                                    userName: '{{ addslashes($booking->user->name) }}',
+                                                                    bookTitle: '{{ addslashes($booking->bookable?->title ?? 'Unknown') }}',
+                                                                    expectedIsbn: '{{ $booking->bookable?->isbn ?? '' }}',
+                                                                    fine: {{ $booking->calculateFine() }},
+                                                                    returnUrl: '{{ route('admin.bookings.return', $booking) }}'
+                                                                })"
                                                     class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -186,9 +189,11 @@
         </div>
     </div>
 
-    {{-- ═══════════════════════════════════════════════════════════════════
-    BARCODE SCAN MODAL — Return
-    ════════════════════════════════════════════════════════════════════ --}}
+    {{--
+    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    BARCODE SCAN MODAL � Return
+    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    --}}
     <div id="returnModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
         aria-labelledby="returnModalTitle">
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeReturnModal()"></div>
@@ -222,11 +227,11 @@
                         </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div id="rm-book-title" class="font-bold text-theme-text-primary text-sm truncate">—</div>
+                        <div id="rm-book-title" class="font-bold text-theme-text-primary text-sm truncate">�</div>
                         <div class="text-[11px] font-semibold text-theme-text-muted mt-0.5">Member: <span
-                                id="rm-user-name">—</span></div>
+                                id="rm-user-name">�</span></div>
                         <div class="text-[11px] font-mono text-theme-text-muted mt-0.5">Expected ISBN: <span
-                                id="rm-expected-isbn" class="font-bold text-theme-text-primary">—</span></div>
+                                id="rm-expected-isbn" class="font-bold text-theme-text-primary">�</span></div>
                         <div id="rm-fine-badge" class="hidden mt-1.5"></div>
                     </div>
                 </div>
@@ -369,7 +374,7 @@
                     btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l3 3L22 4"></path></svg> Confirm Return';
                 }
             } catch (err) {
-                showReturnFeedback('error', 'Network error — please try again.');
+                showReturnFeedback('error', 'Network error � please try again.');
                 btn.disabled = false;
                 btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 11l3 3L22 4"></path></svg> Confirm Return';
             }

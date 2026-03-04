@@ -6,9 +6,9 @@
     <div class="p-6 lg:p-10 w-full relative">
         {{-- Hexagon Pattern Overlay --}}
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
-                    background-repeat: repeat; 
-                    background-size: 750px; 
-                    opacity: 0.085;"></div>
+                        background-repeat: repeat; 
+                        background-size: 750px; 
+                        opacity: 0.085;"></div>
 
         <div class="max-w-7xl mx-auto relative z-10">
             <div class="flex justify-between items-end mb-10">
@@ -143,7 +143,8 @@
                                     <td class="px-8 py-6">
                                         <div
                                             class="font-bold text-theme-text-primary transition-colors group-hover:text-amber text-lg leading-tight">
-                                            {{ $booking->user->name }}</div>
+                                            {{ $booking->user->name }}
+                                        </div>
                                         <div
                                             class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">
                                             UID: {{ $booking->user->id }}</div>
@@ -187,7 +188,7 @@
                                                 {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }}
                                                 DAYS
                                                 @if($booking->expires_at && $booking->status === 'handover_pending')
-                                                    <span class="text-amber ml-1">· Collect by
+                                                    <span class="text-amber ml-1">-+ Collect by
                                                         {{ $booking->expires_at->format('M d, H:i') }}</span>
                                                 @endif
                                             @else
@@ -217,9 +218,9 @@
                                             class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
                                             @if($booking->status === 'pending')
                                                 <button type="button" @click="window.submitAjax({
-                                                                url: '{{ route('admin.bookings.approve', $booking) }}',
-                                                                onSuccess: () => setTimeout(() => window.location.reload(), 1000)
-                                                            })" title="Approve Request"
+                                                                            url: '{{ route('admin.bookings.approve', $booking) }}',
+                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                        })" title="Approve Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -227,11 +228,11 @@
                                                     </svg>
                                                 </button>
                                                 <button type="button" @click="window.submitAjax({
-                                                                url: '{{ route('admin.bookings.reject', $booking) }}',
-                                                                onSuccess: () => setTimeout(() => window.location.reload(), 1000),
-                                                                confirmText: 'Are you sure you want to reject this booking?',
-                                                                confirmType: 'danger'
-                                                            })" title="Reject Request"
+                                                                            url: '{{ route('admin.bookings.reject', $booking) }}',
+                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000),
+                                                                            confirmText: 'Are you sure you want to reject this booking?',
+                                                                            confirmType: 'danger'
+                                                                        })" title="Reject Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-crimson text-white rounded-xl hover:bg-red-700 transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -242,12 +243,12 @@
                                             @elseif($booking->status === 'handover_pending')
                                                 {{-- Open the barcode scan modal for physical handover --}}
                                                 <button type="button" onclick="openHandoverModal({
-                                                                bookingId: {{ $booking->id }},
-                                                                userName: '{{ addslashes($booking->user->name) }}',
-                                                                bookTitle: '{{ addslashes($booking->bookable->title ?? 'Unknown') }}',
-                                                                expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
-                                                                handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
-                                                            })"
+                                                                            bookingId: {{ $booking->id }},
+                                                                            userName: '{{ addslashes($booking->user->name) }}',
+                                                                            bookTitle: '{{ addslashes($booking->bookable->title ?? 'Unknown') }}',
+                                                                            expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
+                                                                            handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
+                                                                        })"
                                                     class="px-6 py-3 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-full hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all duration-300 shadow-btn-primary active:scale-95 tracking-widest whitespace-nowrap inline-flex items-center gap-2">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -259,9 +260,9 @@
 
                                             @elseif($booking->extension_requested && $booking->extension_status === 'pending')
                                                 <button type="button" @click="window.submitAjax({
-                                                                url: '{{ route('admin.extension.approve', $booking) }}',
-                                                                onSuccess: () => setTimeout(() => window.location.reload(), 1000)
-                                                            })" title="Approve Extension"
+                                                                            url: '{{ route('admin.extension.approve', $booking) }}',
+                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                        })" title="Approve Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-amber text-charcoal rounded-xl hover:bg-amber-dark transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -269,9 +270,9 @@
                                                     </svg>
                                                 </button>
                                                 <button type="button" @click="window.submitAjax({
-                                                                url: '{{ route('admin.extension.reject', $booking) }}',
-                                                                onSuccess: () => setTimeout(() => window.location.reload(), 1000)
-                                                            })" title="Reject Extension"
+                                                                            url: '{{ route('admin.extension.reject', $booking) }}',
+                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                        })" title="Reject Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl hover:bg-gray-100 transition shadow-sm active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -293,9 +294,11 @@
         </div>
     </div>
 
-    {{-- ═══════════════════════════════════════════════════════════════════
-    BARCODE SCAN MODAL — Handover
-    ════════════════════════════════════════════════════════════════════ --}}
+    {{--
+    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    BARCODE SCAN MODAL � Handover
+    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    --}}
     <div id="handoverModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog"
         aria-modal="true" aria-labelledby="handoverModalTitle">
         {{-- Backdrop --}}
@@ -332,11 +335,11 @@
                         </svg>
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div id="hm-book-title" class="font-bold text-theme-text-primary text-sm truncate">—</div>
+                        <div id="hm-book-title" class="font-bold text-theme-text-primary text-sm truncate">�</div>
                         <div class="text-[11px] font-semibold text-theme-text-muted mt-0.5">Member: <span
-                                id="hm-user-name">—</span></div>
+                                id="hm-user-name">�</span></div>
                         <div class="text-[11px] font-mono text-theme-text-muted mt-0.5">Expected ISBN: <span
-                                id="hm-expected-isbn" class="font-bold text-theme-text-primary">—</span></div>
+                                id="hm-expected-isbn" class="font-bold text-theme-text-primary">�</span></div>
                     </div>
                 </div>
             </div>
@@ -400,10 +403,10 @@
     </style>
 
     <script>
-        // ── State ──────────────────────────────────────────────────────────────────
+        // G��G�� State G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
         let _handoverState = {};
 
-        // ── Open / Close ─────────────────────────────────────────────────────────
+        // G��G�� Open / Close G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
         function openHandoverModal({ bookingId, userName, bookTitle, expectedIsbn, handoverUrl }) {
             _handoverState = { bookingId, expectedIsbn, handoverUrl };
 
@@ -432,7 +435,7 @@
             modal.classList.remove('flex');
         }
 
-        // ── Submit ──────────────────────────────────────────────────────────────
+        // G��G�� Submit G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
         async function submitHandoverScan() {
             const scannedIsbn = document.getElementById('handoverIsbnInput').value.trim();
             if (!scannedIsbn) {
@@ -475,7 +478,7 @@
                     btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Confirm Handover';
                 }
             } catch (err) {
-                showHandoverFeedback('error', 'Network error — please try again.');
+                showHandoverFeedback('error', 'Network error � please try again.');
                 btn.disabled = false;
                 btn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Confirm Handover';
             }
