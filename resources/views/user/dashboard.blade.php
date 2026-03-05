@@ -146,7 +146,7 @@
                          @forelse($libraryBookings->take(3) as $booking)
                          <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex items-center gap-6">
                              <div class="w-14 aspect-[2/3] rounded-lg overflow-hidden shrink-0 shadow-sm">
-                                 <img src="{{ $booking->bookable->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="this.src='{{ asset('images/books_placeholder.png') }}'">
+                                 <img src="{{ $booking->bookable->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="handleImageError(this)">
                              </div>
                              <div class="flex-1">
                                  <div class="text-[0.65rem] font-bold text-theme-text-muted uppercase tracking-wider mb-0.5">{{ $booking->bookable->author }}</div>
@@ -199,7 +199,7 @@
                      <div onclick="window.location='{{ route('user.library') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group">
                          <div class="flex items-start gap-4">
                              <div class="w-12 aspect-[2/3] rounded overflow-hidden shrink-0 shadow-sm group-hover:scale-105 transition-transform duration-300">
-                                 <img src="{{ $book->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="this.src='{{ asset('images/books_placeholder.png') }}'">
+                                 <img src="{{ $book->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="handleImageError(this)">
                              </div>
                              <div class="flex-1">
                                  <div class="text-[0.6rem] font-bold text-theme-text-muted uppercase tracking-widest mb-1">{{ $book->author }}</div>
@@ -218,4 +218,20 @@
         
     </div>
 </div>
+
+<script>
+function handleImageError(img) {
+    if (!img.dataset.retryCount) {
+        img.dataset.retryCount = 0;
+    }
+    if (img.dataset.retryCount < 3) {
+        img.dataset.retryCount++;
+        img.src = "{{ asset('images/books_placeholder.png') }}";
+    } else {
+        // Fallback to transparent pixel after 3 tries to prevent infinite loop
+        img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        img.onerror = null; 
+    }
+}
+</script>
 @endsection
