@@ -150,11 +150,18 @@
             transition: none !important;
         }
 
-        html.sidebar-closed aside {
+        html.sidebar-closed aside,
+        html.sidebar-collapsed aside {
             width: 5rem !important;
         }
 
-        html.sidebar-closed aside .md\:flex {
+        html:not(.sidebar-collapsed) .logo-icon-only { 
+            display: none !important; 
+        }
+        html.sidebar-collapsed .logo-full-only { 
+            display: none !important; 
+        }
+        html.sidebar-collapsed .sidebar-expanded-only {
             display: none !important;
         }
     </style>
@@ -163,11 +170,27 @@
             document.documentElement.classList.add('sidebar-closed');
         }
     </script>
+    <script>
+        (function(){
+            try {
+                if (localStorage.getItem('sidebarExpanded') === 'false') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
 </head>
 
 <body class="bg-theme-bg overflow-hidden font-body no-transition"
     x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }"
-    x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value)); $el.classList.remove('no-transition'); document.documentElement.classList.remove('sidebar-closed')"
+    x-init="
+        $watch('expanded', value =>{
+            localStorage.setItem('sidebarExpanded', value);
+            document.documentElement.classList.toggle('sidebar-collapsed', !value);
+        });
+        $el.classList.remove('no-transition');
+        document.documentElement.classList.remove('sidebar-closed')
+    "
     @toggle-sidebar.window="expanded = !expanded">
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
