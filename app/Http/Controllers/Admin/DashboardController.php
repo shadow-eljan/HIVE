@@ -39,13 +39,36 @@ class DashboardController extends Controller
         $totalTables = \App\Models\CoworkingTable::count();
         $totalBooks = \App\Models\Book::count();
 
+        // New Metrics
+        $totalMembers = \App\Models\User::where('role', 'member')->count();
+        $activeBookings = Booking::whereIn('status', ['approved', 'out'])->count();
+        $totalFines = Booking::sum('fine_amount');
+
+        // Recent Activity
+        $recentActivity = \App\Models\ActivityLog::with('user')
+            ->orderBy('created_at', 'desc')
+            ->take(8)
+            ->get();
+
+        // Top Members
+        $topMembers = \App\Models\User::where('role', 'member')
+            ->withCount('bookings')
+            ->orderBy('bookings_count', 'desc')
+            ->take(5)
+            ->get();
+
         return view('admin.dashboard', [
             'dates'  => $dates,
             'bookData' => $bookData,
             'tableData' => $tableData,
             'pendingBookingsCount' => $pendingBookingsCount,
             'totalTables' => $totalTables,
-            'totalBooks' => $totalBooks
+            'totalBooks' => $totalBooks,
+            'totalMembers' => $totalMembers,
+            'activeBookings' => $activeBookings,
+            'totalFines' => $totalFines,
+            'recentActivity' => $recentActivity,
+            'topMembers' => $topMembers,
         ]);
     }
 

@@ -19,66 +19,60 @@
         </div>
 
         <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <!-- Pending Approvals -->
             <div onclick="window.location='{{ route('admin.bookings') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
-                <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-                
-                <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6 text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <span class="text-2xl font-black text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $pendingBookingsCount) }}</span>
                 </div>
-                <h3 class="text-lg font-bold text-theme-text-primary mb-1">Pending Approvals</h3>
-                <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Review and process workspace reservation requests</p>
-                
-                <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ sprintf('%02d', $pendingBookingsCount) }} Requests</span>
-                    <span class="text-sm text-theme-text-muted font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
-                        Review <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </span>
-                </div>
+                <h3 class="text-sm font-bold text-theme-text-muted uppercase tracking-wider">Pending Bookings</h3>
             </div>
 
-            <!-- Workspace Tables -->
-            <div onclick="window.location='{{ route('admin.tables') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
-                <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
-
-                <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6 text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            <!-- Active Members -->
+            <div onclick="window.location='{{ route('admin.members') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    </div>
+                    <span class="text-2xl font-black text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $totalMembers) }}</span>
                 </div>
-                <h3 class="text-lg font-bold text-theme-text-primary mb-1">Workspace Tables</h3>
-                <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Monitor and manage library desk availability</p>
-                
-                <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ sprintf('%02d', $totalTables) }} Entities</span>
-                    <span class="text-sm text-theme-text-muted font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
-                        Manage <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </span>
-                </div>
+                <h3 class="text-sm font-bold text-theme-text-muted uppercase tracking-wider">Total Members</h3>
             </div>
 
-            <!-- Library Collection -->
-            <div onclick="window.location='{{ route('admin.books') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
-                <div class="absolute right-0 top-0 w-32 h-32 bg-theme-bg rounded-full blur-2xl -mr-10 -mt-10 pointer-events-none"></div>
+            <!-- Active Sessions -->
+            <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <span class="text-2xl font-black text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $activeBookings) }}</span>
+                </div>
+                <h3 class="text-sm font-bold text-theme-text-muted uppercase tracking-wider">Active Bookings</h3>
+            </div>
 
-                <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center mb-6 text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <!-- Revenue/Fines -->
+            <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <span class="text-2xl font-black text-theme-text-primary group-hover:text-amber transition-colors">Rs. {{ number_format($totalFines) }}</span>
                 </div>
-                <h3 class="text-lg font-bold text-theme-text-primary mb-1">Library Collection</h3>
-                <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Manage books, digital assets, and inventory</p>
-                
-                <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ sprintf('%02d', $totalBooks) }} Items</span>
-                    <span class="text-sm text-theme-text-muted font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
-                        Inventory <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                    </span>
-                </div>
+                <h3 class="text-sm font-bold text-theme-text-muted uppercase tracking-wider">Cumulative Fines</h3>
             </div>
         </div>
 
-        <!-- Chart and Alerts Grid -->
-        <div class="grid grid-cols-1 gap-6">
-            <!-- Booking Volume Chart -->
-            <div class="bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm flex flex-col">
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Line Chart -->
+            <div class="lg:col-span-2 bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm flex flex-col">
                 <div class="flex justify-between items-center mb-10">
                     <div>
                         <h2 class="font-sans text-2xl font-bold text-theme-text-primary tracking-tight mb-1">Booking Volume</h2>
@@ -96,7 +90,6 @@
                     </div>
                 </div>
 
-                <!-- Custom SVG Bar Chart -->
                 <div class="flex-1 min-h-[300px] flex items-end justify-between px-4 pb-2 border-b border-theme-border">
                     @foreach($dates as $index => $date)
                     <div class="flex-1 flex flex-col items-center group relative">
@@ -113,18 +106,123 @@
                         @php
                             $bookHeight = ($bookData[$index] * 20) + 10;
                             $tableHeight = ($tableData[$index] * 20) + 10;
+                            $maxHeight = 250;
+                            $bookHeight = min($bookHeight, $maxHeight);
+                            $tableHeight = min($tableHeight, $maxHeight);
                         @endphp
                         <div class="flex items-end gap-1 w-full justify-center px-1">
-                            <!-- Book Bar -->
-                            <div style="height: {{ $bookHeight }}px"
-                                class="w-4 bg-[#854d0e]/30 rounded-t-lg transition-all duration-500 group-hover:bg-[#854d0e]/60 group-hover:scale-y-110 origin-bottom shadow-sm"></div>
-                            <!-- Table Bar -->
-                            <div style="height: {{ $tableHeight }}px"
-                                class="w-4 bg-amber rounded-t-lg border-none transition-all duration-500 group-hover:bg-[#d97706] group-hover:scale-y-110 origin-bottom shadow-sm"></div>
+                            <div style="height: {{ $bookHeight }}px" class="w-4 bg-[#854d0e]/30 rounded-t-lg transition-all duration-500 group-hover:bg-[#854d0e]/60 group-hover:scale-y-110 origin-bottom shadow-sm"></div>
+                            <div style="height: {{ $tableHeight }}px" class="w-4 bg-amber rounded-t-lg transition-all duration-500 group-hover:bg-[#d97706] group-hover:scale-y-110 origin-bottom shadow-sm"></div>
                         </div>
                         <div class="mt-4 text-[10px] font-black text-theme-text-muted uppercase tracking-widest">{{ \Carbon\Carbon::parse($date)->format('D') }}</div>
                     </div>
                     @endforeach
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm">
+                <div class="flex items-center justify-between mb-8">
+                    <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight">Recent Activity</h2>
+                    <span class="text-[10px] font-black text-amber uppercase tracking-widest">Live</span>
+                </div>
+
+                <div class="space-y-6">
+                    @forelse($recentActivity as $activity)
+                    <div class="flex gap-4 relative">
+                        @if(!$loop->last)
+                        <div class="absolute left-5 top-10 bottom-0 w-px bg-theme-border"></div>
+                        @endif
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full border-2 border-theme-bg overflow-hidden bg-theme-bg z-10">
+                            <img src="{{ $activity->user->avatar_url }}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" alt="">
+                        </div>
+                        <div class="flex-1 pt-0.5">
+                            <p class="text-sm text-theme-text-primary font-medium leading-snug">
+                                <span class="font-bold">{{ $activity->user->name }}</span>
+                                <span class="text-theme-text-muted">{{ $activity->message }}</span>
+                            </p>
+                            <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-wider">{{ $activity->created_at->diffForHumans() }}</span>
+                        </div>
+                    </div>
+                    @empty
+                    <p class="text-sm text-theme-text-muted italic">No recent activity detected.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Members & Collections -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Top Members -->
+            <div class="bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-1">Top Active Members</h2>
+                        <p class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Lifetime Engagement</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    @foreach($topMembers as $member)
+                    <div class="flex items-center justify-between p-4 bg-theme-bg rounded-2xl border border-transparent hover:border-amber/20 transition-all group cursor-pointer" onclick="window.location='{{ route('admin.members.show', $member) }}'">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-xl overflow-hidden border-2 border-theme-border group-hover:border-amber transition-colors">
+                                <img src="{{ $member->avatar_url }}" class="w-full h-full object-cover" alt="">
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-theme-text-primary">{{ $member->name }}</h4>
+                                <p class="text-xs text-theme-text-muted">{{ $member->email }}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-black text-theme-text-primary">{{ $member->bookings_count }}</div>
+                            <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Bookings</div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+
+            <!-- Management Shortcuts -->
+            <div class="grid grid-cols-2 gap-4">
+                <div onclick="window.location='{{ route('admin.books') }}'" class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-theme-text-primary mb-1">Inventory</h3>
+                        <p class="text-[10px] text-theme-text-muted uppercase tracking-widest">{{ $totalBooks }} Assets</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location='{{ route('admin.tables') }}'" class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-theme-text-primary mb-1">Workspaces</h3>
+                        <p class="text-[10px] text-theme-text-muted uppercase tracking-widest">{{ $totalTables }} Entities</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location='{{ route('admin.returns') }}'" class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16m16 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-theme-text-primary mb-1">Returns</h3>
+                        <p class="text-[10px] text-theme-text-muted uppercase tracking-widest">Processing Queue</p>
+                    </div>
+                </div>
+
+                <div onclick="window.location='{{ route('admin.dashboard') }}'" class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber transition-all cursor-pointer group flex flex-col justify-between">
+                    <div class="w-12 h-12 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-theme-text-primary mb-1">Analytics</h3>
+                        <p class="text-[10px] text-theme-text-muted uppercase tracking-widest">Full Reports</p>
+                    </div>
                 </div>
             </div>
         </div>
