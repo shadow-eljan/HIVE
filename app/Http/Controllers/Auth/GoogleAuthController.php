@@ -22,8 +22,6 @@ class GoogleAuthController extends Controller
      */
     public function redirect()
     {
-        session()->save();
-
         return Socialite::driver('google')->redirect();
     }
 
@@ -43,28 +41,22 @@ class GoogleAuthController extends Controller
                 ]);
             }
 
-            $user = User::where('email', $email)->first();
+            $role = ($email === config('auth.super_admin_email')) ? 'super_admin' : 'member';
 
-            if (!$user) {
-                $role = ($email === config('auth.super_admin_email'))
-                    ? 'super_admin'
-                    : 'member';
+            $user = User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'name'     => $googleUser->getName(),
+                    'password' => Hash::make(Str::random(24)),
+                    'role'     => $role,
+                    'status'   => 'active',
+                ]
+            );
 
-                $user = User::create([
-                    'email'     => $email,
-                    'name'      => $googleUser->getName(),
-                    'google_id' => $googleUser->getId(),
-                    'avatar'    => $googleUser->getAvatar(),
-                    'password'  => Hash::make(Str::random(24)),
-                    'role'      => $role,
-                    'status'    => 'active',
-                ]);
-            } else {
-                $user->update([
-                    'google_id' => $googleUser->getId(),
-                    'avatar'    => $googleUser->getAvatar(),
-                ]);
-            }
+            $user->update([
+                'google_id' => $googleUser->getId(),
+                'avatar'    => $googleUser->getAvatar(),
+            ]);
 
             if ($user->status !== 'active') {
                 return redirect()->route('login')->withErrors([
@@ -76,8 +68,11 @@ class GoogleAuthController extends Controller
 
             Auth::login($user);
 
-            ActivityLog::log('login', 'User logged in via Google OAuth');
-
+            try {
+                ActivityLog::log('login', 'User logged in via Google OAuth');
+            } catch (Exception $e) {
+                Log::warning('ActivityLog failed on Google login', ['error' => $e->getMessage()]);
+            }
             Log::info('Google login successful', [
                 'user_id'    => Auth::id(),
                 'session_id' => $request->session()->getId(),
