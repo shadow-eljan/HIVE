@@ -190,5 +190,6 @@
     @include('components.confirm-modal')
     @include('components.toast')
     @stack('scripts')
+    @stack('modals')
 </body>
 </html>

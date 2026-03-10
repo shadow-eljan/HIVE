@@ -293,13 +293,15 @@
             </div>
         </div>
     </div>
+@endsection
 
+@push('modals')
     {{--
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    BARCODE SCAN MODAL � Handover
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+    BARCODE SCAN MODAL  Handover
+    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
     --}}
-    <div id="handoverModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog"
+    <div id="handoverModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog"
         aria-modal="true" aria-labelledby="handoverModalTitle">
         {{-- Backdrop --}}
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeHandoverModal()"></div>
@@ -503,4 +505,4 @@
             if (e.key === 'Escape') closeHandoverModal();
         });
     </script>
-@endsection
+@endpush

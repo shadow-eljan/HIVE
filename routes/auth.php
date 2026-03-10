@@ -10,5 +10,5 @@ Route::post('/login', [LoginController::class, 'login']);
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 // Google OAuth — handled exclusively by GoogleAuthController
-Route::get('auth/google',          [GoogleAuthController::class, 'redirect'])->name('google.login');
-Route::get('auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+Route::get('auth/google',[GoogleAuthController::class, 'redirect'])->name('google.login');
+Route::get('auth/google/callback',[GoogleAuthController::class, 'callback'])->name('google.callback');
