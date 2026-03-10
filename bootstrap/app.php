@@ -5,6 +5,7 @@ use App\Http\Middleware\SuperAdminMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\DB;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,5 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function ($schedule) {
         $schedule->command('mail:send-reminders')->dailyAt('09:00');
+        $schedule->call(function () {
+            DB::table('notifications')
+                ->where('read_at', '<', now()->subDays(14))
+                ->whereNotNull('read_at')
+                ->delete();
+        })->daily();
     })
     ->create();
