@@ -19,7 +19,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 </a>
                 <div>
-                    <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-1">Activity History</h1>
+                    <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-1" style="letter-spacing: -0.03em; line-height: 1.1">Activity History</h1>
                     <p class="text-sm text-theme-text-muted">Platform interactions for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
                 </div>
             </div>

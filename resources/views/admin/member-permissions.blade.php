@@ -12,7 +12,7 @@
                     <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg>
                     Back to Member Management
                 </a>
-                <h1 class="text-4xl font-black text-charcoal tracking-tighter mb-2">Manage Permissions</h1>
+                <h1 class="font-sans text-4xl font-semibold text-charcoal mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Manage Permissions</h1>
                 <p class="text-sm text-theme-text-muted">Configuring administrative access for <span class="text-theme-text-primary font-black">{{ $user->name }}</span> ({{ $user->email }})</p>
             </div>
             <div class="hidden md:block">

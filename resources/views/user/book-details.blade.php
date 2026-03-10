@@ -90,7 +90,7 @@
             {{-- Right Column: Information & Actions --}}
             <div class="flex-1 flex flex-col">
                 <div class="text-[0.75rem] font-bold text-amber uppercase tracking-widest mb-2" x-text="book.category"></div>
-                <h1 class="text-3xl md:text-4xl lg:text-5xl font-display font-bold text-theme-text-primary leading-tight mb-2" x-text="book.title"></h1>
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1" x-text="book.title"></h1>
                 <p class="text-lg text-theme-text-secondary font-medium mb-8" x-text="'by ' + book.author"></p>
 
                 {{-- Physical Status --}}

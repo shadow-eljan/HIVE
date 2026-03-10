@@ -47,7 +47,7 @@
         <!-- Dashboard Header -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
             <div>
-                <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">Table Management</h1>
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Table Management</h1>
                 <p class="text-sm text-theme-text-muted">Command center for table occupancy and mission-critical desk logistics.</p>
             </div>
             

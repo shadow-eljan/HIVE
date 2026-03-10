@@ -11,7 +11,7 @@
     <div class="mb-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-                <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                     My Books
                 </h1>
                 <p class="text-sm font-medium text-theme-text-secondary">

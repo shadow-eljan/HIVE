@@ -13,7 +13,7 @@
         <div class="max-w-7xl mx-auto relative z-10">
             <div class="flex justify-between items-end mb-10">
                 <div>
-                    <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">Booking
+                    <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Booking
                         Approvals</h1>
                     <p class="text-sm text-theme-text-muted">Review pending requests and manage physical asset handovers.
                     </p>

@@ -7,7 +7,7 @@
     
     <!-- Page Header -->
     <div class="mb-10">
-        <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+        <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
             My Profile
         </h1>
         <p class="text-sm font-medium text-theme-text-secondary">
