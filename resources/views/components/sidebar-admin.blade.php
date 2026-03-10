@@ -1,22 +1,10 @@
 <aside x-data="{ ready: false }"
        x-init="$nextTick(() => { ready = true })"
        class="fixed bottom-0 w-full h-[60px] bg-theme-surface border-t border-theme-border z-40 flex flex-row justify-around items-center px-2 md:relative md:border-t-0 md:flex-col md:border-r md:h-screen md:justify-start md:px-0 shadow-sm md:w-64"
-       :class="[expanded ? 'md:w-64' : 'md:!w-20', ready ? 'md:transition-all md:duration-300 md:ease-in-out' : '']">
+       :class="[$store.sidebar.expanded ? 'md:w-64' : 'md:w-20!', ready ? 'md:transition-all md:duration-300 md:ease-in-out' : '']">
     
 
-        {{-- Pre-init: apply persisted sidebar state before Alpine boots to prevent layout jump --}}
-    <script>
-    (function(){
-        try {
-            var v = localStorage.getItem('sidebarExpanded');
-            if (v === 'false') {
-                var el = document.currentScript.parentElement;
-                el.classList.remove('md:w-64');
-                el.classList.add('md:!w-20');
-            }
-        } catch(e) {}
-    })();
-    </script>
+
 
     {{-- Logo Area (Desktop Only) --}}
     <div class="hidden md:flex h-16 w-full items-center justify-center border-b border-theme-border relative mb-4">
@@ -35,7 +23,7 @@
     </div>
 
     {{-- Administration Label --}}
-    <div x-show="expanded" class="sidebar-expanded-only hidden md:block text-[10px] font-black text-theme-text-muted mb-2 tracking-[0.2em] uppercase px-6 w-full">Administration</div>
+    <div x-show="$store.sidebar.expanded" class="sidebar-expanded-only hidden md:block text-[10px] font-black text-theme-text-muted mb-2 tracking-[0.2em] uppercase px-6 w-full">Administration</div>
 
     <div class="flex flex-col w-full flex-1 min-h-0">
         <div class="flex-1 min-h-0 overflow-y-auto p-0 md:p-4">
@@ -67,10 +55,10 @@
                class="{{ $baseClass }} {{ $desktopClass }} {{ request()->routeIs($item['route']) ? $navActive : $navInactive }}"
                title="{{ $item['label'] }}">
                 <svg class="{{ $iconClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">{!! $item['icon'] !!}</svg>
-                <span class="{{ $contentClass }} hidden md:block" x-show="expanded">{{ $item['label'] }}</span>
+                <span class="{{ $contentClass }} hidden md:block" x-show="$store.sidebar.expanded">{{ $item['label'] }}</span>
                 
                 @if(request()->routeIs($item['route']))
-                <div class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md z-20" x-show="!expanded" x-cloak></div>
+                <div class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md z-20" x-show="!$store.sidebar.expanded" x-cloak></div>
                 @endif
             </a>
             @endforeach
@@ -92,7 +80,7 @@
                         class="flex items-center gap-3 w-full px-3 py-3 rounded-xl text-theme-text-muted hover:bg-red-50 hover:text-red-500 transition-colors group relative overflow-hidden"
                         title="Log Out">
                     <svg class="w-6 h-6 shrink-0 relative z-10 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    <span class="sidebar-expanded-only font-medium whitespace-nowrap overflow-hidden text-sm relative z-10 transition-colors" x-show="expanded">Log Out</span>
+                    <span class="sidebar-expanded-only font-medium whitespace-nowrap overflow-hidden text-sm relative z-10 transition-colors" x-show="$store.sidebar.expanded">Log Out</span>
                 </button>
             </form>
         </div>

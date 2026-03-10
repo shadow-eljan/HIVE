@@ -150,7 +150,6 @@
             transition: none !important;
         }
 
-        html.sidebar-closed aside,
         html.sidebar-collapsed aside {
             width: 5rem !important;
         }
@@ -166,12 +165,7 @@
         }
     </style>
     <script>
-        if (localStorage.getItem('sidebarExpanded') === 'false') {
-            document.documentElement.classList.add('sidebar-closed');
-        }
-    </script>
-    <script>
-        (function(){
+        (function() {
             try {
                 if (localStorage.getItem('sidebarExpanded') === 'false') {
                     document.documentElement.classList.add('sidebar-collapsed');
@@ -179,19 +173,25 @@
             } catch(e) {}
         })();
     </script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('sidebar', {
+                expanded: localStorage.getItem('sidebarExpanded') !== 'false',
+                toggle() {
+                    this.expanded = !this.expanded;
+                    localStorage.setItem('sidebarExpanded', this.expanded);
+                    document.documentElement.classList.toggle('sidebar-collapsed', !this.expanded);
+                }
+            });
+        });
+    </script>
 </head>
 
 <body class="bg-theme-bg overflow-hidden font-body no-transition"
-    x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }"
+    x-data="{}"
     x-init="
-        $watch('expanded', value =>{
-            localStorage.setItem('sidebarExpanded', value);
-            document.documentElement.classList.toggle('sidebar-collapsed', !value);
-        });
         $el.classList.remove('no-transition');
-        document.documentElement.classList.remove('sidebar-closed')
-    "
-    @toggle-sidebar.window="expanded = !expanded">
+    ">
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
         @include('components.sidebar-admin')
