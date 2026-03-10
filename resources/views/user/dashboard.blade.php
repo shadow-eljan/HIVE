@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Scrollable Content Wrapper --}}
-<div class="min-h-full bg-theme-bg p-6 lg:p-10 w-full relative">
+<div class="min-h-full bg-theme-bg p-8 lg:p-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 

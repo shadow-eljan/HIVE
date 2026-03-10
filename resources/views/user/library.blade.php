@@ -42,7 +42,7 @@
 @endphp
 
 {{-- Alpine Data Scope --}}
-<div class="flex-1 bg-theme-bg p-6 lg:p-10 w-full relative h-full" 
+<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative h-full" 
      x-data="libraryComponent()">
             
             {{-- Hexagon Pattern Overlay --}}

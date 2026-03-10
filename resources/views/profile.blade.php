@@ -3,7 +3,8 @@
 @section('title', 'My Profile – HMS Platform')
 
 @section('content')
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative h-full" x-data="profileData()">
+<div class="p-8 lg:p-10 w-full relative h-full overflow-y-auto" x-data="profileData()">
+    <div class="max-w-7xl mx-auto relative z-10">
     
     <!-- Page Header -->
     <div class="mb-10">
@@ -267,6 +268,7 @@
             @endif
 
         </div>
+    </div>
     </div>
 </div>
 

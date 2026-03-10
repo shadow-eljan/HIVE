@@ -3,7 +3,7 @@
 @section('title', 'Manage Permissions - HMS Platform')
 
 @section('content')
-<div class="p-8">
+<div class="p-8 lg:p-10">
     <div class="max-w-4xl mx-auto">
         <!-- Header -->
         <div class="mb-12 flex items-center justify-between">

@@ -5,7 +5,8 @@
 @section('content')
 
 {{-- Main Content --}}
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative">
+<div class="p-8 lg:p-10 w-full relative">
+    <div class="max-w-7xl mx-auto relative z-10">
     
     <!-- Page Header -->
     <div class="mb-10">
@@ -172,6 +173,7 @@
                 </a>
             </div>
         @endif
+    </div>
     </div>
 </div>
 @endsection

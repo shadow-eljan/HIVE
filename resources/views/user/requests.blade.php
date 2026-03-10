@@ -43,7 +43,8 @@
      }">
     
     {{-- Main Content Inner Scrollable --}}
-    <div class="flex-1 overflow-y-auto p-6 md:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10 w-full max-w-7xl mx-auto">
+    <div class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10 w-full">
+        <div class="max-w-7xl mx-auto">
         
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" 
@@ -427,6 +428,7 @@
                     <button type="submit" class="w-full py-3 bg-theme-accent text-theme-accent-text rounded-xl font-bold hover:bg-theme-accent-hover transition-colors shadow-lg shadow-theme-accent/20">Confirm Extension</button>
                 </form>
             </div>
+        </div>
         </div>
     </div>
 </div>

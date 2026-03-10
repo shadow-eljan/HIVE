@@ -3,7 +3,7 @@
 @section('title', 'Member Profile - HMS Platform')
 
 @section('content')
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-5xl mx-auto w-full relative">
+<div class="p-8 lg:p-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -11,7 +11,7 @@
                 background-size: 750px; 
                 opacity: 0.05;"></div>
 
-    <div class="relative z-10">
+    <div class="max-w-5xl mx-auto relative z-10">
         <!-- Page Header -->
         <div class="mb-10 flex items-center justify-between">
             <div class="flex items-center gap-5">

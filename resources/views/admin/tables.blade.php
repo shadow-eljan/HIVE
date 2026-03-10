@@ -30,7 +30,7 @@
     }
 @endphp
 
-<div class="p-6 lg:p-10 w-full relative transition-all duration-300" 
+<div class="p-8 lg:p-10 w-full relative transition-all duration-300" 
      x-data="createTableManager({{ json_encode($tables->items()) }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
     
     {{-- Hexagon Pattern Overlay --}}

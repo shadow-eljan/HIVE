@@ -34,7 +34,7 @@
     $defaultStartDate = date('Y-m-d');
 @endphp
 
-<div class="flex-1 bg-theme-bg p-6 lg:p-10 w-full relative min-h-full flex flex-col" 
+<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative min-h-full flex flex-col" 
      x-data="bookDetailsComponent()">
      
     {{-- Background Pattern --}}
