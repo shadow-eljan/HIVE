@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\BookingStatusMail;
+use App\Notifications\BookingApproved;
+use App\Notifications\BookingRejected;
+use App\Notifications\BookingHandoverReady;
+use App\Notifications\BookingExtensionApproved;
+use App\Notifications\BookingExtensionRejected;
 
 class BookingApprovalController extends Controller
 {
@@ -59,6 +64,7 @@ class BookingApprovalController extends Controller
                 if ($booking->user->email_notifications) {
                     Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
                 }
+                $booking->user->notify(new BookingApproved($booking));
 
                 if (request()->ajax()) {
                     return response()->json(['status' => 'success', 'message' => 'Digital asset request approved. Member now has access.']);
@@ -76,6 +82,7 @@ class BookingApprovalController extends Controller
             if ($booking->user->email_notifications) {
                 Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
             }
+            $booking->user->notify(new BookingHandoverReady($booking));
 
             if (request()->ajax()) {
                 return response()->json(['status' => 'success', 'message' => 'Book request approved. Member has 2 days to collect.']);
@@ -89,6 +96,7 @@ class BookingApprovalController extends Controller
         if ($booking->user->email_notifications) {
             Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
         }
+        $booking->user->notify(new BookingApproved($booking));
 
         \App\Models\ActivityLog::log('booking_approval', 'Booking request approved', [
             'booking_id' => $booking->id,
@@ -214,6 +222,7 @@ class BookingApprovalController extends Controller
         if ($booking->user->email_notifications) {
             Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'rejected'));
         }
+        $booking->user->notify(new BookingRejected($booking));
 
         \App\Models\ActivityLog::log('booking_rejection', 'Booking request rejected', [
             'booking_id' => $booking->id,
@@ -376,6 +385,7 @@ class BookingApprovalController extends Controller
             'end_time' => $newEndTime,
             'extension_status' => 'approved',
         ]);
+        $booking->user->notify(new BookingExtensionApproved($booking));
 
         \App\Models\ActivityLog::log('extension_approved', 'Book extension approved for ' . $booking->user->name, [
             'booking_id' => $booking->id,
@@ -398,6 +408,7 @@ class BookingApprovalController extends Controller
         $booking->update([
             'extension_status' => 'rejected',
         ]);
+        $booking->user->notify(new BookingExtensionRejected($booking));
 
         if (request()->ajax()) {
             return response()->json(['status' => 'success', 'message' => 'Extension request rejected.']);

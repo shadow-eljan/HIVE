@@ -3,7 +3,7 @@
 @section('title', 'Booking Approvals - HMS Platform')
 
 @section('content')
-    <div class="p-6 lg:p-10 w-full relative">
+    <div class="p-8 lg:p-10 w-full relative">
         {{-- Hexagon Pattern Overlay --}}
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
                         background-repeat: repeat; 
@@ -13,7 +13,7 @@
         <div class="max-w-7xl mx-auto relative z-10">
             <div class="flex justify-between items-end mb-10">
                 <div>
-                    <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">Booking
+                    <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Booking
                         Approvals</h1>
                     <p class="text-sm text-theme-text-muted">Review pending requests and manage physical asset handovers.
                     </p>
@@ -293,13 +293,15 @@
             </div>
         </div>
     </div>
+@endsection
 
+@push('modals')
     {{--
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    BARCODE SCAN MODAL � Handover
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
+    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+    BARCODE SCAN MODAL  Handover
+    GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
     --}}
-    <div id="handoverModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog"
+    <div id="handoverModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog"
         aria-modal="true" aria-labelledby="handoverModalTitle">
         {{-- Backdrop --}}
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeHandoverModal()"></div>
@@ -503,4 +505,4 @@
             if (e.key === 'Escape') closeHandoverModal();
         });
     </script>
-@endsection
+@endpush

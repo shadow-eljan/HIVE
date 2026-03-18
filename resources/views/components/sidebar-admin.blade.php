@@ -1,29 +1,32 @@
-<aside class="fixed bottom-0 w-full h-[60px] bg-theme-surface border-t border-theme-border z-40 flex flex-row justify-around items-center px-2 md:relative md:border-t-0 md:flex-col md:border-r md:h-screen md:justify-start md:px-0 md:transition-all md:duration-300 md:ease-in-out shadow-sm md:w-64"
-       :class="expanded ? 'md:w-64' : 'md:!w-20'">
+<aside x-data="{ ready: false }"
+       x-init="$nextTick(() => { ready = true })"
+       class="fixed bottom-0 w-full h-[60px] bg-theme-surface border-t border-theme-border z-40 flex flex-row justify-around items-center px-2 md:relative md:border-t-0 md:flex-col md:border-r md:h-screen md:justify-start md:px-0 shadow-sm md:w-64"
+       :class="[$store.sidebar.expanded ? 'md:w-64' : 'md:w-20!', ready ? 'md:transition-all md:duration-300 md:ease-in-out' : '']">
     
+
+
+
     {{-- Logo Area (Desktop Only) --}}
     <div class="hidden md:flex h-16 w-full items-center justify-center border-b border-theme-border relative mb-4">
         <a href="{{ route('admin.dashboard') }}" class="flex items-center justify-center transition-all duration-300 w-full px-4 group">
-            <img x-show="expanded" 
+            <img 
                  src="{{ asset('images/hive.png') }}" 
                  alt="Hive Full Logo" 
-                 class="h-8 w-auto object-contain transition-all duration-300 group-hover:scale-105"
-                 style="display: none;"
+                 class="logo-full-only h-8 w-auto object-contain transition-all duration-300 group-hover:scale-105 block"
             >
-            <img x-show="!expanded" 
+            <img
                  src="{{ asset('images/hive_logo.png') }}" 
                  alt="Hive Logo Icon" 
-                 class="h-8 w-auto object-contain transition-all duration-300 group-hover:scale-105"
-                 style="display: none;"
+                 class="logo-icon-only h-8 w-auto object-contain transition-all duration-300 group-hover:scale-105"
             >
         </a>
     </div>
 
     {{-- Administration Label --}}
-    <div x-show="expanded" x-transition class="hidden md:block text-[10px] font-black text-theme-text-muted mb-2 tracking-[0.2em] uppercase px-6 w-full">Administration</div>
+    <div x-show="$store.sidebar.expanded" class="sidebar-expanded-only hidden md:block text-[10px] font-black text-theme-text-muted mb-2 tracking-[0.2em] uppercase px-6 w-full">Administration</div>
 
-    <div class="flex flex-col w-full flex-1 overflow-hidden">
-        <div class="flex-1 overflow-y-auto p-0 md:p-4">
+    <div class="flex flex-col w-full flex-1 min-h-0">
+        <div class="flex-1 min-h-0 overflow-y-auto p-0 md:p-4">
         <nav class="flex flex-row w-full justify-between gap-1 md:flex-col md:w-full md:justify-start md:gap-2">
             @php
                 // Standardizing with User Sidebar classes
@@ -53,17 +56,18 @@
                class="{{ $baseClass }} {{ $desktopClass }} {{ request()->routeIs($item['route']) ? $navActive : $navInactive }}"
                title="{{ $item['label'] }}">
                 <svg class="{{ $iconClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor">{!! $item['icon'] !!}</svg>
-                <span class="{{ $contentClass }} hidden md:block" x-show="expanded">{{ $item['label'] }}</span>
+                <span class="{{ $contentClass }} hidden md:block" x-show="$store.sidebar.expanded">{{ $item['label'] }}</span>
                 
                 @if(request()->routeIs($item['route']))
-                <div class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md z-20" x-show="!expanded"></div>
+                <div class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md z-20" x-show="!$store.sidebar.expanded" x-cloak></div>
                 @endif
             </a>
             @endforeach
+        </nav>
         </div>
         
         {{-- Footer Logout (Desktop Only) --}}
-        <div class="hidden md:block p-4 border-t border-theme-border w-full mt-auto">
+        <div class="hidden md:block p-4 border-t border-theme-border w-full mt-auto shrink-0">
             <form method="POST" action="{{ route('logout') }}" id="logout-form-admin" @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
                 detail: { 
                     title: 'Admin Exit', 
@@ -77,7 +81,7 @@
                         class="flex items-center gap-3 w-full px-3 py-3 rounded-xl text-theme-text-muted hover:bg-red-50 hover:text-red-500 transition-colors group relative overflow-hidden"
                         title="Log Out">
                     <svg class="w-6 h-6 shrink-0 relative z-10 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                    <span class="font-medium whitespace-nowrap overflow-hidden text-sm relative z-10 transition-colors" x-show="expanded">Log Out</span>
+                    <span class="sidebar-expanded-only font-medium whitespace-nowrap overflow-hidden text-sm relative z-10 transition-colors" x-show="$store.sidebar.expanded">Log Out</span>
                 </button>
             </form>
         </div>

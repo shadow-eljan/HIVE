@@ -5,13 +5,14 @@
 @section('content')
 
 {{-- Main Content --}}
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative">
+<div class="p-8 lg:p-10 w-full relative">
+    <div class="max-w-7xl mx-auto relative z-10">
     
     <!-- Page Header -->
     <div class="mb-10">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-                <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                     My Books
                 </h1>
                 <p class="text-sm font-medium text-theme-text-secondary">
@@ -172,6 +173,7 @@
                 </a>
             </div>
         @endif
+    </div>
     </div>
 </div>
 @endsection

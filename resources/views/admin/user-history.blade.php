@@ -3,7 +3,7 @@
 @section('title', 'Member Activity History - HMS Platform')
 
 @section('content')
-<div class="px-6 py-6 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full relative">
+<div class="p-8 lg:p-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -11,7 +11,7 @@
                 background-size: 750px; 
                 opacity: 0.05;"></div>
 
-    <div class="relative z-10">
+    <div class="max-w-7xl mx-auto relative z-10">
         <!-- Page Header -->
         <div class="mb-10 flex items-center justify-between">
             <div class="flex items-center gap-5">
@@ -19,7 +19,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 </a>
                 <div>
-                    <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-1">Activity History</h1>
+                    <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-1" style="letter-spacing: -0.03em; line-height: 1.1">Activity History</h1>
                     <p class="text-sm text-theme-text-muted">Platform interactions for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
                 </div>
             </div>

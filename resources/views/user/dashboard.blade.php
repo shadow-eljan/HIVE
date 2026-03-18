@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Scrollable Content Wrapper --}}
-<div class="min-h-full bg-theme-bg p-6 lg:p-10 w-full relative">
+<div class="min-h-full bg-theme-bg p-8 lg:p-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -16,9 +16,7 @@
         
         {{-- Welcome Header --}}
         <section class="mb-10">
-            <h1 class="font-display text-4xl font-semibold text-theme-text-primary tracking-tight mb-2">
-                Welcome back, {{ Auth::user()->name }}
-            </h1>
+            <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Welcome back, {{ explode(' ', auth()->user()->name)[0] }}!</h1>
             <p class="text-sm font-medium text-theme-text-secondary">
                 {{ now()->format('l, F j, Y') }}
             </p>

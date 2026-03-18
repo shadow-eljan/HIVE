@@ -136,26 +136,41 @@
         };
     </script>
     <style>
-        .no-transition * {
-            transition: none !important;
-        }
-        html.sidebar-closed aside {
-            width: 5rem !important;
-        }
-        html.sidebar-closed aside .md\:flex {
-            display: none !important;
-        }
+        .no-transition * { transition: none !important; }
+
+        html.sidebar-collapsed aside { width: 5rem !important; }
+
+        html:not(.sidebar-collapsed) .logo-icon-only { display: none !important; }
+        html.sidebar-collapsed .logo-full-only { display: none !important; }
+        html.sidebar-collapsed .sidebar-expanded-only { display: none !important; }
     </style>
     <script>
-        if (localStorage.getItem('sidebarExpanded') === 'false') {
-            document.documentElement.classList.add('sidebar-closed');
-        }
+        (function() {
+            try {
+                if (localStorage.getItem('sidebarExpanded') === 'false') {
+                    document.documentElement.classList.add('sidebar-collapsed');
+                }
+            } catch(e) {}
+        })();
+    </script>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('sidebar', {
+                expanded: localStorage.getItem('sidebarExpanded') !== 'false',
+                toggle() {
+                    this.expanded = !this.expanded;
+                    localStorage.setItem('sidebarExpanded', this.expanded);
+                    document.documentElement.classList.toggle('sidebar-collapsed', !this.expanded);
+                }
+            });
+        });
     </script>
 </head>
 <body class="bg-theme-bg overflow-hidden font-body no-transition" 
-      x-data="{ expanded: localStorage.getItem('sidebarExpanded') !== 'false' }" 
-      x-init="$watch('expanded', value => localStorage.setItem('sidebarExpanded', value)); $el.classList.remove('no-transition'); document.documentElement.classList.remove('sidebar-closed')"
-      @toggle-sidebar.window="expanded = !expanded"
+      x-data="{}" 
+      x-init="
+          $el.classList.remove('no-transition');
+      "
 >
     <div class="flex h-screen overflow-hidden">
         {{-- Sidebar --}}
@@ -175,5 +190,6 @@
     @include('components.confirm-modal')
     @include('components.toast')
     @stack('scripts')
+    @stack('modals')
 </body>
 </html>
