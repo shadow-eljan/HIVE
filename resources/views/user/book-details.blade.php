@@ -5,7 +5,7 @@
 @section('content')
 @php
     $isPending = $userBookings->where('status', 'pending')->first();
-    $isApproved = $userBookings->where('status', 'approved')->first();
+    $isActive = $userBookings->whereIn('status', ['approved', 'out'])->first();
     
     $type = strtolower($book->type) === 'virtual' ? 'digital' : 'physical';
     $status = 'available';
@@ -27,9 +27,9 @@
         'requested_count' => $book->requested_count ?? 0,
         'borrowed_count' => $book->borrowed_count ?? 0,
         'is_pending' => (bool)$isPending,
-        'is_approved' => (bool)$isApproved,
+        'is_approved' => (bool)$isActive,
         'cover_image' => $book->cover_image_url,
-        'pdf_url' => $book->pdf_path ? \Illuminate\Support\Facades\Storage::url($book->pdf_path) : null,
+        'pdf_url' => $book->pdf_path ? route('user.library.pdf', $book->id) : null,
     ];
     $defaultStartDate = date('Y-m-d');
 @endphp
@@ -74,17 +74,6 @@
                         <span x-text="book.type === 'digital' ? 'Digital' : (book.status === 'available' ? 'Available' : 'Out of Stock')"></span>
                     </div>
                 </div>
-                
-                <!-- <div class="flex justify-between items-center text-sm text-theme-text-muted px-2 mb-8">
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4 text-amber" fill="currentColor" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
-                        <span class="font-bold text-theme-text-primary" x-text="book.rating"></span> (128 reviews)
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                        <span x-text="book.pages + ' pages'"></span>
-                    </div>
-                </div> -->
             </div>
 
             {{-- Right Column: Information & Actions --}}
@@ -118,11 +107,27 @@
 
                 {{-- Actions Section --}}
                 <div class="mt-auto flex flex-col sm:flex-row gap-4 max-w-xl">
-                    <template x-if="book.pdf_url">
-                        <button @click="openPDF()" class="flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-accent-gradient text-white rounded-xl font-black uppercase tracking-wider shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all active:scale-95 text-sm lg:text-base">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                            Read Document
-                        </button>
+                    <template x-if="book.type === 'digital'">
+                        <div class="flex-1 w-full flex">
+                            <template x-if="book.is_approved">
+                                <button @click="openPDF()" class="flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-accent-gradient text-white rounded-xl font-black uppercase tracking-wider shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all active:scale-95 text-sm lg:text-base">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    Read Document
+                                </button>
+                            </template>
+                            <template x-if="!book.is_approved && !book.is_pending">
+                                <button @click="openBorrow()" class="w-full flex items-center justify-center gap-3 px-6 py-4 bg-crimson hover:bg-crimson/90 text-white rounded-xl font-black uppercase tracking-wider transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 text-sm lg:text-base">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                                    Request Borrow
+                                </button>
+                            </template>
+                            <template x-if="book.is_pending">
+                                <button disabled class="w-full flex items-center justify-center gap-2 px-6 py-4 bg-amber/20 text-amber-dark border border-amber/30 rounded-xl font-bold uppercase tracking-wider cursor-not-allowed">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Request Pending
+                                </button>
+                            </template>
+                        </div>
                     </template>
                     
                     <template x-if="book.type === 'physical'">
@@ -130,7 +135,7 @@
                         <template x-if="book.status === 'available' && !book.is_pending && !book.is_approved">
                             <button @click="openBorrow()" class="w-full flex items-center justify-center gap-3 px-6 py-4 bg-crimson hover:bg-crimson/90 text-white rounded-xl font-black uppercase tracking-wider transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 text-sm lg:text-base">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                                Request Physical Loan
+                                Request Borrow
                             </button>
                         </template>
                         <template x-if="book.is_pending">

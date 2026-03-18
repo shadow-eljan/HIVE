@@ -33,7 +33,7 @@ class BookBrowseController extends Controller
 
         $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_type', Book::class)
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'out'])
             ->get();
 
         return view('user.library', compact('books', 'userBookings'));
@@ -59,7 +59,7 @@ class BookBrowseController extends Controller
         $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_id', $book->id)
             ->where('bookable_type', Book::class)
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'out'])
             ->get();
 
         return view('user.book-details', compact('book', 'userBookings'));
