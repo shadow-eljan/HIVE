@@ -52,19 +52,16 @@
             </div>
             
             <div class="flex items-center gap-4">
-                <form action="{{ route('admin.workspace.lockdown') }}" method="POST" onsubmit="return confirm('{{ $isWorkspaceLocked ? 'Restore normal operations?' : 'This will make ALL tables unavailable for users. Proceed with Emergency Close?' }}')">
-                    @csrf
-                    <button type="submit" 
-                            class="px-6 py-2.5 rounded-full text-sm font-medium border-[1.5px] transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group shadow-md hover:-translate-y-1 {{ $isWorkspaceLocked ? 'bg-green-600 text-white border-green-500 shadow-green-500/20 hover:bg-green-700' : 'bg-crimson text-white border-crimson shadow-crimson/20 hover:bg-red-700' }}">
-                        @if($isWorkspaceLocked)
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0"></path></svg>
-                            Resume Operations
-                        @else
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                            Emergency Close
-                        @endif
-                    </button>
-                </form>
+                <button type="button" @click="lockdownModal = true"
+                        class="px-6 py-2.5 rounded-full text-sm font-medium border-[1.5px] transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group shadow-md hover:-translate-y-1 {{ $isWorkspaceLocked ? 'bg-green-600 text-white border-green-500 shadow-green-500/20 hover:bg-green-700' : 'bg-crimson text-white border-crimson shadow-crimson/20 hover:bg-red-700' }}">
+                    @if($isWorkspaceLocked)
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0"></path></svg>
+                        Resume Operations
+                    @else
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        Emergency Close
+                    @endif
+                </button>
 
                 <button @click="openTableCreate()" class="px-6 py-2.5 bg-accent-gradient text-white rounded-full text-sm font-medium border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2 group">
                     <svg class="w-4 h-4 transition-transform group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m8-8H4"></path></svg>
@@ -261,9 +258,11 @@
                  x-transition:enter-end="opacity-100 scale-100">
                 
                 <div class="p-8 font-sans">
-                    <div class="flex justify-between items-center mb-8">
-                        <h3 class="font-display text-4xl font-bold text-theme-text-primary mb-2 tracking-tight" x-text="editMode ? 'Edit Table' : 'Register Table'"></h3>
-                        <button @click="tableModal = false" class="text-theme-text-muted hover:text-theme-text-primary transition p-2 hover:bg-theme-bg rounded-xl">
+                    <div class="flex justify-between items-start mb-8">
+                        <div>
+                            <h3 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2 tracking-tight" x-text="editMode ? 'Edit Table' : 'Register Table'"></h3>
+                        </div>
+                        <button @click="tableModal = false" class="text-theme-text-muted hover:text-theme-text-primary transition p-2 hover:bg-theme-bg rounded-xl shrink-0 mt-1">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                         </button>
                     </div>
@@ -276,27 +275,55 @@
                         <div>
                             <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Table ID (e.g. 01, 02)</label>
                             <div class="relative group">
-                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl Transition-transform group-focus-within:scale-110">T</span>
+                                <div class="absolute left-5 top-1/2 -translate-y-1/2 flex items-center pointer-events-none">
+                                    <span class="text-amber font-bold text-xl w-4 text-center transition-transform group-focus-within:scale-110">T</span>
+                                    <div class="w-px h-5 bg-theme-border mx-2"></div>
+                                </div>
                                 <input type="text" name="table_number" x-model="tableData.table_number" placeholder="Enter ID" required
-                                       class="w-full pl-14 pr-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-medium text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber focus:outline-none placeholder:text-theme-text-muted/50 placeholder:font-normal transition text-lg tracking-tighter shadow-sm">
+                                       class="w-full pl-16 pr-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-medium text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber focus:outline-none placeholder:text-theme-text-muted/50 placeholder:font-normal transition text-lg tracking-tighter shadow-sm">
                             </div>
-                            <p class="text-sm text-theme-text-muted">This identifier helps members locate the table in the physical space.</p>
+                            <p class="text-sm text-theme-text-muted mt-2 flex items-start gap-1.5">
+                                <svg class="w-3 h-3 text-theme-text-muted mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>This identifier helps members locate the table in the physical space.</span>
+                            </p>
                         </div>
  
+                        <div class="border-t border-dashed border-theme-border opacity-50 my-2"></div>
+
                         <div>
                             <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Number of Seats</label>
-                            <div class="relative group">
-                                <span class="absolute left-6 top-1/2 -translate-y-1/2 text-amber font-bold text-xl Transition-transform group-focus-within:scale-110">#</span>
-                                <input type="number" name="seat_count" x-model="tableData.seat_count" required min="1" max="6" placeholder="6"
-                                       @input="if(tableData.seat_count > 6) tableData.seat_count = 6"
-                                       class="w-full pl-14 pr-6 py-4 bg-theme-bg border border-theme-border rounded-2xl font-medium text-theme-text-primary focus:ring-4 focus:ring-amber/10 focus:border-amber focus:outline-none placeholder:text-theme-text-muted/50 placeholder:font-normal transition text-lg tracking-tighter shadow-sm">
+                            <div class="relative group flex items-center bg-theme-bg border border-theme-border rounded-2xl focus-within:ring-4 focus-within:ring-amber/10 focus-within:border-amber transition shadow-sm h-[60px] overflow-hidden px-2">
+                                <div class="pl-3 pr-1 flex items-center pointer-events-none">
+                                    <span class="text-amber font-bold text-xl w-4 text-center transition-transform group-focus-within:scale-110">#</span>
+                                    <div class="w-px h-5 bg-theme-border mx-2"></div>
+                                </div>
+                                <div class="flex-1 flex items-center justify-between h-full">
+                                    <button type="button" 
+                                            @click="if(tableData.seat_count > 1) tableData.seat_count--" 
+                                            class="w-8 h-8 rounded-lg text-theme-text-muted hover:bg-theme-accent-bg hover:text-amber transition-all active:scale-95 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path></svg>
+                                    </button>
+                                    <div class="flex-1 flex items-center justify-center">
+                                        <input type="hidden" name="seat_count" :value="tableData.seat_count" x-model="tableData.seat_count">
+                                        <span class="font-medium text-theme-text-primary text-xl tracking-tighter" x-text="tableData.seat_count || 6"></span>
+                                    </div>
+                                    <button type="button" 
+                                            @click="if(!tableData.seat_count) tableData.seat_count=6; if(tableData.seat_count < 6) tableData.seat_count++" 
+                                            class="w-8 h-8 rounded-lg text-theme-text-muted hover:bg-theme-accent-bg hover:text-amber transition-all active:scale-95 flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
+                                    </button>
+                                </div>
                             </div>
-                            <p class="text-sm text-theme-text-muted">Define how many work seats this table provides (1-6).</p>
+                            <p class="text-sm text-theme-text-muted mt-2 flex items-start gap-1.5">
+                                <svg class="w-3 h-3 text-theme-text-muted mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                <span>Define how many work seats this table provides (1-6).</span>
+                            </p>
                         </div>
  
-                        <div class="pt-6">
-                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-full font-bold uppercase tracking-widest text-[10px] border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95"
-                                    x-text="editMode ? 'Update Table Registry' : 'Finalize Registration'">
+                        <div class="pt-8">
+                            <button type="submit" class="w-full py-5 bg-accent-gradient text-white rounded-full font-bold uppercase tracking-widest text-[10px] border-[1.5px] border-amber shadow-btn-primary ring-4 ring-amber/5 hover:-translate-y-1 hover:shadow-btn-primary-hover transition-all duration-300 ease-in-out active:scale-95 flex items-center justify-center gap-3">
+                                <span x-text="editMode ? 'Update Table Registry' : 'Finalize Registration'"></span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
                             </button>
                         </div>
                     </form>
@@ -317,27 +344,63 @@
                  x-transition:enter-start="opacity-0 scale-90 translate-y-4"
                  x-transition:enter-end="opacity-100 scale-100 translate-y-0">
                 
-                <div class="p-8 sm:p-10 text-center">
-                    <div class="w-20 h-20 bg-red-50 text-crimson rounded-2xl flex items-center justify-center mx-auto mb-8 shadow-sm border border-red-100">
-                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
-                    </div>
+                <div class="p-8">
+                    <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Delete Table?</h3>
+                    <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
                     
-                    <h3 class="font-sans text-3xl font-bold text-theme-text-primary tracking-tight mb-4">Delete Table</h3>
-                    <p class="text-[0.9375rem] text-theme-text-muted mb-10 leading-relaxed px-2">
-                        Are you certain you want to permanently delete <span class="text-crimson font-bold" x-text="'TABLE T' + tableData.table_number"></span>? This action is irreversible.
+                    <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">
+                        Are you sure you want to permanently delete <span class="text-crimson font-bold" x-text="'TABLE T' + tableData.table_number"></span>? This cannot be undone.
                     </p>
  
-                    <div class="flex flex-col gap-3">
-                        <form :action="'/admin/tables/' + tableData.id" method="POST">
+                    <div class="flex gap-3">
+                        <button type="button" @click="deleteTableModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">
+                            Cancel
+                        </button>
+                        <form :action="'/admin/tables/' + tableData.id" method="POST" class="flex-1 flex">
                             @csrf
                             <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="w-full py-4 bg-crimson text-white rounded-full font-bold uppercase tracking-widest text-[10px] hover:bg-red-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-crimson/30 transition-all duration-300 shadow-lg shadow-crimson/20 active:scale-95 border-none">
+                            <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">
                                 Confirm Deletion
                             </button>
                         </form>
-                        <button @click="deleteTableModal = false" class="w-full py-3 text-[0.88rem] font-medium text-theme-text-muted hover:text-theme-text-primary transition-colors">
-                            Cancel Request
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Workspace Lockdown Confirmation Modal -->
+    <template x-teleport="body">
+        <div x-show="lockdownModal" 
+             class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+             x-cloak
+             @click.self="lockdownModal = false">
+            <div class="bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-theme-border font-sans"
+                 x-show="lockdownModal"
+                 x-transition:enter="ease-out duration-300"
+                 x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0">
+                
+                <div class="p-8">
+                    <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">
+                        {{ $isWorkspaceLocked ? 'Resume Operations?' : 'Emergency Close?' }}
+                    </h3>
+                    <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
+                    
+                    <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">
+                        {{ $isWorkspaceLocked ? 'This will restore normal operations and allow members to book tables again.' : 'This will make ALL tables unavailable for users immediately. Proceed with Emergency Close?' }}
+                    </p>
+ 
+                    <div class="flex gap-3">
+                        <button type="button" @click="lockdownModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">
+                            Cancel
                         </button>
+                        <form action="{{ route('admin.workspace.lockdown') }}" method="POST" class="flex-1 flex">
+                            @csrf
+                            <button type="submit" class="w-full py-3 {{ $isWorkspaceLocked ? 'bg-green-600 hover:bg-green-700' : 'bg-crimson hover:bg-red-700' }} text-white rounded-xl font-medium text-[0.88rem] transition-colors border-none">
+                                {{ $isWorkspaceLocked ? 'Confirm Resume' : 'Confirm Close' }}
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -367,6 +430,7 @@ function createTableManager(tables, selectedTableId = null) {
         tables: tables,
         tableModal: false,
         deleteTableModal: false,
+        lockdownModal: false,
         editMode: false,
         editingSeat: null,
         tableData: { id: null, table_number: '', seat_count: 6 },
