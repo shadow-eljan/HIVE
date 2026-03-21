@@ -14,7 +14,7 @@ class SuperAdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user() || ! $request->user()->isSuperAdmin()) {
-            abort(403, 'Unauthorized - Super Admin access required');
+            abort(403, 'This area is restricted to super administrators.');
         }
 
         return $next($request);

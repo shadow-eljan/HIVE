@@ -37,15 +37,15 @@
         @endphp
 
         {{-- Dashboard --}}
-        <a href="{{ route('dashboard') }}" 
-           class="{{ $baseClass }} {{ $desktopClass }} {{ request()->routeIs('dashboard') ? $navActive : $navInactive }}"
+        <a href="{{ route('user.dashboard') }}" 
+           class="{{ $baseClass }} {{ $desktopClass }} {{ request()->routeIs('user.dashboard') ? $navActive : $navInactive }}"
            title="Dashboard">
             
             <svg class="{{ $iconClass }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span class="{{ $contentClass }} hidden md:block" x-show="$store.sidebar.expanded">Dashboard</span>
             
             {{-- Active Indicator (Desktop only) --}}
-            @if(request()->routeIs('dashboard'))
+            @if(request()->routeIs('user.dashboard'))
             <div class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md z-20" x-show="!$store.sidebar.expanded" x-cloak></div>
             @endif
         </a>
