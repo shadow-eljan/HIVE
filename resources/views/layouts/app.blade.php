@@ -70,7 +70,7 @@
             --accent-dark: #F59E0B;
             --accent-gradient: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
         }
-        html { font-size: 90%; }
+        html { }
         body { 
             font-family: 'DM Sans', sans-serif; 
             background-color: var(--bg);

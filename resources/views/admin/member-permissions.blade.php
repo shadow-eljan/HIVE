@@ -3,8 +3,8 @@
 @section('title', 'Manage Permissions - HMS Platform')
 
 @section('content')
-<div class="p-8 lg:p-10">
-    <div class="max-w-4xl mx-auto">
+<div class="px-8 py-8 lg:px-10 lg:py-10">
+    <div class="w-full">
         <!-- Header -->
         <div class="mb-12 flex items-center justify-between">
             <div>

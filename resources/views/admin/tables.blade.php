@@ -30,7 +30,7 @@
     }
 @endphp
 
-<div class="p-8 lg:p-10 w-full relative transition-all duration-300" 
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative transition-all duration-300 flex flex-col min-h-full" 
      x-data="createTableManager({{ json_encode($tables->items()) }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
     
     {{-- Hexagon Pattern Overlay --}}
@@ -40,7 +40,7 @@
                 background-size: 750px; 
                 opacity: 0.085;"></div>
 
-    <div class="max-w-[1600px] mx-auto relative z-10" x-init="
+    <div class="w-full relative z-10 flex flex-col flex-1" x-init="
         $nextTick(() => scrollToActiveTable());
         $watch('selectedTable', () => scrollToActiveTable());
     ">
@@ -92,7 +92,7 @@
             {{ $tables->links('vendor.pagination.tailwind-custom') }}
         </div>
 
-        <div class="flex flex-col xl:flex-row h-auto lg:h-[calc(100vh-280px)] gap-8">
+        <div class="flex flex-col xl:flex-row flex-1 min-h-[500px] gap-8">
             <!-- Live View Matrix (Left) -->
             <div class="flex-1 bg-theme-surface rounded-4xl shadow-sm border border-theme-border overflow-hidden p-8 lg:p-12 relative flex flex-col items-center justify-center min-h-[400px]">
                 <div class="absolute top-8 left-8 lg:top-10 lg:left-10 z-20">

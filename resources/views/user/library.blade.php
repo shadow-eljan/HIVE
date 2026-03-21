@@ -52,7 +52,7 @@
                         background-size: 750px; 
                         opacity: 0.085;"></div>
             
-            <div class="max-w-[1600px] mx-auto w-full relative z-10">
+        <div class="max-w-7xl mx-auto w-full relative z-10">
                 
                 {{-- Library Header --}}
                 <section class="mb-10">

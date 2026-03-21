@@ -11,8 +11,8 @@
                 background-size: 750px; 
                 opacity: 0.085;"></div>
 
-    <div class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
-        <div class="max-w-7xl mx-auto">
+    <div class="flex-1 overflow-y-auto px-8 py-8 lg:px-10 lg:py-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
+        <div class="w-full">
             <div class="flex justify-between items-center mb-12">
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">User Management</h1>

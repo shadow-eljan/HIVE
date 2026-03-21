@@ -76,7 +76,6 @@
         }
 
         html {
-            font-size: 90%;
         }
 
         body {

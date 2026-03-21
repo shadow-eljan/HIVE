@@ -3,7 +3,7 @@
 @section('title', 'Admin Dashboard - HMS Platform')
 
 @section('content')
-<div class="p-8 lg:p-10 w-full relative">
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -11,7 +11,7 @@
                 background-size: 750px; 
                 opacity: 0.085;"></div>
 
-    <div class="max-w-7xl mx-auto relative z-10">
+    <div class="w-full relative z-10">
         <!-- Header -->
         <div class="mb-10">
             <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Admin Dashboard</h1>

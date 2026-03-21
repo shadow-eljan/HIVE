@@ -172,7 +172,7 @@
                     background-size: 750px; 
                     opacity: 0.06;"></div>
         
-        <div class="w-full relative z-10 max-w-[1400px] mx-auto">
+        <div class="w-full relative z-10 max-w-7xl mx-auto">
             
             {{-- Page Header --}}
             <div class="mb-10">

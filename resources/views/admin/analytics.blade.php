@@ -3,7 +3,7 @@
 @section('title', 'Analytics - HMS Platform')
 
 @section('content')
-<div class="p-6 lg:p-10 w-full relative">
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
     {{-- Background pattern --}}
     <div class="fixed inset-0 pointer-events-none z-0"
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}');
@@ -11,12 +11,12 @@
                 background-size: 750px;
                 opacity: 0.085;"></div>
 
-    <div class="max-w-7xl mx-auto relative z-10">
+    <div class="w-full relative z-10">
 
         {{-- Header --}}
         <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-                <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-1">Analytics</h1>
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Analytics</h1>
                 <p class="text-sm text-theme-text-muted">System-wide data insights across all booking activity.</p>
             </div>
 
