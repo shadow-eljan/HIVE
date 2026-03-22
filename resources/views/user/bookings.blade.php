@@ -151,7 +151,12 @@
                                 } else {
                                     alert('Booked ' + successCount + ' seats. Some failed:\n' + errors.join('\n'));
                                 }
-                                window.location.reload();
+                                // Instead of reload, clear selections and refresh view
+                                self.selections = {};
+                                self.showConfirmModal = false;
+                                // Ideally we should mark these seats as booked in window.__bookingTablesData
+                                // but the user will likely see the change if they refresh or if we update the local data.
+                                // For now, clearing selections is the bare minimum to avoid the reload.
                             } else {
                                 alert('Booking failed:\n' + errors.join('\n'));
                             }

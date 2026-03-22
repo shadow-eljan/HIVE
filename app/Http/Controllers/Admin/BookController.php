@@ -119,8 +119,8 @@ class BookController extends Controller
                 'title' => ['required', 'string', 'max:255'],
                 'author' => ['required', 'string', 'max:255'],
                 'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['nullable', 'string', 'max:20'],
-                'cover_image' => ['nullable', 'string', 'max:500'],
+                'isbn' => ['required', 'string', 'max:20'],
+                'cover_image' => ['nullable', 'string', 'max:2048'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // 2MB max
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
                 'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'], // 20MB max
@@ -141,6 +141,13 @@ class BookController extends Controller
 
             Book::create($data);
 
+            if (request()->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Book created successfully.'
+                ]);
+            }
+
             return redirect()->route('admin.books')->with('success', 'Book created.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Store Validation Failed: ', $e->errors());
@@ -160,15 +167,14 @@ class BookController extends Controller
                 'title' => ['required', 'string', 'max:255'],
                 'author' => ['required', 'string', 'max:255'],
                 'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['nullable', 'string', 'max:20'],
-                'cover_image' => ['nullable', 'string', 'max:500'],
+                'isbn' => ['required', 'string', 'max:20'],
+                'cover_image' => ['nullable', 'string', 'max:2048'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
                 'pdf_file' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             ]);
 
             if ($request->hasFile('cover_file')) {
-                // Delete old local cover if it was a file
                 if ($book->cover_image && !filter_var($book->cover_image, FILTER_VALIDATE_URL)) {
                     \Illuminate\Support\Facades\Storage::disk('public')->delete($book->cover_image);
                 }
@@ -176,7 +182,6 @@ class BookController extends Controller
             }
 
             if ($request->hasFile('pdf_file')) {
-                // Delete old PDF if exists
                 if ($book->pdf_path) {
                     \Illuminate\Support\Facades\Storage::disk('local')->delete($book->pdf_path);
                 }
@@ -189,17 +194,31 @@ class BookController extends Controller
 
             $book->update($data);
 
+            if (request()->ajax()) {
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Book updated successfully.'
+                ]);
+            }
+
+            return redirect()->route('admin.books')->with('success', 'Book updated.');
+
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Update Validation Failed for ID ' . $book->id . ': ', $e->errors());
             throw $e;
         }
-
-        return redirect()->route('admin.books')->with('success', 'Book updated.');
     }
 
     public function destroy(Book $book)
     {
         $book->delete();
+
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Book deleted successfully.'
+            ]);
+        }
 
         return redirect()->route('admin.books')->with('success', 'Book deleted.');
     }

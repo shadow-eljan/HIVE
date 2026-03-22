@@ -96,7 +96,9 @@
                             <tbody class="divide-y divide-theme-border">
                                 @foreach($books as $book)
                                     <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group"
-                                        x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}')"
+                                        x-data="{ removed: false }"
+                                        x-show="!removed && matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}')"
+                                        @book-processed.window="if($event.detail.id == {{ $book->id }}) removed = true"
                                         x-transition:enter="transition ease-out duration-200"
                                         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
                                         <td class="px-8 py-6">
@@ -249,7 +251,12 @@
                             <!-- Create Form -->
                             <div x-show="!editMode">
                                 <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data"
-                                    class="space-y-6">
+                                    class="space-y-6"
+                                    @submit.prevent="window.submitAjax({
+                                        url: $el.action,
+                                        data: new FormData($el),
+                                        onSuccess: () => { bookModal = false; window.location.reload(); }
+                                    })">
                                     @csrf
                                     <!-- Type Toggle -->
                                     <div class="bg-theme-bg p-2 rounded-2xl flex gap-2 mb-8 border border-theme-border">
@@ -266,22 +273,22 @@
                                         <input type="hidden" name="type" :value="selectedBook.type">
                                     </div>
 
-                                    <div>
-                                        <label
-                                            class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
-                                            Details</label>
-                                        <div class="space-y-4">
-                                            <input type="text" name="title" x-model="selectedBook.title"
-                                                placeholder="Book Title" required
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="author" x-model="selectedBook.author"
-                                                placeholder="Author Name" required
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="isbn" x-model="selectedBook.isbn"
-                                                placeholder="ISBN (Optional)"
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                        </div>
+                                <div>
+                                    <label
+                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
+                                        Details</label>
+                                    <div class="space-y-4">
+                                        <input type="text" name="title" x-model="selectedBook.title"
+                                            placeholder="Book Title" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        <input type="text" name="author" x-model="selectedBook.author"
+                                            placeholder="Author Name" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        <input type="text" name="isbn" x-model="selectedBook.isbn"
+                                            placeholder="ISBN" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                     </div>
+                                </div>
 
                                     <div class="grid grid-cols-2 gap-4 mt-4">
                                         <div x-show="selectedBook.type === 'Physical'">
@@ -329,7 +336,12 @@
                             <!-- Edit Form -->
                             <div x-show="editMode">
                                 <form :action="'/admin/books/' + selectedBook.id" method="POST" enctype="multipart/form-data"
-                                    class="space-y-6">
+                                    class="space-y-6"
+                                    @submit.prevent="window.submitAjax({
+                                        url: $el.action,
+                                        data: new FormData($el),
+                                        onSuccess: () => { bookModal = false; window.location.reload(); }
+                                    })">
                                     @csrf
                                     @method('PUT')
 
@@ -348,30 +360,30 @@
                                         <input type="hidden" name="type" :value="selectedBook.type">
                                     </div>
 
-                                    <div class="grid grid-cols-1 gap-4">
-                                        <div class="space-y-4">
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
+                                                Title</label>
+                                            <input type="text" name="title" x-model="selectedBook.title" required
+                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label
-                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
-                                                    Title</label>
-                                                <input type="text" name="title" x-model="selectedBook.title" required
+                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Author</label>
+                                                <input type="text" name="author" x-model="selectedBook.author" required
                                                     class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                             </div>
-                                            <div class="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label
-                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Author</label>
-                                                    <input type="text" name="author" x-model="selectedBook.author" required
-                                                        class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                                </div>
-                                                <div>
-                                                    <label
-                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN</label>
-                                                    <input type="text" name="isbn" x-model="selectedBook.isbn"
-                                                        class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                                </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN *</label>
+                                                <input type="text" name="isbn" x-model="selectedBook.isbn" required
+                                                    class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                             </div>
                                         </div>
+                                    </div>
 
                                         <div x-show="selectedBook.type === 'Virtual'">
                                             <label
@@ -876,7 +888,15 @@
                         <div class="flex gap-4">
                             <button @click="deleteModal = false"
                                 class="flex-1 py-4 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl font-black uppercase tracking-widest hover:text-theme-text-primary transition text-[10px]">Cancel</button>
-                            <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1">
+                            <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1"
+                                @submit.prevent="window.submitAjax({
+                                    url: $el.action,
+                                    method: 'DELETE',
+                                    onSuccess: () => { 
+                                        deleteModal = false; 
+                                        window.dispatchEvent(new CustomEvent('book-processed', { detail: { id: selectedBook.id } }));
+                                    }
+                                })">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
@@ -1033,28 +1053,17 @@
                                 return;
                             }
 
-                            const form = document.createElement('form');
-                            form.method = 'POST';
-                            form.action = '{{ route("admin.books.store") }}';
-
-                            const csrf = document.createElement('input');
-                            csrf.type = 'hidden';
-                            csrf.name = '_token';
-                            csrf.value = '{{ csrf_token() }}';
-                            form.appendChild(csrf);
-
-                            Object.keys(this.selectedBook).forEach(key => {
-                                if (this.selectedBook[key] !== null) {
-                                    const input = document.createElement('input');
-                                    input.type = 'hidden';
-                                    input.name = key;
-                                    input.value = this.selectedBook[key];
-                                    form.appendChild(input);
+                            window.submitAjax({
+                                url: '{{ route("admin.books.store") }}',
+                                data: {
+                                    ...this.selectedBook,
+                                    _token: '{{ csrf_token() }}'
+                                },
+                                onSuccess: () => {
+                                    this.smartCatalogModal = false;
+                                    window.location.reload();
                                 }
                             });
-
-                            document.body.appendChild(form);
-                            form.submit();
                         },
 
                         openEdit(book) {
