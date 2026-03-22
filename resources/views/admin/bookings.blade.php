@@ -139,7 +139,13 @@
                         </thead>
                         <tbody class="divide-y divide-theme-border/50">
                             @foreach($bookings ?? [] as $booking)
-                                <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
+                                <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group"
+                                    x-data="{ removed: false }" 
+                                    x-show="!removed"
+                                    x-transition:leave="transition ease-in duration-300"
+                                    x-transition:leave-start="opacity-100 scale-100"
+                                    x-transition:leave-end="opacity-0 scale-95"
+                                    x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                     <td class="px-8 py-6">
                                         <div
                                             class="font-bold text-theme-text-primary transition-colors group-hover:text-amber text-lg leading-tight">
@@ -219,7 +225,7 @@
                                             @if($booking->status === 'pending')
                                                 <button type="button" @click="window.submitAjax({
                                                                             url: '{{ route('admin.bookings.approve', $booking) }}',
-                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                            onSuccess: () => { removed = true; }
                                                                         })" title="Approve Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -229,7 +235,7 @@
                                                 </button>
                                                 <button type="button" @click="window.submitAjax({
                                                                             url: '{{ route('admin.bookings.reject', $booking) }}',
-                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000),
+                                                                            onSuccess: () => { removed = true; },
                                                                             confirmText: 'Are you sure you want to reject this booking?',
                                                                             confirmType: 'danger'
                                                                         })" title="Reject Request"
@@ -261,7 +267,7 @@
                                             @elseif($booking->extension_requested && $booking->extension_status === 'pending')
                                                 <button type="button" @click="window.submitAjax({
                                                                             url: '{{ route('admin.extension.approve', $booking) }}',
-                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                            onSuccess: () => { removed = true; }
                                                                         })" title="Approve Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-amber text-charcoal rounded-xl hover:bg-amber-dark transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -271,7 +277,7 @@
                                                 </button>
                                                 <button type="button" @click="window.submitAjax({
                                                                             url: '{{ route('admin.extension.reject', $booking) }}',
-                                                                            onSuccess: () => setTimeout(() => window.location.reload(), 1000)
+                                                                            onSuccess: () => { removed = true; }
                                                                         })" title="Reject Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl hover:bg-gray-100 transition shadow-sm active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -469,8 +475,8 @@
                     input.classList.remove('border-theme-border');
                     input.classList.add('border-green-400');
                     setTimeout(() => {
+                        window.dispatchEvent(new CustomEvent('booking-processed', { detail: { id: _handoverState.bookingId } }));
                         closeHandoverModal();
-                        window.location.reload();
                     }, 1500);
                 } else {
                     showHandoverFeedback('error', data.message || 'Validation failed.');
