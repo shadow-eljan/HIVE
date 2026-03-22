@@ -72,7 +72,7 @@
         </div>
         
         @if(isset($bookings) && $bookings->count() > 0)
-            <div class="overflow-x-auto">
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left">
                     <thead>
                         <tr class="bg-theme-bg/50 border-b border-theme-border">
@@ -166,6 +166,73 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Mobile card list --}}
+            <div class="md:hidden divide-y divide-theme-border/60">
+                @foreach($bookings as $booking)
+                <div class="p-5 hover:bg-theme-accent-subtle/20 transition-colors">
+                    
+                    {{-- Top: cover + title + type badge --}}
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="w-10 h-14 bg-theme-surface border border-theme-border rounded-lg shrink-0 overflow-hidden shadow-sm">
+                            @if($booking->bookable?->cover_image_url)
+                                <img src="{{ $booking->bookable->cover_image_url }}" class="w-full h-full object-cover">
+                            @else
+                                <div class="w-full h-full flex items-center justify-center text-theme-accent-text bg-theme-accent-subtle/50">
+                                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                                </div>
+                            @endif
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-theme-text-secondary text-sm leading-tight truncate">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
+                            <div class="text-xs text-theme-text-muted italic opacity-80 mt-0.5">by {{ $booking->bookable?->author ?? 'Unknown' }}</div>
+                            <span class="mt-1.5 inline-block px-2 py-0.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                {{ $booking->bookable?->type ?? 'Unknown' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Due date progress --}}
+                    @php
+                        $total = (int) $booking->start_time->diffInDays($booking->end_time) ?: 1;
+                        $remaining = (int) now()->diffInDays($booking->end_time, false);
+                        $percent = $booking->end_time->isPast() ? 100 : max(0, min(100, (1 - ($remaining / $total)) * 100));
+                    @endphp
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="flex-1 bg-theme-border/50 h-1.5 rounded-full overflow-hidden">
+                            <div class="h-full {{ $booking->end_time->isPast() ? 'bg-crimson' : 'bg-amber' }}" style="width: {{ $percent }}%"></div>
+                        </div>
+                        <span class="text-[0.8125rem] font-semibold {{ $booking->end_time->isPast() ? 'text-crimson' : 'text-theme-text-secondary' }} shrink-0">
+                            {{ $booking->end_time->format('M d, Y') }}
+                            @if($booking->end_time->isPast()) <span class="text-[9px]">(Overdue)</span>@endif
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-theme-text-muted font-semibold tracking-wide mb-4">{{ max(0, $remaining) }} days left</div>
+
+                    {{-- Action full-width --}}
+                    @if($booking->bookable?->type === 'Virtual')
+                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="w-full flex items-center justify-center py-2.5 bg-charcoal text-white rounded-xl text-xs font-bold uppercase tracking-wide transition-all active:scale-95">
+                            Read Now
+                        </a>
+                    @else
+                        @php
+                            $diffInDays = now()->diffInDays($booking->end_time, false);
+                            $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
+                        @endphp
+                        @if($booking->extension_requested)
+                            <div class="w-full py-2.5 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-wide text-center opacity-75">Extension Pending</div>
+                        @elseif($canExtend)
+                            <form action="{{ route('user.books.extend', $booking) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full py-2.5 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-wide active:scale-95 transition-all">Extend</button>
+                            </form>
+                        @else
+                            <div class="w-full py-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-wide text-center opacity-40">Extend (available 2 days before due)</div>
+                        @endif
+                    @endif
+                </div>
+                @endforeach
             </div>
         @else
             <!-- Empty State -->

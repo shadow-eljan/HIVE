@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Table -->
-                <div class="overflow-x-auto">
+                <div class="hidden xl:block overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-theme-bg/50">
                             <tr>
@@ -221,7 +221,7 @@
                                     </td>
                                     <td class="px-8 py-6 text-right">
                                         <div
-                                            class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                            class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
                                             @if($booking->status === 'pending')
                                                 <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')" title="Approve Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
@@ -278,6 +278,112 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                {{-- Show card list on mobile, hide on xl --}}
+                <div class="xl:hidden space-y-3 p-4">
+                    @forelse($bookings ?? [] as $booking)
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-5 space-y-4"
+                             x-data="{ removed: false }" x-show="!removed"
+                             x-transition:leave="transition ease-in duration-300"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
+                            
+                            {{-- Top row: Member + UID --}}
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm">{{ $booking->user->name }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-0.5">UID: {{ $booking->user->id }}</div>
+                                </div>
+                            </div>
+
+                            {{-- Middle: Asset Type + Asset Details --}}
+                            <div class="flex items-start gap-3">
+                                <span class="px-2 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[8px] font-semibold uppercase rounded-md tracking-wider shrink-0 mt-0.5">
+                                    {{ str_replace('App\\Models\\', '', $booking->bookable_type) }}
+                                </span>
+                                <div class="text-sm font-semibold text-theme-text-secondary leading-tight">
+                                    @if($booking->bookable)
+                                        @if($booking->bookable_type === 'App\Models\Seat')
+                                            SEAT {{ $booking->bookable->seat_number }} <span class="text-theme-text-muted text-xs">(TABLE T{{ $booking->bookable->table->table_number ?? '?' }})</span>
+                                        @elseif($booking->bookable_type === 'App\Models\CoworkingTable')
+                                            TABLE T{{ $booking->bookable->table_number }}
+                                        @else
+                                            {{ $booking->bookable->title ?? 'UNREGISTERED' }}
+                                        @endif
+                                    @else
+                                        <span class="text-crimson italic">DELETED RESOURCE</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Schedule & Status --}}
+                            <div class="flex items-center justify-between gap-2 border-t border-theme-border/50 pt-3">
+                                <div>
+                                    <div class="text-xs font-semibold text-theme-text-secondary">
+                                        @if($booking->bookable_type === 'App\Models\Book')
+                                            {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
+                                        @else
+                                            {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
+                                        @endif
+                                    </div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-0.5 tracking-wider">
+                                        @if($booking->bookable_type === 'App\Models\Book')
+                                            {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }} DAYS
+                                        @else
+                                            THRU {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                        @endif
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="px-2.5 py-1 text-[9px] font-semibold uppercase rounded-md tracking-wider {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
+                                        {{ str_replace('_', ' ', $booking->status) }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {{-- Actions --}}
+                            <div class="flex gap-2 pt-2">
+                                @if($booking->status === 'pending')
+                                    <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')"
+                                            class="flex-1 py-2.5 bg-green-500/10 text-green-600 border border-green-200 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Approve
+                                    </button>
+                                    <button type="button" onclick="openRejectModal('{{ route('admin.bookings.reject', $booking) }}', 'booking')"
+                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Reject
+                                    </button>
+                                @elseif($booking->status === 'handover_pending')
+                                    <button type="button" onclick="openHandoverModal({
+                                                bookingId: {{ $booking->id }},
+                                                userName: '{{ addslashes($booking->user->name) }}',
+                                                bookTitle: '{{ addslashes($booking->bookable->title ?? 'Unknown') }}',
+                                                expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
+                                                handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
+                                            })"
+                                            class="flex-1 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary flex items-center justify-center gap-1.5 active:scale-95">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                        Scan & Handover
+                                    </button>
+                                @endif
+                                @if($booking->extension_requested && $booking->extension_status === 'pending')
+                                    <button type="button" onclick="openApproveModal('{{ route('admin.extension.approve', $booking) }}', 'extension')"
+                                            class="flex-1 py-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Approve Ext.
+                                    </button>
+                                    <button type="button" onclick="openRejectModal('{{ route('admin.extension.reject', $booking) }}', 'extension')"
+                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Reject Ext.
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-8 text-center flex flex-col items-center">
+                            <h4 class="text-xl font-bold text-theme-text-primary mb-2">No pending requests</h4>
+                        </div>
+                    @endforelse
                 </div>
             </div>
             <div class="mt-8">

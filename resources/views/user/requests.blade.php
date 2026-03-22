@@ -179,7 +179,7 @@
                                 Desk Reservations
                             </h2>
                             <div class="bg-theme-surface rounded-3xl border border-theme-border overflow-hidden shadow-sm">
-                                <div class="overflow-x-auto">
+                                <div class="hidden md:block overflow-x-auto">
                                     <table class="w-full text-left">
                                         <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
@@ -246,6 +246,45 @@
                                     </table>
                                 </div>
                             </div>
+
+                            {{-- Mobile card list for Desk Reservations --}}
+                            <div class="md:hidden divide-y divide-theme-border mt-4 bg-theme-surface rounded-3xl border border-theme-border overflow-hidden">
+                                @foreach($activeRequests['table_bookings'] as $booking)
+                                @php
+                                    $name = 'Unknown';
+                                    if ($booking->bookable_type === 'App\Models\Seat') {
+                                        $name = 'Cluster ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
+                                    } elseif ($booking->bookable_type === 'App\Models\CoworkingTable') {
+                                        $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
+                                    }
+                                    $statusClasses = match($booking->status) {
+                                        'pending' => 'bg-amber/10 text-amber border border-amber/20',
+                                        'approved' => 'bg-green-500/10 text-green-600 border border-green-200',
+                                        default => 'bg-theme-bg text-theme-text-muted border-theme-border'
+                                    };
+                                @endphp
+                                <div class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div>
+                                            <div class="font-semibold text-theme-text-secondary text-sm">{{ $name }}</div>
+                                            <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5">TB-{{ $booking->id }}</div>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest {{ $statusClasses }} shrink-0">
+                                            {{ str_replace('_', ' ', $booking->status) }}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs font-semibold text-theme-text-muted">
+                                        {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }} — {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                    </div>
+                                    @if(in_array($booking->status, ['pending', 'approved']))
+                                    <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;"
+                                            class="w-full py-2.5 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
+                                        Cancel Reservation
+                                    </button>
+                                    @endif
+                                </div>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
 
@@ -256,7 +295,7 @@
                                 Library Books
                             </h2>
                             <div class="bg-theme-surface rounded-3xl border border-theme-border overflow-hidden shadow-sm">
-                                <div class="overflow-x-auto">
+                                <div class="hidden md:block overflow-x-auto">
                                     <table class="w-full text-left">
                                         <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
@@ -321,16 +360,60 @@
                                     </table>
                                 </div>
                             </div>
+
+                            {{-- Mobile card list for Library Books --}}
+                            <div class="md:hidden divide-y divide-theme-border mt-4 bg-theme-surface rounded-3xl border border-theme-border overflow-hidden">
+                                @foreach($activeRequests['book_borrowings'] as $borrowing)
+                                @php
+                                    $bookFullName = $borrowing->bookable->title ?? 'Untitled';
+                                    $bookStatusClasses = match($borrowing->status) {
+                                        'approved' => 'bg-green-500/10 text-green-600 border border-green-200 shadow-md',
+                                        'out' => 'bg-charcoal text-white shadow-lg',
+                                        'overdue' => 'bg-rose-50 text-rose-700 border-rose-200/50',
+                                        'handover_pending' => 'bg-theme-accent-bg/10 text-theme-accent-text border border-theme-accent-text shadow-sm',
+                                        default => 'bg-theme-bg text-theme-text-muted border-theme-border'
+                                    };
+                                @endphp
+                                <div class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="flex items-center gap-3">
+                                            @if($borrowing->bookable?->cover_image_url)
+                                                <img src="{{ $borrowing->bookable->cover_image_url }}" class="w-10 h-14 object-cover rounded-lg shadow-sm border border-theme-border" alt="">
+                                            @else
+                                                <div class="w-10 h-14 bg-theme-bg/50 rounded-lg flex items-center justify-center text-theme-accent-text border border-theme-border">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3.063 6.253M12 6.253c1.168-.777 2.754-1.253 4.5-1.253s3.332.476 4.437 1.253v13c-1.105-.777-2.731-1.253-4.437-1.253C14.246 19 12.66 19.477 12 20.253M12 20.253C10.832 19.477 9.246 19 7.5 19 5.865 19 4.385 19.344 3.063 20.253"></path></svg>
+                                                </div>
+                                            @endif
+                                            <div>
+                                                <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $bookFullName }}</div>
+                                                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5">BB-{{ $borrowing->id }}</div>
+                                            </div>
+                                        </div>
+                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $bookStatusClasses }} shrink-0 text-center flex items-center justify-center">
+                                            {{ str_replace('_', ' ', $borrowing->status) }}
+                                        </span>
+                                    </div>
+                                    <div class="text-xs font-semibold text-theme-text-muted mt-2">
+                                        Schedule: {{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }} — Due: {{ \Carbon\Carbon::parse($borrowing->end_time)->format('M d') }}
+                                    </div>
+                                    @if(in_array($borrowing->status, ['out', 'approved']))
+                                    <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
+                                            class="w-full mt-2 py-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
+                                        Extend Due Date
+                                    </button>
+                                    @endif
+                                </div>
+                                @endforeach
+                            </div>
                         </div>
                     @endif
                 @endif
             </div>
->
 
             <!-- Request History Tab -->
             <div x-show="activeTab === 'history'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
                  <div class="bg-theme-surface rounded-3xl border border-theme-border overflow-hidden">
-                    <div class="overflow-x-auto">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left">
                             <thead class="bg-theme-bg border-b border-theme-border">
                                 <tr>
@@ -404,22 +487,57 @@
                         </table>
                     </div>
                 </div>
+
+                {{-- Mobile card list for Request History --}}
+                <div class="md:hidden divide-y divide-theme-border mt-4 bg-theme-surface rounded-3xl border border-theme-border overflow-hidden">
+                    @forelse($historyRequests as $request)
+                    @php
+                        $itemName = 'Unknown';
+                        $itemId = 'REQ-' . $request->id;
+                        if ($request->bookable_type === 'App\Models\Seat') {
+                           $itemName = 'Cluster ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
+                        } elseif ($request->bookable_type === 'App\Models\CoworkingTable') {
+                            $itemName = 'Full Cluster ' . ($request->bookable->table_number ?? '?');
+                        } elseif ($request->bookable_type === 'App\Models\Book') {
+                            $itemName = $request->bookable->title ?? 'Book';
+                        }
+                        $statusClasses = match($request->status) {
+                            'completed', 'returned' => 'bg-green-600/10 text-green-700 border border-green-300 shadow-sm',
+                            'cancelled' => 'bg-slate-50 text-slate-500 border-slate-200/50',
+                            'rejected', 'overdue' => 'bg-crimson/10 text-crimson border border-crimson/20 shadow-sm',
+                            default => 'bg-theme-accent-subtle text-theme-text-primary border-theme-border'
+                        };
+                    @endphp
+                    <div class="p-5 space-y-2 hover:bg-[rgba(255,249,230,0.3)] transition-colors">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $itemName }}</div>
+                            <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $statusClasses }} shrink-0">{{ $request->status }}</span>
+                        </div>
+                        <div class="text-xs text-theme-text-muted mt-1">{{ \Carbon\Carbon::parse($request->start_time)->format('M d, Y') }}</div>
+                        @if(isset($request->penalty) && $request->penalty > 0)
+                            <div class="text-xs font-bold text-crimson mt-1.5">Penalty: ${{ number_format($request->penalty, 2) }}</div>
+                        @endif
+                    </div>
+                    @empty
+                    <div class="p-8 text-center text-theme-text-muted italic text-sm">No request history found.</div>
+                    @endforelse
+                </div>
             </div>
         </div>
     </div>
 
     <template x-teleport="body">
         <!-- Cancel Confirmation Modal -->
-        <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+        <div x-show="showCancelModal" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
-             @click.self="showCancelModal = false"
-             x-transition:enter="transition ease-out duration-300" 
-             x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
-             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-200" 
-             x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
-             x-transition:leave-end="opacity-0 scale-90 translate-y-4">
-            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans">
+             @click.self="showCancelModal = false">
+            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans"
+                 x-transition:enter="transition ease-out duration-300" 
+                 x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-200" 
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
+                 x-transition:leave-end="opacity-0 scale-90 translate-y-4">
                 <div class="p-8">
                     <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Confirm Cancellation</h3>
                     <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
@@ -441,16 +559,16 @@
 
     <template x-teleport="body">
         <!-- Extend Confirmation Modal -->
-        <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+        <div x-show="showExtendModal" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
              x-cloak
-             @click.self="showExtendModal = false"
-             x-transition:enter="transition ease-out duration-300" 
-             x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
-             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-200" 
-             x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
-             x-transition:leave-end="opacity-0 scale-90 translate-y-4">
-            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans">
+             @click.self="showExtendModal = false">
+            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans"
+                 x-transition:enter="transition ease-out duration-300" 
+                 x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-200" 
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
+                 x-transition:leave-end="opacity-0 scale-90 translate-y-4">
                 <div class="p-8">
                     <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Request Extension</h3>
                     <div class="border-b border-dashed border-theme-border/40 mb-6"></div>

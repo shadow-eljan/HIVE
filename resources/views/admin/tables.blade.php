@@ -72,7 +72,7 @@
         </div>
 
         <!-- Horizontal Table Navigation Bar -->
-        <div class="mb-10 w-full overflow-hidden">
+        <div class="mb-10 w-full">
             <div class="flex gap-3 overflow-x-auto custom-scrollbar-horizontal pt-4 pb-4 pr-12 w-full">
                 @foreach($tables as $table)
                 <button @click="selectedTable = {{ $table->id }}"

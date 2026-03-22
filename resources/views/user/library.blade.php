@@ -165,7 +165,7 @@
                                 <p class="text-[0.7rem] text-theme-text-muted font-medium mb-3" x-text="'by ' + book.author"></p>
                                 
                                 {{-- Go to details arrow --}}
-                                <div class="mt-auto pt-2 flex items-center gap-1.5 text-[0.7rem] font-bold text-amber-dark opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider">
+                                <div class="mt-auto pt-2 flex items-center gap-1.5 text-[0.7rem] font-bold text-amber-dark opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-opacity uppercase tracking-wider">
                                     View Details
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                                 </div>
