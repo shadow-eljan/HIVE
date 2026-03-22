@@ -25,6 +25,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function ($schedule) {
         $schedule->command('mail:send-reminders')->dailyAt('09:00');
         $schedule->command('app:cancel-expired-bookings')->hourly();
+        
+        // Auto-return expired virtual books
+        $schedule->call(function () {
+            DB::table('bookings')
+                ->join('books', 'bookings.bookable_id', '=', 'books.id')
+                ->where('bookings.bookable_type', \App\Models\Book::class)
+                ->where('books.type', 'Virtual')
+                ->whereIn('bookings.status', ['approved', 'out'])
+                ->where('bookings.end_time', '<', now())
+                ->update(['bookings.status' => 'returned', 'bookings.returned_at' => now()]);
+        })->everyFiveMinutes();
+
         $schedule->call(function () {
             DB::table('notifications')
                 ->where('read_at', '<', now()->subDays(14))

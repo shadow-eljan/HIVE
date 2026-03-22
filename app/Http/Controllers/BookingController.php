@@ -308,6 +308,10 @@ class BookingController extends Controller
                     $query->where('type', 'Virtual');
                 })
                 ->whereIn('status', ['pending', 'approved', 'out', 'handover_pending'])
+                ->where(function($q) {
+                    $q->whereNull('end_time')
+                      ->orWhere('end_time', '>', now());
+                })
                 ->count();
 
             if ($activeVirtualCount >= 3) {
