@@ -8,14 +8,31 @@
     $activeStatuses = ['pending', 'approved', 'out', 'handover_pending', 'overdue'];
     $historyStatuses = ['completed', 'returned', 'cancelled', 'rejected'];
 
+    // Function to filter out redundant seat bookings that are part of a table reservation
+    $filterRedundantSeats = function ($collection) {
+        $tableBookings = $collection->filter(fn($b) => $b->bookable_type === \App\Models\CoworkingTable::class);
+        return $collection->filter(function($b) use ($tableBookings) {
+            if ($b->bookable_type !== \App\Models\Seat::class) return true;
+            
+            // If it's a seat, check if there's an active table booking for the same time & table
+            $hasParentTable = $tableBookings->contains(function($tbl) use ($b) {
+                return $tbl->bookable_id === ($b->bookable->coworking_table_id ?? null) &&
+                       $tbl->user_id === $b->user_id &&
+                       $tbl->start_time->eq($b->start_time) &&
+                       $tbl->end_time->eq($b->end_time);
+            });
+            return !$hasParentTable;
+        });
+    };
+
     // Partition Active vs History
-    $activeCollection = $bookings->filter(fn($b) => in_array($b->status, $activeStatuses));
-    $historyRequests = $bookings->filter(fn($b) => in_array($b->status, $historyStatuses));
+    $activeCollection = $filterRedundantSeats($bookings->filter(fn($b) => in_array($b->status, $activeStatuses)));
+    $historyRequests = $filterRedundantSeats($bookings->filter(fn($b) => in_array($b->status, $historyStatuses)));
 
     // Partition Active into Tables and Books
     $activeRequests = [
-        'table_bookings' => $activeCollection->filter(fn($b) => in_array($b->bookable_type, ['App\Models\Seat', 'App\Models\CoworkingTable', 'App\Models\Table'])),
-        'book_borrowings' => $activeCollection->filter(fn($b) => $b->bookable_type === 'App\Models\Book'),
+        'table_bookings' => $activeCollection->filter(fn($b) => in_array($b->bookable_type, [\App\Models\Seat::class, \App\Models\CoworkingTable::class, 'App\Models\Table'])),
+        'book_borrowings' => $activeCollection->filter(fn($b) => $b->bookable_type === \App\Models\Book::class),
     ];
     
     // Calculate Stats

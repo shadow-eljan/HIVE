@@ -50,7 +50,8 @@
                                         x-data="{ removed: false }" x-show="!removed"
                                         x-transition:leave="transition ease-in duration-300"
                                         x-transition:leave-start="opacity-100 scale-100"
-                                        x-transition:leave-end="opacity-0 scale-95">
+                                        x-transition:leave-end="opacity-0 scale-95"
+                                        x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                         <td class="px-8 py-6">
                                             <div class="font-bold text-theme-text-primary text-lg leading-tight">
                                                 {{ $booking->user->name }}
@@ -363,8 +364,8 @@
                     document.getElementById('returnIsbnInput').classList.remove('border-theme-border');
                     document.getElementById('returnIsbnInput').classList.add('border-green-400');
                     setTimeout(() => {
+                        window.dispatchEvent(new CustomEvent('booking-processed', { detail: { id: _returnState.bookingId } }));
                         closeReturnModal();
-                        window.location.reload();
                     }, 1800);
                 } else {
                     showReturnFeedback('error', data.message || 'Validation failed.');

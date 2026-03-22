@@ -60,8 +60,8 @@ class BookingController extends Controller
 
         $end = $start->copy()->addMinutes((int)$request->duration);
 
-        // Check for intersection with conflicting approved bookings
-        $hasConflict = Booking::where('bookable_id', $seat->id)
+        // Check for intersection with conflicting approved bookings (Seat OR its Parent Table)
+        $seatConflict = Booking::where('bookable_id', $seat->id)
             ->where('bookable_type', Seat::class)
             ->where('status', 'approved')
             ->where(function ($query) use ($start, $end) {
@@ -78,8 +78,25 @@ class BookingController extends Controller
             })
             ->exists();
 
-        if ($hasConflict) {
-            $msg = 'Time intersects with another user.';
+        $tableConflict = Booking::where('bookable_id', $seat->coworking_table_id)
+            ->where('bookable_type', CoworkingTable::class)
+            ->where('status', 'approved')
+            ->where(function ($query) use ($start, $end) {
+                $query->where(function ($q) use ($start, $end) {
+                    $q->where('start_time', '>=', $start)
+                      ->where('start_time', '<', $end);
+                })->orWhere(function ($q) use ($start, $end) {
+                    $q->where('end_time', '>', $start)
+                      ->where('end_time', '<=', $end);
+                })->orWhere(function ($q) use ($start, $end) {
+                    $q->where('start_time', '<', $start)
+                      ->where('end_time', '>', $end);
+                });
+            })
+            ->exists();
+
+        if ($seatConflict || $tableConflict) {
+            $msg = 'Time intersects with another user (seat or table reservation).';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
@@ -303,10 +320,24 @@ class BookingController extends Controller
         
         $booking = Booking::where('id', $request->booking_id)
             ->where('user_id', $request->user()->id)
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'approved'])
             ->firstOrFail();
 
-        $booking->delete();
+        // If it's a table, also cancel automated seat bookings
+        if ($booking->bookable_type === CoworkingTable::class) {
+            $table = $booking->bookable;
+            if ($table) {
+                $seatIds = $table->seats()->pluck('id');
+                Booking::where('user_id', $booking->user_id)
+                    ->where('bookable_type', Seat::class)
+                    ->whereIn('bookable_id', $seatIds)
+                    ->where('start_time', $booking->start_time)
+                    ->where('status', 'approved')
+                    ->update(['status' => 'cancelled']);
+            }
+        }
+
+        $booking->update(['status' => 'cancelled']);
 
         if ($request->ajax()) {
             return response()->json(['status' => 'success', 'message' => 'Request cancelled successfully.']);

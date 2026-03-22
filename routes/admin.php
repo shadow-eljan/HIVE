@@ -45,6 +45,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     
     // Book Management
     Route::get('/books', [AdminBookController::class, 'index'])->name('books');
+    Route::get('/books/{book}/borrowers', [AdminBookController::class, 'borrowers'])->name('books.borrowers');
     Route::post('/books', [AdminBookController::class, 'store'])->name('books.store');
     Route::get('/books/fetch/{isbn}', [AdminBookController::class, 'fetchFromOpenLibrary'])->name('books.fetch');
     Route::put('/books/{book}', [AdminBookController::class, 'update'])->name('books.update');

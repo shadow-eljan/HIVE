@@ -174,14 +174,22 @@
 
                     <!-- Global Status Overrides -->
                     <div class="flex gap-3 mb-6 font-sans">
-                        <form :action="currentTable ? `/admin/tables/${currentTable.id}/unlock-all` : '#'" method="POST" class="flex-1">
+                        <form :action="currentTable ? `/admin/tables/${currentTable.id}/unlock-all` : '#'" method="POST" class="flex-1"
+                              @submit.prevent="window.submitAjax({
+                                  url: $el.action,
+                                  onSuccess: () => window.location.reload()
+                              })">
                             @csrf
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                 Bulk Vacant
                             </button>
                         </form>
-                        <form :action="currentTable ? `/admin/tables/${currentTable.id}/maintenance` : '#'" method="POST" class="flex-1">
+                        <form :action="currentTable ? `/admin/tables/${currentTable.id}/maintenance` : '#'" method="POST" class="flex-1"
+                              @submit.prevent="window.submitAjax({
+                                  url: $el.action,
+                                  onSuccess: () => window.location.reload()
+                              })">
                             @csrf
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
@@ -224,19 +232,26 @@
                                  x-transition:enter-start="opacity-0 -translate-y-4"
                                  x-transition:enter-end="opacity-100 translate-y-0"
                                  class="mt-6 pt-6 border-t border-theme-border">
-                                <form :action="'/admin/seats/' + seat.id + '/toggle'" method="POST" class="flex gap-2">
-                                    @csrf
-                                    <button type="submit" name="status" value="vacant"
+                                <div class="flex gap-2">
+                                    <button type="button" 
+                                            @click="window.submitAjax({
+                                                url: '/admin/seats/' + seat.id + '/toggle',
+                                                onSuccess: (res) => { seat.is_booked = res.is_booked; editingSeat = null; }
+                                            })"
                                             class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
                                             :class="!seat.is_booked ? 'bg-green-500 border-green-500 text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Vacant
                                     </button>
-                                    <button type="submit" name="status" value="occupied"
+                                    <button type="button" 
+                                            @click="window.submitAjax({
+                                                url: '/admin/seats/' + seat.id + '/toggle',
+                                                onSuccess: (res) => { seat.is_booked = res.is_booked; editingSeat = null; }
+                                            })"
                                             class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
                                             :class="seat.is_booked ? 'bg-crimson border-crimson text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Occupied
                                     </button>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     </template>

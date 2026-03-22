@@ -28,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withSchedule(function ($schedule) {
         $schedule->command('mail:send-reminders')->dailyAt('09:00');
+        $schedule->command('app:cancel-expired-bookings')->hourly();
         $schedule->call(function () {
             DB::table('notifications')
                 ->where('read_at', '<', now()->subDays(14))

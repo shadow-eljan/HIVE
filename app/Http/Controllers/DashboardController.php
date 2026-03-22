@@ -23,6 +23,7 @@ class DashboardController extends Controller
             ->count();
 
         $borrowedBooksCount = \App\Models\Booking::where('user_id', $user->id)
+            ->whereHasMorph('bookable', [\App\Models\Book::class])
             ->where('bookable_type', \App\Models\Book::class)
             ->whereIn('status', ['approved', 'handover_pending', 'out'])
             ->count();
@@ -44,6 +45,7 @@ class DashboardController extends Controller
             ->get();
 
         $libraryBookings = \App\Models\Booking::with('bookable')
+            ->whereHasMorph('bookable', [\App\Models\Book::class])
             ->where('user_id', $user->id)
             ->whereIn('status', ['approved', 'pending', 'handover_pending', 'out', 'rejected'])
             ->where('bookable_type', \App\Models\Book::class)

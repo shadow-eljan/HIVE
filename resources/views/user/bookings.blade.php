@@ -76,33 +76,57 @@
             },
 
             confirmBooking() {
-                console.log('Confirming booking for seats:', this.selections);
                 if (this.isSubmitting) return;
                 this.isSubmitting = true;
                 var self = this;
 
-                var seatsToBook = [];
+                var date = window.__bookingDate;
+                var startTime = window.__bookingStartTime;
+                var duration = window.__bookingDuration;
 
+                // Case 1: Specific Table selected (Consolidated Request)
                 if (self.currentTableId) {
-                    var selSeats = self.selections[self.currentTableId] || [];
-                    var tbl = window.__bookingTablesData.find(function(t) { return t.id == self.currentTableId; });
-                    if (tbl) {
-                        selSeats.forEach(function(seatNum) {
-                            var seatObj = tbl.seats.find(function(s) { return s.seat_number == seatNum; });
-                            if (seatObj) seatsToBook.push(seatObj.id);
-                        });
-                    }
-                } else {
-                    Object.keys(self.selections).forEach(function(tableId) {
-                        var seats = self.selections[tableId];
-                        var tbl = window.__bookingTablesData.find(function(t) { return t.id == tableId; });
-                        if (!tbl) return;
-                        seats.forEach(function(seatNum) {
-                            var seatObj = tbl.seats.find(function(s) { return s.seat_number == seatNum; });
-                            if (seatObj) seatsToBook.push(seatObj.id);
-                        });
+                    fetch('/tables/' + self.currentTableId + '/book', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-TOKEN': window.__bookingCsrf,
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest'
+                        },
+                        body: JSON.stringify({ date: date, start_time: startTime, duration: duration })
+                    })
+                    .then(function(response) { return response.json().then(function(data) { return { ok: response.ok, data: data }; }); })
+                    .then(function(result) {
+                        if (result.ok) {
+                            alert(result.data.message || 'Table reservation request sent!');
+                            self.selections = {};
+                            self.showConfirmModal = false;
+                        } else {
+                            var errorMsg = result.data.message || 'Unknown error';
+                            alert('Table booking failed: ' + errorMsg);
+                        }
+                    })
+                    .catch(function() {
+                        alert('Network error during table booking.');
+                    })
+                    .finally(function() {
+                        self.isSubmitting = false;
                     });
+                    return;
                 }
+
+                // Case 2: Individual seats selected (Legacy/Multi-table)
+                var seatsToBook = [];
+                Object.keys(self.selections).forEach(function(tableId) {
+                    var seats = self.selections[tableId];
+                    var tbl = window.__bookingTablesData.find(function(t) { return t.id == tableId; });
+                    if (!tbl) return;
+                    seats.forEach(function(seatNum) {
+                        var seatObj = tbl.seats.find(function(s) { return s.seat_number == seatNum; });
+                        if (seatObj) seatsToBook.push(seatObj.id);
+                    });
+                });
 
                 if (seatsToBook.length === 0) {
                     alert('No seats selected.');
@@ -110,9 +134,6 @@
                     return;
                 }
 
-                var date = window.__bookingDate;
-                var startTime = window.__bookingStartTime;
-                var duration = window.__bookingDuration;
                 var successCount = 0;
                 var errors = [];
                 var completed = 0;
@@ -151,7 +172,8 @@
                                 } else {
                                     alert('Booked ' + successCount + ' seats. Some failed:\n' + errors.join('\n'));
                                 }
-                                window.location.reload();
+                                self.selections = {};
+                                self.showConfirmModal = false;
                             } else {
                                 alert('Booking failed:\n' + errors.join('\n'));
                             }
