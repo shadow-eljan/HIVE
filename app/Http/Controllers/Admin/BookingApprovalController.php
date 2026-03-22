@@ -93,6 +93,46 @@ class BookingApprovalController extends Controller
 
         $booking->update(['status' => 'approved']);
 
+        // If it's a table, automatically book all available seats
+        if ($booking->bookable_type === \App\Models\CoworkingTable::class) {
+            $table = $booking->bookable;
+            if ($table) {
+                $start = $booking->start_time;
+                $end = $booking->end_time;
+                
+                foreach ($table->seats as $seat) {
+                    // Check if seat already has an approved booking at this time
+                    $hasConflict = Booking::where('bookable_id', $seat->id)
+                        ->where('bookable_type', \App\Models\Seat::class)
+                        ->where('status', 'approved')
+                        ->where(function ($query) use ($start, $end) {
+                            $query->where(function ($q) use ($start, $end) {
+                                $q->where('start_time', '>=', $start)
+                                  ->where('start_time', '<', $end);
+                            })->orWhere(function ($q) use ($start, $end) {
+                                $q->where('end_time', '>', $start)
+                                  ->where('end_time', '<=', $end);
+                            })->orWhere(function ($q) use ($start, $end) {
+                                $q->where('start_time', '<', $start)
+                                  ->where('end_time', '>', $end);
+                            });
+                        })
+                        ->exists();
+
+                    if (!$hasConflict) {
+                        Booking::create([
+                            'user_id'       => $booking->user_id,
+                            'bookable_type' => \App\Models\Seat::class,
+                            'bookable_id'   => $seat->id,
+                            'status'        => 'approved',
+                            'start_time'    => $start,
+                            'end_time'      => $end,
+                        ]);
+                    }
+                }
+            }
+        }
+
         if ($booking->user->email_notifications) {
             Mail::to($booking->user->email)->send(new BookingStatusMail($booking, 'approved'));
         }
