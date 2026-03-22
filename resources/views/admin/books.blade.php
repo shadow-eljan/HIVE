@@ -320,7 +320,13 @@
                                             <label
                                                 class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR
                                                 Physical Upload</label>
-                                            <input type="file" name="cover_file" accept="image/*"
+                                            
+                                            <!-- Preview Area -->
+                                            <div x-show="selectedBook.coverPreview" class="mb-3">
+                                                <img :src="selectedBook.coverPreview" class="w-24 aspect-[2/3] object-cover rounded-xl border border-theme-border shadow-sm">
+                                            </div>
+
+                                            <input type="file" name="cover_file" accept="image/*" @change="handleCoverChange"
                                                 class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                                         </div>
                                     </div>
@@ -413,7 +419,13 @@
                                                 <label
                                                     class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR
                                                     Physical Upload</label>
-                                                <input type="file" name="cover_file" accept="image/*"
+                                                
+                                                <!-- Preview Area -->
+                                                <div x-show="selectedBook.coverPreview" class="mb-3">
+                                                    <img :src="selectedBook.coverPreview" class="w-24 aspect-[2/3] object-cover rounded-xl border border-theme-border shadow-sm">
+                                                </div>
+
+                                                <input type="file" name="cover_file" accept="image/*" @change="handleCoverChange"
                                                     class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                                             </div>
                                         </div>
@@ -938,6 +950,7 @@
                             pages: null,
                             genres: [],
                             description: '',
+                            coverPreview: null,
                         },
 
                         async fetchBookData() {
@@ -1003,11 +1016,12 @@
                             this.selectedBook.pages = null;
                             this.selectedBook.genres = [];
                             this.selectedBook.description = '';
+                            this.selectedBook.coverPreview = null;
                         },
 
                         openCreate() {
                             this.editMode = false;
-                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '' };
+                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '', coverPreview: null };
                             this.bookModal = true;
                         },
 
@@ -1036,7 +1050,7 @@
                             this.bookExists = false;
                             this.existingBookId = null;
                             this.errorMessage = '';
-                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '' };
+                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '', coverPreview: null };
                             this.$nextTick(() => {
                                 const input = document.getElementById('isbn-scan-input');
                                 if (input) input.focus();
@@ -1068,8 +1082,20 @@
 
                         openEdit(book) {
                             this.editMode = true;
-                            this.selectedBook = { ...book };
+                            this.selectedBook = { ...book, coverPreview: null };
                             this.bookModal = true;
+                        },
+
+                        handleCoverChange(event) {
+                            const file = event.target.files[0];
+                            if (file) {
+                                this.selectedBook.cover_image = ''; // Clear URL
+                                const reader = new FileReader();
+                                reader.onload = (e) => {
+                                    this.selectedBook.coverPreview = e.target.result;
+                                };
+                                reader.readAsDataURL(file);
+                            }
                         },
 
                         triggerDelete(book) {

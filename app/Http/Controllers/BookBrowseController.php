@@ -13,15 +13,20 @@ class BookBrowseController extends Controller
 
 
         foreach ($books as $book) {
-            // Only count approved/pending handover as "active" reservations that hold stock
-            // "out" items have already decremented the stock column in the DB
-            $activeBookings = $book->bookings->whereIn('status', ['approved', 'handover_pending'])->count();
-            $book->remaining_stock = max(0, $book->stock - $activeBookings);
+            // Match Admin Inventory Logic:
+            // 1. "Active Bookings" (Borrowed) are those with status 'out'
+            $activeBookingsCount = $book->bookings->where('status', 'out')->count();
+            
+            // 2. "Remaining Stock" (Available) is Stock - Active Bookings
+            $book->remaining_stock = max(0, $book->stock - $activeBookingsCount);
+
+            // 3. "Bookings" (Requested) is the count of active requests (excluding 'out')
+            $totalBookingsCount = $book->bookings->whereIn('status', ['pending', 'approved', 'handover_pending'])->count();
 
             if (strtolower($book->type) === 'physical') {
                 $book->available_count = $book->remaining_stock;
-                $book->requested_count = $book->bookings->whereIn('status', ['pending', 'approved', 'handover_pending'])->count();
-                $book->borrowed_count = $book->bookings->where('status', 'out')->count();
+                $book->requested_count = $totalBookingsCount;
+                $book->borrowed_count = $activeBookingsCount;
             } else {
                 $book->available_count = 0;
                 $book->requested_count = 0;
@@ -44,13 +49,15 @@ class BookBrowseController extends Controller
     {
         $book = Book::with('bookings')->findOrFail($id);
 
-        $activeBookings = $book->bookings->whereIn('status', ['approved', 'handover_pending'])->count();
-        $book->remaining_stock = max(0, $book->stock - $activeBookings);
+        // Match Admin Inventory Logic
+        $activeBookingsCount = $book->bookings->where('status', 'out')->count();
+        $book->remaining_stock = max(0, $book->stock - $activeBookingsCount);
+        $totalBookingsCount = $book->bookings->whereIn('status', ['pending', 'approved', 'handover_pending'])->count();
 
         if (strtolower($book->type) === 'physical') {
             $book->available_count = $book->remaining_stock;
-            $book->requested_count = $book->bookings->whereIn('status', ['pending', 'approved', 'handover_pending'])->count();
-            $book->borrowed_count = $book->bookings->where('status', 'out')->count();
+            $book->requested_count = $totalBookingsCount;
+            $book->borrowed_count = $activeBookingsCount;
         } else {
             $book->available_count = 0;
             $book->requested_count = 0;
