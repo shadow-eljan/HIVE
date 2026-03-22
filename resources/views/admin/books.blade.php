@@ -227,7 +227,7 @@
             <!-- Asset Modal -->
             <template x-teleport="body">
                 <div x-show="bookModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="bookModal = false">
                     <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
                         x-show="bookModal" x-transition:enter="ease-out duration-300"
@@ -422,7 +422,7 @@
             <!-- Smart Catalog Modal � Redesigned -->
             <template x-teleport="body">
                 <div x-show="smartCatalogModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="closeSmartCatalog()">
                     <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl overflow-hidden shadow-2xl border border-theme-border"
                         x-show="smartCatalogModal" x-transition:enter="ease-out duration-300"
@@ -857,7 +857,7 @@
             <!-- Delete Modal -->
             <template x-teleport="body">
                 <div x-show="deleteModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" x-cloak
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="deleteModal = false">
                     <div
                         class="bg-theme-surface rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-2xl p-10 text-center border border-theme-border">

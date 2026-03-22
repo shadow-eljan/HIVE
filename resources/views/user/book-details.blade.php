@@ -209,7 +209,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="closePDF()"
-         class="fixed inset-0 bg-charcoal/90 backdrop-blur-md z-9999 flex items-center justify-center p-4 md:p-10"
+         class="fixed inset-0 bg-charcoal/40 backdrop-blur-md z-9999 flex items-center justify-center p-4 md:p-10"
          style="display: none;">
         
         <div x-show="pdfModalOpen"

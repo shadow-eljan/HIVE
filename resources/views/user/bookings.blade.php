@@ -527,7 +527,7 @@
             {{-- Confirmation Modal --}}
             <template x-teleport="body">
                 <div x-show="showConfirmModal" 
-                        class="fixed inset-0 z-9999 flex items-center justify-center p-6 bg-theme-text-primary/80 backdrop-blur-sm"
+                        class="fixed inset-0 z-9999 flex items-center justify-center p-6 bg-charcoal/40 backdrop-blur-md"
                         x-cloak
                         x-transition:enter="transition ease-out duration-300"
                         x-transition:enter-start="opacity-0"

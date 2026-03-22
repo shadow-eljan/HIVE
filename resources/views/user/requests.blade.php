@@ -394,7 +394,7 @@
     </div>
 
     <!-- Cancel Confirmation Modal -->
-    <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showCancelModal = false">
@@ -414,7 +414,7 @@
     </div>
 
     <!-- Extend Confirmation Modal -->
-    <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+    <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
          x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
          x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
         <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showExtendModal = false">

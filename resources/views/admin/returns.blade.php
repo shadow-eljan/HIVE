@@ -194,9 +194,9 @@
     BARCODE SCAN MODAL � Return
     G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
     --}}
-    <div id="returnModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
+    <div id="returnModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
         aria-labelledby="returnModalTitle">
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeReturnModal()"></div>
+        <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeReturnModal()"></div>
 
         <div
             class="relative bg-theme-surface rounded-3xl shadow-2xl border border-theme-border w-full max-w-lg p-8 animate-scale-in">
