@@ -189,12 +189,10 @@
             </div>
         </div>
     </div>
+@endsection
 
-    {{--
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    BARCODE SCAN MODAL � Return
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    --}}
+@push('modals')
+    {{-- BARCODE SCAN MODAL – Return --}}
     <div id="returnModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
         aria-labelledby="returnModalTitle">
         <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeReturnModal()"></div>
@@ -399,4 +397,4 @@
             if (e.key === 'Escape') closeReturnModal();
         });
     </script>
-@endsection
+@endpush
