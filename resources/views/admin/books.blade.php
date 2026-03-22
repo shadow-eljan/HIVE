@@ -64,11 +64,11 @@
                                     <option value="Physical">PHYSICAL</option>
                                     <option value="Virtual">VIRTUAL</option>
                                 </select>
-                                <select
-                                    class="flex-1 md:flex-none px-6 py-4 border-none bg-white rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px]">
-                                    <option>STATUS: ALL</option>
-                                    <option>AVAILABLE</option>
-                                    <option>OUT OF STOCK</option>
+                                <select x-model="statusFilter"
+                                    class="flex-1 md:flex-none px-6 py-4 border-none bg-white rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px] text-theme-text-primary">
+                                    <option value="ALL">STATUS: ALL</option>
+                                    <option value="AVAILABLE">AVAILABLE</option>
+                                    <option value="OUT_OF_STOCK">OUT OF STOCK</option>
                                 </select>
                             </div>
                         </div>
@@ -96,7 +96,7 @@
                             <tbody class="divide-y divide-theme-border">
                                 @foreach($books as $book)
                                     <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group"
-                                        x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}')"
+                                        x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}', {{ ($book->type === 'Virtual' || ($book->remaining_stock ?? $book->stock) > 0) ? 'true' : 'false' }})"
                                         x-transition:enter="transition ease-out duration-200"
                                         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
                                         <td class="px-8 py-6">
@@ -174,6 +174,15 @@
                                         <td class="px-8 py-6">
                                             <div
                                                 class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                                @if($book->type === 'Physical')
+                                                    <a href="{{ route('admin.books.borrowers', $book) }}"
+                                                        class="p-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm"
+                                                        title="View Borrowers">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                                        </svg>
+                                                    </a>
+                                                @endif
                                                 <button @click="openEdit({{ json_encode($book) }})"
                                                     class="p-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent transition shadow-sm">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -913,6 +922,7 @@
                         isLoading: false,
                         search: '',
                         typeFilter: 'ALL',
+                        statusFilter: 'ALL',
                         lastScannedIsbn: '',
                         bookExists: false,
                         existingBookId: null,
@@ -1094,14 +1104,18 @@
                             this.deleteModal = true;
                         },
 
-                        matchesSearch(title, author, type) {
+                        matchesSearch(title, author, type, isAvailable) {
                             const matchesText = !this.search ||
                                 title.toLowerCase().includes(this.search.toLowerCase()) ||
                                 author.toLowerCase().includes(this.search.toLowerCase());
 
                             const matchesType = this.typeFilter === 'ALL' || type === this.typeFilter;
 
-                            return matchesText && matchesType;
+                            const matchesStatus = this.statusFilter === 'ALL' ||
+                                (this.statusFilter === 'AVAILABLE' && isAvailable) ||
+                                (this.statusFilter === 'OUT_OF_STOCK' && !isAvailable);
+
+                            return matchesText && matchesType && matchesStatus;
                         }
                     };
                 }

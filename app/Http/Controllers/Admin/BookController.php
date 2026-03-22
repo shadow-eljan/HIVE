@@ -203,4 +203,23 @@ class BookController extends Controller
 
         return redirect()->route('admin.books')->with('success', 'Book deleted.');
     }
+
+    public function borrowers(Book $book)
+    {
+        $borrowers = $book->bookings()
+            ->with('user')
+            ->where('status', 'out')
+            ->orderBy('handed_over_at', 'asc')
+            ->get()
+            ->map(function ($booking) {
+                $booking->is_overdue = $booking->end_time && now()->gt($booking->end_time);
+                $booking->days_remaining = $booking->end_time
+                    ? (int) now()->diffInDays($booking->end_time, false)
+                    : null;
+                $booking->fine = $booking->calculateFine();
+                return $booking;
+            });
+
+        return view('admin.book-borrowers', compact('book', 'borrowers'));
+    }
 }
