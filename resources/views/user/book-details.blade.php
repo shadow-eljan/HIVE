@@ -34,7 +34,7 @@
     $defaultStartDate = date('Y-m-d');
 @endphp
 
-<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative min-h-full flex flex-col" 
+<div class="flex-1 bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative min-h-full flex flex-col" 
      x-data="bookDetailsComponent()">
      
     {{-- Background Pattern --}}
@@ -42,7 +42,7 @@
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
                 background-repeat: repeat; background-size: 750px; opacity: 0.085;"></div>
 
-    <div class="max-w-7xl mx-auto w-full relative z-10">
+    <div class="w-full relative z-10">
         {{-- Back Button --}}
         <a href="{{ route('user.library') }}" class="inline-flex items-center gap-2 text-theme-text-secondary hover:text-amber transition-colors mb-8 font-medium">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>

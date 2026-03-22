@@ -5,8 +5,8 @@
 @section('content')
 
 {{-- Main Content --}}
-<div class="p-8 lg:p-10 w-full relative">
-    <div class="max-w-7xl mx-auto relative z-10">
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
+    <div class="w-full relative z-10">
     
     <!-- Page Header -->
     <div class="mb-10">

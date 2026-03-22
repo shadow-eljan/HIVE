@@ -190,7 +190,7 @@
         };
     }
 </script>
-<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative h-full" 
+<div class="flex-1 bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative h-full" 
      x-data="bookingApp()">
     
         {{-- Hexagon Pattern Overlay --}}
@@ -200,7 +200,7 @@
                     background-size: 750px; 
                     opacity: 0.06;"></div>
         
-        <div class="w-full relative z-10 max-w-7xl mx-auto">
+        <div class="w-full relative z-10">
             
             {{-- Page Header --}}
             <div class="mb-10">

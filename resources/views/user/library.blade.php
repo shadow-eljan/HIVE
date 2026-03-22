@@ -42,7 +42,7 @@
 @endphp
 
 {{-- Alpine Data Scope --}}
-<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative h-full" 
+<div class="flex-1 bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative h-full" 
      x-data="libraryComponent()">
             
             {{-- Hexagon Pattern Overlay --}}
@@ -52,7 +52,7 @@
                         background-size: 750px; 
                         opacity: 0.085;"></div>
             
-        <div class="max-w-7xl mx-auto w-full relative z-10">
+        <div class="w-full relative z-10">
                 
                 {{-- Library Header --}}
                 <section class="mb-10">
@@ -135,7 +135,7 @@
                 {{-- Books Grid --}}
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 items-stretch">
                     <template x-for="book in filteredBooks" :key="book.id">
-                        <a :href="'{{ route('user.library') }}/' + book.id" class="group block cursor-pointer relative animate-fade-in-up flex flex-col h-full bg-white/50 backdrop-blur-sm rounded-2xl p-4 border border-theme-border/50 hover:bg-white hover:border-amber/50 hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)] transition-all duration-300">
+                        <a :href="'{{ route('user.library') }}/' + book.id" class="group cursor-pointer relative animate-fade-in-up flex flex-col h-full bg-white/50 backdrop-blur-sm rounded-2xl p-4 border border-theme-border/50 hover:bg-white hover:border-amber/50 hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)] transition-all duration-300">
                             {{-- Book Thumbnail --}}
                             <div class="relative w-full aspect-[2/3] shrink-0 rounded-xl overflow-hidden bg-theme-surface border border-theme-border shadow-[0_2px_10px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_24px_rgba(245,158,11,0.1)] group-hover:border-amber transition-all duration-300 group-hover:-translate-y-1">
                                 <template x-if="book.cover_image">
