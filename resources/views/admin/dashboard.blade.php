@@ -90,7 +90,7 @@
                     </div>
                 </div>
 
-                <div class="flex-1 min-h-[300px] flex items-end justify-between px-4 pb-2 border-b border-theme-border">
+                <div class="w-full h-[300px] mt-auto flex items-end justify-between px-4 pb-2 border-b border-theme-border">
                     @foreach($dates as $index => $date)
                     <div class="flex-1 flex flex-col items-center group relative">
                         <!-- Tooltip -->

@@ -89,7 +89,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="flex-1 min-h-[260px] relative">
+                <div class="relative w-full" style="height: 280px;">
                     <canvas id="volumeChart"></canvas>
                     <div id="volumeLoader" class="absolute inset-0 flex items-center justify-center">
                         <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
@@ -103,10 +103,12 @@
                     <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-0.5">Request Status</h2>
                     <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Distribution</p>
                 </div>
-                <div class="flex-1 min-h-[260px] flex flex-col items-center justify-center relative">
-                    <canvas id="statusChart" class="max-w-[220px]"></canvas>
-                    <div id="statusLoader" class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
+                <div class="flex-1 flex flex-col items-center justify-center">
+                    <div class="relative mx-auto" style="width: 220px; height: 220px;">
+                        <canvas id="statusChart"></canvas>
+                        <div id="statusLoader" class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
+                        </div>
                     </div>
                 </div>
                 {{-- Legend --}}
@@ -340,7 +342,7 @@ function renderStatusChart(status) {
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             cutout: '68%',
             plugins: {
                 legend: { display: false },
@@ -413,5 +415,20 @@ function renderTopMembers(members) {
 
 // Init
 document.addEventListener('DOMContentLoaded', () => loadData('week'));
+
+// Debounced ResizeObserver to prevent Chart.js resize thrashing at non-100% zoom
+function setupResizeObserver() {
+    if (window._chartResizeObserver) window._chartResizeObserver.disconnect();
+    window._chartResizeObserver = new ResizeObserver(() => {
+        clearTimeout(window._chartResizeTimer);
+        window._chartResizeTimer = setTimeout(() => {
+            if (volumeChart) volumeChart.resize();
+            if (statusChart) statusChart.resize();
+        }, 100);
+    });
+    const chartWrapper = document.querySelector('.lg\\:col-span-2');
+    if (chartWrapper) window._chartResizeObserver.observe(chartWrapper);
+}
+document.addEventListener('DOMContentLoaded', setupResizeObserver);
 </script>
 @endpush
