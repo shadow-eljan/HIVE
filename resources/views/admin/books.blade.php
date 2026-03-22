@@ -266,22 +266,22 @@
                                         <input type="hidden" name="type" :value="selectedBook.type">
                                     </div>
 
-                                    <div>
-                                        <label
-                                            class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
-                                            Details</label>
-                                        <div class="space-y-4">
-                                            <input type="text" name="title" x-model="selectedBook.title"
-                                                placeholder="Book Title" required
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="author" x-model="selectedBook.author"
-                                                placeholder="Author Name" required
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="isbn" x-model="selectedBook.isbn"
-                                                placeholder="ISBN (Optional)"
-                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                        </div>
+                                <div>
+                                    <label
+                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
+                                        Details</label>
+                                    <div class="space-y-4">
+                                        <input type="text" name="title" x-model="selectedBook.title"
+                                            placeholder="Book Title" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        <input type="text" name="author" x-model="selectedBook.author"
+                                            placeholder="Author Name" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        <input type="text" name="isbn" x-model="selectedBook.isbn"
+                                            placeholder="ISBN" required
+                                            class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                     </div>
+                                </div>
 
                                     <div class="grid grid-cols-2 gap-4 mt-4">
                                         <div x-show="selectedBook.type === 'Physical'">
@@ -348,30 +348,30 @@
                                         <input type="hidden" name="type" :value="selectedBook.type">
                                     </div>
 
-                                    <div class="grid grid-cols-1 gap-4">
-                                        <div class="space-y-4">
+                                <div class="grid grid-cols-1 gap-4">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <label
+                                                class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
+                                                Title</label>
+                                            <input type="text" name="title" x-model="selectedBook.title" required
+                                                class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-4">
                                             <div>
                                                 <label
-                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Asset
-                                                    Title</label>
-                                                <input type="text" name="title" x-model="selectedBook.title" required
+                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Author</label>
+                                                <input type="text" name="author" x-model="selectedBook.author" required
                                                     class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                             </div>
-                                            <div class="grid grid-cols-2 gap-4">
-                                                <div>
-                                                    <label
-                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">Author</label>
-                                                    <input type="text" name="author" x-model="selectedBook.author" required
-                                                        class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                                </div>
-                                                <div>
-                                                    <label
-                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN</label>
-                                                    <input type="text" name="isbn" x-model="selectedBook.isbn"
-                                                        class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                                </div>
+                                            <div>
+                                                <label
+                                                    class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN *</label>
+                                                <input type="text" name="isbn" x-model="selectedBook.isbn" required
+                                                    class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                             </div>
                                         </div>
+                                    </div>
 
                                         <div x-show="selectedBook.type === 'Virtual'">
                                             <label
