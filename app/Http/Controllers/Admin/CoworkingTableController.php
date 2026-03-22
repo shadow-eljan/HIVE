@@ -27,16 +27,16 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number'],
-            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:6'],
         ]);
 
         $table = CoworkingTable::create(['table_number' => $data['table_number']]);
 
         for ($i = 1; $i <= $data['seat_count']; $i++) {
-            $table->seats()->create(['seat_number' => $i]);
+            $table->seats()->create(['seat_number' => $i,'is_booked' => false]);
         }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $table->id])->with('success', 'Table created with ' . $data['seat_count'] . ' seats.');
+        return redirect()->route('admin.tables', ['selected_table' => $table->id])->with('success', 'Table created with ' . $data['seat_count'] . ' seats.');
     }
 
     public function edit(CoworkingTable $coworkingTable)
@@ -48,7 +48,7 @@ class CoworkingTableController extends Controller
     {
         $data = $request->validate([
             'table_number' => ['required', 'string', 'max:50', 'unique:coworking_tables,table_number,' . $coworkingTable->id],
-            'seat_count' => ['required', 'integer', 'min:1', 'max:20'],
+            'seat_count' => ['required', 'integer', 'min:1', 'max:6'],
         ]);
 
         $coworkingTable->update(['table_number' => $data['table_number']]);
@@ -58,7 +58,7 @@ class CoworkingTableController extends Controller
 
         if ($newCount > $currentCount) {
             for ($i = $currentCount + 1; $i <= $newCount; $i++) {
-                $coworkingTable->seats()->create(['seat_number' => $i]);
+                $coworkingTable->seats()->create(['seat_number' => $i,'is_booked' => false]);
             }
         } elseif ($newCount < $currentCount) {
             // Delete seats from the end
@@ -74,7 +74,7 @@ class CoworkingTableController extends Controller
             }
         }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Table updated with ' . $newCount . ' seats.');
+        return redirect()->route('admin.tables', ['selected_table' => $coworkingTable->id])->with('success', 'Table updated with ' . $newCount . ' seats.');
     }
 
     public function destroy(CoworkingTable $coworkingTable)
@@ -88,73 +88,65 @@ class CoworkingTableController extends Controller
     {
         $seat->update(['is_booked' => !$seat->is_booked]);
 
-        if (request()->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Station status synchronized successfully.',
-                'is_booked' => $seat->is_booked
-            ]);
-        }
+        return response()->json([
+            'status'    => 'success',
+            'message'   => 'Station status synchronized successfully.',
+            'is_booked' => $seat->is_booked,
+        ]);
+    }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $seat->coworking_table_id])->with('success', 'Station status synchronized successfully.');
+    public function setSeatStatus(\App\Models\Seat $seat)
+    {
+        // Use request()->boolean() rather than validate(['required','boolean']).
+        // Laravel's `required` rule treats JSON false as "empty" and rejects it,
+        // which silently breaks the Mark Vacant button (status: false).
+        $targetStatus = request()->boolean('status');
+
+        $seat->update(['is_booked' => $targetStatus]);
+
+        return response()->json([
+            'status'    => 'success',
+            'message'   => $targetStatus ? 'Seat marked as occupied.' : 'Seat marked as vacant.',
+            'is_booked' => $seat->is_booked,
+        ]);
     }
 
     public function unlockAllSeats(CoworkingTable $coworkingTable)
     {
-        \Log::info('Setting Cluster H' . $coworkingTable->table_number . ' to ALL AVAILABLE');
-        
-        // Ensure the table is active
         $coworkingTable->update(['is_active' => true]);
 
-        // Get all seat IDs for this table
         $seatIds = $coworkingTable->seats()->pluck('id');
-        
-        // Cancel any active bookings for these seats
+
         \App\Models\Booking::where('bookable_type', 'App\\Models\\Seat')
             ->whereIn('bookable_id', $seatIds)
             ->whereIn('status', ['pending', 'approved'])
             ->update(['status' => 'rejected']);
-        
-        // Unlock all seats (set is_booked to false)
-        $coworkingTable->seats()->update(['is_booked' => false]);
-        
-        if (request()->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Cluster T' . $coworkingTable->table_number . ' is now fully AVAILABLE.'
-            ]);
-        }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster T' . $coworkingTable->table_number . ' is now fully AVAILABLE.');
+        $coworkingTable->seats()->update(['is_booked' => false]);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Table ' . $coworkingTable->table_number . ' is now fully AVAILABLE.',
+        ]);
     }
 
     public function flagMaintenance(CoworkingTable $coworkingTable)
     {
-        \Log::info('Setting Cluster H' . $coworkingTable->table_number . ' to ALL UNAVAILABLE');
-        
-        // Mark the table as inactive
         $coworkingTable->update(['is_active' => false]);
 
-        // Get all seat IDs for this table
         $seatIds = $coworkingTable->seats()->pluck('id');
-        
-        // Cancel any active bookings for these seats
+
         \App\Models\Booking::where('bookable_type', 'App\\Models\\Seat')
             ->whereIn('bookable_id', $seatIds)
             ->whereIn('status', ['pending', 'approved'])
             ->update(['status' => 'rejected']);
-        
-        // Mark all seats as booked (unavailable/occupied)
-        $coworkingTable->seats()->update(['is_booked' => true]);
-        
-        if (request()->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Cluster T' . $coworkingTable->table_number . ' is now marked as BUSY.'
-            ]);
-        }
 
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster T' . $coworkingTable->table_number . ' has been set to UNAVAILABLE. All stations are now marked as OCCUPIED.');
+        $coworkingTable->seats()->update(['is_booked' => true]);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Table ' . $coworkingTable->table_number . ' is now marked as BUSY.',
+        ]);
     }
 
     public function toggleLockdown(Request $request)

@@ -30,6 +30,7 @@
     }
 @endphp
 
+{{-- Fix #1 & #2: editingSeat lives ONLY inside createTableManager — no nested x-data on the right panel --}}
 <div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative transition-all duration-300 flex flex-col min-h-full" 
      x-data="createTableManager({{ json_encode($tables->items()) }}, {{ request('selected_table') ?? ($tables->first()->id ?? 'null') }})">
     
@@ -89,9 +90,11 @@
             {{ $tables->links('vendor.pagination.tailwind-custom') }}
         </div>
 
-        <div class="flex flex-col xl:flex-row flex-1 min-h-[500px] gap-8">
+        {{-- Fix #4: Left SVG panel gets self-start so it doesn't reflow/jump when right panel expands --}}
+        <div class="flex flex-col xl:flex-row flex-1 min-h-[500px] gap-8 items-start">
             <!-- Live View Matrix (Left) -->
-            <div class="flex-1 bg-theme-surface rounded-4xl shadow-sm border border-theme-border overflow-hidden p-8 lg:p-12 relative flex flex-col items-center justify-center min-h-[400px]">
+            {{-- self-start prevents it from stretching to match the ever-growing roster panel height --}}
+            <div class="flex-1 bg-theme-surface rounded-4xl shadow-sm border border-theme-border overflow-hidden p-8 lg:p-12 relative flex flex-col items-center justify-center min-h-[400px] self-start sticky top-4">
                 <div class="absolute top-8 left-8 lg:top-10 lg:left-10 z-20">
                     <div class="flex items-center gap-2 mb-1">
                         <div class="w-1.5 h-1.5 bg-amber rounded-full animate-pulse"></div>
@@ -100,7 +103,7 @@
                     <div class="text-[9px] font-bold text-theme-text-muted uppercase tracking-widest font-sans" x-text="'Tracking Table T' + (currentTable ? currentTable.table_number : '??')"></div>
                 </div>
 
-                {{-- PRE-RENDERED SVGs (One per cluster for absolute rendering reliability) --}}
+                {{-- PRE-RENDERED SVGs (One per table for absolute rendering reliability) --}}
                 @foreach($tables as $table)
                 <div x-show="selectedTable === {{ $table->id }}" 
                      x-cloak
@@ -117,17 +120,19 @@
                             <text x="160" y="172" 
                                   class="text-sm font-bold fill-theme-text-primary text-anchor-middle pointer-events-none transition-all font-sans">{{ $table->table_number }}</text>
                              
-                            <!-- SEATS (Blade-Rendered for reliability) -->
+                            <!-- SEATS — Fix #7: guard against index >= 6 to avoid overlapping positions -->
                             @foreach($table->seats as $index => $seat)
+                                @if($index < 6)
                                 @php $pos = seatPosition($index, 160, 160, 115); @endphp
+                                {{-- Fix #2: clicking seat here sets the SHARED editingSeat in createTableManager scope --}}
                                 <g class="transition-all duration-300 cursor-pointer" 
                                    @click="editingSeat === {{ $seat->id }} ? editingSeat = null : editingSeat = {{ $seat->id }}"
                                    transform="rotate({{ $pos['rotation'] }}, {{ $pos['x'] }}, {{ $pos['y'] }})">
                                     
                                     <rect class="transition-all duration-200"
                                           :class="{
-                                              'fill-theme-accent-bg stroke-theme-border stroke-2': {{ $seat->is_booked ? 'true' : 'false' }} && editingSeat !== {{ $seat->id }},
-                                              'fill-theme-surface stroke-theme-border stroke-2': !{{ $seat->is_booked ? 'true' : 'false' }} && editingSeat !== {{ $seat->id }},
+                                              'fill-theme-accent-bg stroke-theme-border stroke-2': getSeatById({{ $seat->id }})?.is_booked && editingSeat !== {{ $seat->id }},
+                                              'fill-theme-surface stroke-theme-border stroke-2': !getSeatById({{ $seat->id }})?.is_booked && editingSeat !== {{ $seat->id }},
                                               'fill-crimson/80 stroke-crimson stroke-3 shadow-lg': editingSeat === {{ $seat->id }}
                                           }"
                                           x="{{ $pos['x'] - 16 }}" y="{{ $pos['y'] - 16 }}" width="32" height="32" rx="6" />
@@ -137,6 +142,7 @@
                                           :class="editingSeat === {{ $seat->id }} ? 'fill-white font-bold' : 'fill-theme-text-muted'"
                                           transform="rotate({{ -$pos['rotation'] }}, {{ $pos['x'] }}, {{ $pos['y'] + 2 }})">S{{ $seat->seat_number }}</text>
                                 </g>
+                                @endif
                             @endforeach
                         </svg>
                     </div>
@@ -145,7 +151,8 @@
             </div>
 
             <!-- Operational Roster (Right) -->
-            <div class="w-full xl:w-[450px] shrink-0 bg-theme-surface rounded-4xl shadow-sm border border-theme-border flex flex-col overflow-hidden relative" x-data="{ editingSeat: null }">
+            {{-- Fix #1: Removed nested x-data="{ editingSeat: null }" — editingSeat now lives in the parent createTableManager scope --}}
+            <div class="w-full xl:w-[450px] shrink-0 bg-theme-surface rounded-4xl shadow-sm border border-theme-border flex flex-col overflow-hidden relative">
                 <!-- Management Console Header -->
                 <div class="p-8 pb-4 shrink-0">
                     <div class="flex justify-between items-start mb-6">
@@ -177,7 +184,7 @@
                         <form :action="currentTable ? `/admin/tables/${currentTable.id}/unlock-all` : '#'" method="POST" class="flex-1"
                               @submit.prevent="window.submitAjax({
                                   url: $el.action,
-                                  onSuccess: () => window.location.reload()
+                                onSuccess: () => window.location.href = '/admin/tables?selected_table=' + currentTable.id
                               })">
                             @csrf
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
@@ -188,7 +195,7 @@
                         <form :action="currentTable ? `/admin/tables/${currentTable.id}/maintenance` : '#'" method="POST" class="flex-1"
                               @submit.prevent="window.submitAjax({
                                   url: $el.action,
-                                  onSuccess: () => window.location.reload()
+                                  onSuccess: () => window.location.href = '/admin/tables?selected_table=' + currentTable.id
                               })">
                             @csrf
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
@@ -220,6 +227,7 @@
                                     </div>
                                 </div>
 
+                                {{-- Fix #2: clicking gear icon in roster uses shared editingSeat — same value as SVG click --}}
                                 <button @click="editingSeat === seat.id ? editingSeat = null : editingSeat = seat.id"
                                         class="w-10 h-10 rounded-xl bg-theme-surface border border-theme-border flex items-center justify-center text-theme-text-muted hover:text-theme-text-primary hover:border-amber hover:shadow-md transition-all group">
                                     <svg class="w-5 h-5 transition-transform duration-500 group-hover:rotate-45" :class="editingSeat === seat.id ? 'rotate-90' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -233,22 +241,23 @@
                                  x-transition:enter-end="opacity-100 translate-y-0"
                                  class="mt-6 pt-6 border-t border-theme-border">
                                 <div class="flex gap-2">
+                                    {{-- Call setSeatStatus() method — keeps @click as a simple one-liner so Alpine can't mangle it --}}
                                     <button type="button" 
-                                            @click="window.submitAjax({
-                                                url: '/admin/seats/' + seat.id + '/toggle',
-                                                onSuccess: (res) => { seat.is_booked = res.is_booked; editingSeat = null; }
-                                            })"
+                                            @click="setSeatStatus(seat, false)"
+                                            :disabled="!seat.is_booked"
                                             class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
-                                            :class="!seat.is_booked ? 'bg-green-500 border-green-500 text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
+                                            :class="!seat.is_booked
+                                                ? 'bg-green-500 border-green-500 text-white shadow-md cursor-default'
+                                                : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Vacant
                                     </button>
                                     <button type="button" 
-                                            @click="window.submitAjax({
-                                                url: '/admin/seats/' + seat.id + '/toggle',
-                                                onSuccess: (res) => { seat.is_booked = res.is_booked; editingSeat = null; }
-                                            })"
+                                            @click="setSeatStatus(seat, true)"
+                                            :disabled="seat.is_booked"
                                             class="flex-1 py-3 rounded-xl border-[1.5px] font-semibold text-[10px] uppercase tracking-widest transition-all"
-                                            :class="seat.is_booked ? 'bg-crimson border-crimson text-white shadow-md' : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
+                                            :class="seat.is_booked
+                                                ? 'bg-crimson border-crimson text-white shadow-md cursor-default'
+                                                : 'bg-theme-bg border-theme-border text-theme-text-muted hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md'">
                                         Mark Occupied
                                     </button>
                                 </div>
@@ -258,9 +267,10 @@
                 </div>
             </div>
         </div>
-    </template>
+    </div>
 
-    <!-- Table Modal -->
+    <!-- Table Create / Edit Modal -->
+    {{-- Fix #5: Removed the stray </template> that was here before — it was corrupting the DOM parser for all 3 modals below --}}
     <template x-teleport="body">
         <div x-show="tableModal" 
              class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
@@ -282,6 +292,9 @@
                         </button>
                     </div>
 
+                    {{-- Fix #8: Table edit form submits normally (no @submit.prevent) so the page reloads with fresh server data.
+                         Note: openTableEdit() pre-fills seat_count from the stale Alpine array — this is intentional because
+                         the page always reloads after submit, making the stale value irrelevant. --}}
                     <form :action="editMode ? '/admin/tables/' + tableData.id : '/admin/tables'" method="POST" class="space-y-6">
                         @csrf
                         <template x-if="editMode">
@@ -307,6 +320,7 @@
 
                         <div>
                             <label class="block text-[10px] font-bold text-theme-text-muted mb-2 uppercase tracking-widest ml-2">Number of Seats</label>
+                            {{-- Fix #7: seat_count max is 6 (matching max:6 backend validation + SVG positions) --}}
                             <div class="relative group flex items-center bg-theme-bg border border-theme-border rounded-2xl focus-within:ring-4 focus-within:ring-amber/10 focus-within:border-amber transition shadow-sm h-[60px] overflow-hidden px-2">
                                 <div class="pl-3 pr-1 flex items-center pointer-events-none">
                                     <span class="text-amber font-bold text-xl w-4 text-center transition-transform group-focus-within:scale-110">#</span>
@@ -331,7 +345,7 @@
                             </div>
                             <p class="text-sm text-theme-text-muted mt-2 flex items-start gap-1.5">
                                 <svg class="w-3 h-3 text-theme-text-muted mt-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                <span>Define how many work seats this table provides (1-6).</span>
+                                <span>Define how many work seats this table provides (1–6).</span>
                             </p>
                         </div>
  
@@ -447,11 +461,19 @@ function createTableManager(tables, selectedTableId = null) {
         deleteTableModal: false,
         lockdownModal: false,
         editMode: false,
+        // Fix #1: Single shared editingSeat — used by both SVG click handlers and roster gear buttons
         editingSeat: null,
         tableData: { id: null, table_number: '', seat_count: 6 },
 
+        // Fix #10: currentTable getter falls back to first table on the page if the requested ID
+        // isn't present (e.g. it belongs to a different pagination page).
         get currentTable() {
-            return this.tables.find(t => t.id === this.selectedTable) || this.tables[0];
+            const found = this.tables.find(t => t.id === this.selectedTable);
+            if (!found && this.tables.length) {
+                this.selectedTable = this.tables[0].id;
+                return this.tables[0];
+            }
+            return found || null;
         },
 
         openTableCreate() {
@@ -463,6 +485,8 @@ function createTableManager(tables, selectedTableId = null) {
         openTableEdit() {
             if (!this.currentTable) return;
             this.editMode = true;
+            // Fix #8: seat_count is read from the stale Alpine array — this is intentional
+            // because the form does a full page reload on submit, so stale data is irrelevant.
             this.tableData = {
                 id: this.currentTable.id,
                 table_number: this.currentTable.table_number,
@@ -479,6 +503,34 @@ function createTableManager(tables, selectedTableId = null) {
                 seat_count: this.currentTable.seats ? this.currentTable.seats.length : 0
             };
             this.deleteTableModal = true;
+        },
+
+        // Sets a seat to an explicit booked state (true=occupied, false=vacant).
+        // Defined as a proper method so @click stays a simple one-liner that Alpine can parse safely.
+        setSeatStatus(seat, targetStatus) {
+            if (seat.is_booked === targetStatus) return; // already in target state — no-op
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+            fetch('/admin/seats/' + seat.id + '/set-status', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ status: targetStatus })
+            })
+            .then(r => r.json())
+            .then(res => {
+                seat.is_booked = res.is_booked;
+                this.editingSeat = null;
+            })
+            .catch(err => console.error('setSeatStatus failed', err));
+        },
+
+        // Live Alpine lookup — lets the SVG rect :class read from the same seats array
+        // that setSeatStatus mutates, so SVG colors update reactively without a reload.
+        getSeatById(id) {
+            return this.currentTable?.seats.find(s => s.id === id) ?? null;
         },
 
         scrollToActiveTable() {
