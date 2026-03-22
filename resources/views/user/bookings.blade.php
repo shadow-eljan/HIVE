@@ -18,6 +18,12 @@
             currentTableId: null,
             isSubmitting: false,
 
+            notify(message, type = 'success', title = 'Notification') {
+                window.dispatchEvent(new CustomEvent('notify', { 
+                    detail: { message: message, type: type, title: title } 
+                }));
+            },
+
             getTableStatus(tableId, is_active, is_booked, seats) {
                 if (!is_active) return 'maintenance';
                 const busySeats = seats.filter(function(s) { return s.is_booked; }).length;
@@ -99,16 +105,16 @@
                     .then(function(response) { return response.json().then(function(data) { return { ok: response.ok, data: data }; }); })
                     .then(function(result) {
                         if (result.ok) {
-                            alert(result.data.message || 'Table reservation request sent!');
+                            self.notify(result.data.message || 'Table reservation request sent!', 'success', 'Reservation Sent');
                             self.selections = {};
                             self.showConfirmModal = false;
                         } else {
                             var errorMsg = result.data.message || 'Unknown error';
-                            alert('Table booking failed: ' + errorMsg);
+                            self.notify('Table booking failed: ' + errorMsg, 'error', 'Error');
                         }
                     })
                     .catch(function() {
-                        alert('Network error during table booking.');
+                        self.notify('Network error during table booking.', 'error', 'Error');
                     })
                     .finally(function() {
                         self.isSubmitting = false;
@@ -129,7 +135,7 @@
                 });
 
                 if (seatsToBook.length === 0) {
-                    alert('No seats selected.');
+                    self.notify('No seats selected.', 'error', 'Selection Required');
                     self.isSubmitting = false;
                     return;
                 }
@@ -168,14 +174,14 @@
                             self.isSubmitting = false;
                             if (successCount > 0) {
                                 if (errors.length === 0) {
-                                    alert('Successfully booked ' + successCount + ' seats!');
+                                    self.notify('Successfully booked ' + successCount + ' seats!', 'success', 'Success');
                                 } else {
-                                    alert('Booked ' + successCount + ' seats. Some failed:\n' + errors.join('\n'));
+                                    self.notify('Booked ' + successCount + ' seats. Some failed:\n' + errors.join('\n'), 'error', 'Partial Success');
                                 }
                                 self.selections = {};
                                 self.showConfirmModal = false;
                             } else {
-                                alert('Booking failed:\n' + errors.join('\n'));
+                                self.notify('Booking failed:\n' + errors.join('\n'), 'error', 'Error');
                             }
                         }
                     });
