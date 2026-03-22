@@ -123,8 +123,11 @@ class BookController extends Controller
                 'cover_image' => ['nullable', 'string', 'max:2048'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // 2MB max
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
-                'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'], // 20MB max
+                'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'],
             ]);
+
+            // Default values
+            $data['stock'] = $data['stock'] ?? 0;
 
             if ($request->hasFile('cover_file')) {
                 $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
@@ -132,11 +135,6 @@ class BookController extends Controller
 
             if ($request->hasFile('pdf_file')) {
                 $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
-            }
-
-            // Default stock to 0 for virtual books if not provided
-            if ($data['type'] === 'Virtual') {
-                $data['stock'] = $data['stock'] ?? 0;
             }
 
             Book::create($data);
@@ -151,7 +149,10 @@ class BookController extends Controller
             return redirect()->route('admin.books')->with('success', 'Book created.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Store Validation Failed: ', $e->errors());
-            throw $e;
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            \Log::error('Book Creation Failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to create book: ' . $e->getMessage())->withInput();
         }
     }
 
@@ -221,5 +222,24 @@ class BookController extends Controller
         }
 
         return redirect()->route('admin.books')->with('success', 'Book deleted.');
+    }
+
+    public function borrowers(Book $book)
+    {
+        $borrowers = $book->bookings()
+            ->with('user')
+            ->where('status', 'out')
+            ->orderBy('handed_over_at', 'asc')
+            ->get()
+            ->map(function ($booking) {
+                $booking->is_overdue = $booking->end_time && now()->gt($booking->end_time);
+                $booking->days_remaining = $booking->end_time
+                    ? (int) now()->diffInDays($booking->end_time, false)
+                    : null;
+                $booking->fine = $booking->calculateFine();
+                return $booking;
+            });
+
+        return view('admin.book-borrowers', compact('book', 'borrowers'));
     }
 }
