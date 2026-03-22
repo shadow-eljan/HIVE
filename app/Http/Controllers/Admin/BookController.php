@@ -121,10 +121,13 @@ class BookController extends Controller
                 'type' => ['required', 'in:Physical,Virtual'],
                 'isbn' => ['nullable', 'string', 'max:20'],
                 'cover_image' => ['nullable', 'string', 'max:500'],
-                'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // 2MB max
+                'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
-                'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'], // 20MB max
+                'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'],
             ]);
+
+            // Default values
+            $data['stock'] = $data['stock'] ?? 0;
 
             if ($request->hasFile('cover_file')) {
                 $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
@@ -134,17 +137,15 @@ class BookController extends Controller
                 $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
             }
 
-            // Default stock to 0 for virtual books if not provided
-            if ($data['type'] === 'Virtual') {
-                $data['stock'] = $data['stock'] ?? 0;
-            }
-
             Book::create($data);
 
-            return redirect()->route('admin.books')->with('success', 'Book created.');
+            return redirect()->route('admin.books')->with('success', 'Book created successfully.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Store Validation Failed: ', $e->errors());
-            throw $e;
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            \Log::error('Book Creation Failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to create book: ' . $e->getMessage())->withInput();
         }
     }
 
