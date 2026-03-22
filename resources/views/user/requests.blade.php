@@ -242,7 +242,7 @@
                                             </div>
                                         </div>
 
-                                        @if(in_array($booking->status, ['pending', 'approved']))
+                                        @if($booking->status === 'pending')
                                         <div class="mt-6">
                                             <button @click="
                                                 selectedRequestId = '{{ $booking->id }}';
