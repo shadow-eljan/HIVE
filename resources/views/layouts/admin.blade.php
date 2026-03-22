@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin - HMS Platform')</title>
+    <link rel="icon" type="image" href="/images/hive_favicon.png">
     {{-- Google Fonts ──────────────────────────────────────────────
     DM Sans → primary body font
     Cormorant Garamond → display/heading font

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>@yield('title', 'User - HMS Platform')</title>
+    <link rel="icon" type="image" href="/images/hive_favicon.png">
     {{-- Google Fonts ──────────────────────────────────────────────
          DM Sans → primary body font
          Cormorant Garamond → display/heading font
