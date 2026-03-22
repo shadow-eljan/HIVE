@@ -410,43 +410,65 @@
         </div>
     </div>
 
-    <!-- Cancel Confirmation Modal -->
-    <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
-         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-        <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showCancelModal = false">
-            <h3 class="text-xl font-bold text-theme-text-primary mb-4">Confirm Cancellation</h3>
-            <p class="text-theme-text-muted mb-8">Are you sure you want to cancel this request? This action cannot be undone.</p>
-            
-            <div class="flex gap-4">
-                <button @click="showCancelModal = false" class="flex-1 py-3 bg-theme-bg border border-theme-border rounded-xl font-bold text-theme-text-primary hover:bg-theme-border transition-colors">Go Back</button>
-                <form :action="cancelUrl" method="POST" class="flex-1">
-                    @csrf
-                    {{-- Assuming we need to pass booking_id --}}
-                    <input type="hidden" name="booking_id" :value="selectedRequestId">
-                    <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-bold hover:bg-red-700 transition-colors shadow-lg shadow-crimson/20">Yes, Cancel</button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <template x-teleport="body">
+        <!-- Cancel Confirmation Modal -->
+        <div x-show="showCancelModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+             x-cloak
+             @click.self="showCancelModal = false"
+             x-transition:enter="transition ease-out duration-300" 
+             x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200" 
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
+             x-transition:leave-end="opacity-0 scale-90 translate-y-4">
+            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans">
+                <div class="p-8">
+                    <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Confirm Cancellation</h3>
+                    <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
 
-    <!-- Extend Confirmation Modal -->
-    <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
-         x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0">
-        <div class="bg-theme-surface border border-theme-border rounded-2xl w-full max-w-md p-8 shadow-2xl transform transition-all" @click.away="showExtendModal = false">
-            <h3 class="text-xl font-bold text-theme-text-primary mb-4">Request Extension</h3>
-            <p class="text-theme-text-muted mb-8">This will extend your due date by 3 days. Note that extensions are subject to availability and policy limits.</p>
-            
-            <div class="flex gap-4">
-                <button @click="showExtendModal = false" class="flex-1 py-3 bg-theme-bg border border-theme-border rounded-xl font-bold text-theme-text-primary hover:bg-theme-border transition-colors">Cancel</button>
-                <form :action="extendUrl" method="POST" class="flex-1">
-                    @csrf
-                    <button type="submit" class="w-full py-3 bg-theme-accent text-theme-accent-text rounded-xl font-bold hover:bg-theme-accent-hover transition-colors shadow-lg shadow-theme-accent/20">Confirm Extension</button>
-                </form>
+                    <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">Are you sure you want to cancel this request? This action cannot be undone.</p>
+                    
+                    <div class="flex gap-3">
+                        <button @click="showCancelModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Go Back</button>
+                        <form :action="cancelUrl" method="POST" class="flex-1">
+                            @csrf
+                            <input type="hidden" name="booking_id" :value="selectedRequestId">
+                            <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">Yes, Cancel</button>
+                        </form>
+                    </div>
+                </div>
             </div>
         </div>
+    </template>
+
+    <template x-teleport="body">
+        <!-- Extend Confirmation Modal -->
+        <div x-show="showExtendModal" style="display: none;" class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md"
+             x-cloak
+             @click.self="showExtendModal = false"
+             x-transition:enter="transition ease-out duration-300" 
+             x-transition:enter-start="opacity-0 scale-90 translate-y-4" 
+             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-200" 
+             x-transition:leave-start="opacity-100 scale-100 translate-y-0" 
+             x-transition:leave-end="opacity-0 scale-90 translate-y-4">
+            <div class="bg-theme-surface border border-theme-border rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all font-sans">
+                <div class="p-8">
+                    <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Request Extension</h3>
+                    <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
+
+                    <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">This will extend your due date by 3 days. Note that extensions are subject to availability and policy limits.</p>
+                    
+                    <div class="flex gap-3">
+                        <button @click="showExtendModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Cancel</button>
+                        <form :action="extendUrl" method="POST" class="flex-1">
+                            @csrf
+                            <button type="submit" class="w-full py-3 bg-accent-gradient text-white rounded-xl font-medium text-[0.88rem] hover:bg-theme-accent-hover transition-colors border-none">Confirm Extension</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    </template>
 </div>
 @endsection
