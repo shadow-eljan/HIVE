@@ -292,8 +292,9 @@
                                             <input type="text" name="author" x-model="selectedBook.author"
                                                 placeholder="Author Name" required
                                                 class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="isbn" x-model="selectedBook.isbn" placeholder="ISBN"
-                                                required
+                                            <input type="text" name="isbn" x-model="selectedBook.isbn" 
+                                                :placeholder="selectedBook.type === 'Physical' ? 'ISBN *' : 'ISBN (Optional)'"
+                                                :required="selectedBook.type === 'Physical'"
                                                 class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                         </div>
                                     </div>
@@ -393,9 +394,11 @@
                                                 </div>
                                                 <div>
                                                     <label
-                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">ISBN
-                                                        *</label>
-                                                    <input type="text" name="isbn" x-model="selectedBook.isbn" required
+                                                        class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">
+                                                        ISBN <span x-show="selectedBook.type === 'Physical'">*</span>
+                                                    </label>
+                                                    <input type="text" name="isbn" x-model="selectedBook.isbn" 
+                                                        :required="selectedBook.type === 'Physical'"
                                                         class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                                 </div>
                                             </div>

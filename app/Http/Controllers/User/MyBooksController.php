@@ -14,10 +14,29 @@ class MyBooksController extends Controller
     public function index()
     {
         $bookings = Booking::with('bookable')
-            ->whereHasMorph('bookable', [Book::class])
             ->where('user_id', Auth::id())
             ->where('bookable_type', Book::class)
             ->whereIn('status', ['approved', 'out', 'handover_pending'])
+            ->where(function($query) {
+                // Choice 1: Physical books
+                $query->whereExists(function($q) {
+                    $q->select(\Illuminate\Support\Facades\DB::raw(1))
+                        ->from('books')
+                        ->whereColumn('books.id', 'bookings.bookable_id')
+                        ->where('type', 'Physical');
+                })
+                // Choice 2: Virtual books that haven't expired
+                ->orWhere(function($sq) {
+                    $sq->whereExists(function($q) {
+                        $q->select(\Illuminate\Support\Facades\DB::raw(1))
+                            ->from('books')
+                            ->whereColumn('books.id', 'bookings.bookable_id')
+                            ->where('type', 'Virtual');
+                    })->where(function($q) {
+                        $q->whereNull('end_time')->orWhere('end_time', '>', now());
+                    });
+                });
+            })
             ->orderBy('end_time', 'asc')
             ->get();
 

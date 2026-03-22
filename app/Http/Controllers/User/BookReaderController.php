@@ -18,11 +18,16 @@ class BookReaderController extends Controller
             return redirect()->route('user.library')->with('error', 'This book is not available in digital format.');
         }
 
-        // Check if user has an active booking for this book
+        // Check if user has an active, non-expired booking for this book
         $hasBooking = Booking::where('user_id', Auth::id())
             ->where('bookable_type', Book::class)
             ->where('bookable_id', $book->id)
             ->whereIn('status', ['approved', 'out'])
+            ->where(function($q) {
+                // For virtual books, we must respect the deadline (end_time)
+                $q->whereNull('end_time')
+                  ->orWhere('end_time', '>', now());
+            })
             ->exists();
 
         if (!$hasBooking) {
@@ -59,6 +64,11 @@ class BookReaderController extends Controller
             ->where('bookable_type', Book::class)
             ->where('bookable_id', $book->id)
             ->whereIn('status', ['approved', 'out'])
+            ->where(function($q) {
+                // For virtual books, we must respect the deadline (end_time)
+                $q->whereNull('end_time')
+                  ->orWhere('end_time', '>', now());
+            })
             ->exists();
 
         if (!$hasBooking || !$book->pdf_path) {

@@ -119,7 +119,7 @@ class BookController extends Controller
                 'title' => ['required', 'string', 'max:255'],
                 'author' => ['required', 'string', 'max:255'],
                 'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['required', 'string', 'max:20'],
+                'isbn' => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
                 'cover_image' => ['nullable', 'string', 'max:2048'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // 2MB max
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
@@ -168,7 +168,7 @@ class BookController extends Controller
                 'title' => ['required', 'string', 'max:255'],
                 'author' => ['required', 'string', 'max:255'],
                 'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['required', 'string', 'max:20'],
+                'isbn' => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
                 'cover_image' => ['nullable', 'string', 'max:2048'],
                 'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
                 'stock' => ['required_if:type,Physical', 'integer', 'min:0'],

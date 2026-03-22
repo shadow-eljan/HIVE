@@ -324,6 +324,12 @@ class BookingApprovalController extends Controller
     {
         $bookings = Booking::with('user', 'bookable')
             ->where('bookable_type', \App\Models\Book::class)
+            ->whereExists(function($q) {
+                $q->select(\Illuminate\Support\Facades\DB::raw(1))
+                  ->from('books')
+                  ->whereColumn('books.id', 'bookings.bookable_id')
+                  ->where('type', 'Physical');
+            })
             ->where('status', 'out')
             ->orderBy('end_time')
             ->paginate(15);
