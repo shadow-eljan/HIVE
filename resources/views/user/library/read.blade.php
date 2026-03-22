@@ -55,8 +55,7 @@
          @contextmenu.prevent=""
          @keydown.window.ctrl.p.prevent=""
          @keydown.window.meta.p.prevent="">
-        <div class="relative shadow-2xl bg-white rounded-sm overflow-hidden transition-all duration-300" 
-             :style="'transform: scale(' + (isMobile ? scale : 1) + '); transform-origin: top center;'">
+        <div class="relative shadow-2xl bg-white rounded-sm transition-all duration-300">
             <canvas id="pdf-canvas" class="block"></canvas>
             
             <!-- Loading Overlay -->
@@ -84,7 +83,7 @@
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
-    canvas { max-width: 100%; height: auto !important; }
+    canvas { display: block; margin: 0 auto; }
 </style>
 
 @push('scripts')
@@ -100,7 +99,7 @@
             pageNum: {{ $progress->last_page ?? 1 }},
             pageRendering: false,
             pageNumPending: null,
-            scale: 1.5,
+            scale: 1.0,
             canvas: null,
             ctx: null,
             pageCount: 0,

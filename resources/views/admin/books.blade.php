@@ -236,9 +236,9 @@
             <!-- Asset Modal -->
             <template x-teleport="body">
                 <div x-show="bookModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak
+                    class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent" x-cloak
                     @click.self="bookModal = false">
-                    <div class="bg-theme-surface rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl transform transition-all border border-theme-border scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent"
+                    <div class="bg-theme-surface rounded-3xl w-full max-w-md shadow-2xl transform transition-all border border-theme-border"
                         x-show="bookModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
 
@@ -443,9 +443,9 @@
             <!-- Smart Catalog Modal � Redesigned -->
             <template x-teleport="body">
                 <div x-show="smartCatalogModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" x-cloak
+                    class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent" x-cloak
                     @click.self="closeSmartCatalog()">
-                    <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-2xl border border-theme-border scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent"
+                    <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl shadow-2xl border border-theme-border"
                         x-show="smartCatalogModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95 translate-y-4"
                         x-transition:enter-end="opacity-100 scale-100 translate-y-0">
