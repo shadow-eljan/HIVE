@@ -77,7 +77,7 @@
                         {{-- Icon / Thumbnail --}}
                         <div class="flex gap-5 flex-1">
                             <div class="w-16 aspect-2/3 bg-theme-surface border border-theme-border rounded-lg shrink-0 overflow-hidden shadow-sm">
-                                @if($booking->bookable->cover_image_url)
+                                @if($booking->bookable?->cover_image_url)
                                     <img src="{{ $booking->bookable->cover_image_url }}" alt="{{ $booking->bookable->title }}" class="w-full h-full object-cover">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-theme-accent-text">
@@ -90,14 +90,14 @@
                             <div>
                                 <div class="flex items-center gap-2 mb-1">
                                     <span class="text-xs uppercase tracking-wider text-theme-text-muted font-bold">
-                                        {{ $booking->bookable->type }}
+                                        {{ $booking->bookable?->type ?? 'Unknown' }}
                                     </span>
                                     @if($booking->end_time->isPast())
                                         <span class="px-2 py-0.5 bg-red-100 text-red-700 rounded text-[10px] font-bold uppercase">Overdue</span>
                                     @endif
                                 </div>
-                                <div class="text-xl font-bold text-theme-text-primary leading-tight mb-1">{{ $booking->bookable->title }}</div>
-                                <div class="text-sm text-theme-text-secondary font-medium">by {{ $booking->bookable->author }}</div>
+                                <div class="text-xl font-bold text-theme-text-primary leading-tight mb-1">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
+                                <div class="text-sm text-theme-text-secondary font-medium">by {{ $booking->bookable?->author ?? 'Unknown Author' }}</div>
                             </div>
                         </div>
 
@@ -124,7 +124,7 @@
 
                         {{-- Actions --}}
                         <div class="flex items-center gap-3 mt-4 md:mt-0 md:ml-6">
-                            @if($booking->bookable->type === 'Virtual')
+                            @if($booking->bookable?->type === 'Virtual')
                                 <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="px-5 py-2.5 bg-charcoal text-white rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-theme-accent-text transition shadow-md whitespace-nowrap">
                                     Read Now
                                 </a>

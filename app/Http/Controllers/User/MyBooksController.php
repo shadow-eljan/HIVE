@@ -14,6 +14,7 @@ class MyBooksController extends Controller
     public function index()
     {
         $bookings = Booking::with('bookable')
+            ->whereHasMorph('bookable', [Book::class])
             ->where('user_id', Auth::id())
             ->where('bookable_type', Book::class)
             ->whereIn('status', ['approved', 'out', 'handover_pending'])
