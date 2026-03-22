@@ -535,11 +535,11 @@
                     <div class="mt-6 p-6 bg-theme-surface border border-theme-border rounded-xl flex justify-between items-center gap-5 shadow-sm">
                         <div class="flex gap-8">
                             <div class="flex flex-col gap-1">
-                                <span class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest">Active Clusters</span>
+                                <span class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest">Active Tables</span>
                                 <span class="text-xl font-bold text-theme-text-primary tracking-tight" x-text="totalSelectedTables">0</span>
                             </div>
                             <div class="flex flex-col gap-1">
-                                <span class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest">Total Dedicated Stations</span>
+                                <span class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest">Total Dedicated Seats</span>
                                 <span class="text-xl font-bold text-theme-text-primary tracking-tight" x-text="totalSelectedSeats">0</span>
                             </div>
                         </div>
@@ -590,7 +590,7 @@
                             
                             <template x-if="currentTableId">
                                 <div class="flex justify-between items-center py-3 border-b border-theme-accent-subtle">
-                                    <span class="text-[0.8rem] font-semibold text-theme-text-muted uppercase tracking-widest">Selected Stations</span>
+                                    <span class="text-[0.8rem] font-semibold text-theme-text-muted uppercase tracking-widest">Selected Seats</span>
                                     <span class="text-[0.9rem] font-semibold text-amber" x-text="selections[currentTableId] ? selections[currentTableId].join(', ') : ''"></span>
                                 </div>
                             </template>

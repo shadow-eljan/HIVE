@@ -194,7 +194,7 @@
                                                 @php
                                                     $name = 'Unknown';
                                                     if ($booking->bookable_type === 'App\Models\Seat') {
-                                                        $name = 'Cluster ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
+                                                        $name = 'Table ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
                                                     } elseif ($booking->bookable_type === 'App\Models\CoworkingTable') {
                                                         $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
                                                     }
@@ -253,7 +253,7 @@
                                 @php
                                     $name = 'Unknown';
                                     if ($booking->bookable_type === 'App\Models\Seat') {
-                                        $name = 'Cluster ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
+                                        $name = 'Table ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
                                     } elseif ($booking->bookable_type === 'App\Models\CoworkingTable') {
                                         $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
                                     }
@@ -431,7 +431,7 @@
                                         $itemName = 'Unknown';
                                         $itemId = 'REQ-' . $request->id;
                                         if ($request->bookable_type === 'App\Models\Seat') {
-                                           $itemName = 'Cluster ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
+                                           $itemName = 'Table ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
                                         } elseif ($request->bookable_type === 'App\Models\CoworkingTable') {
                                             $itemName = 'Full Cluster ' . ($request->bookable->table_number ?? '?');
                                         } elseif ($request->bookable_type === 'App\Models\Book') {
@@ -495,7 +495,7 @@
                         $itemName = 'Unknown';
                         $itemId = 'REQ-' . $request->id;
                         if ($request->bookable_type === 'App\Models\Seat') {
-                           $itemName = 'Cluster ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
+                           $itemName = 'Table ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
                         } elseif ($request->bookable_type === 'App\Models\CoworkingTable') {
                             $itemName = 'Full Cluster ' . ($request->bookable->table_number ?? '?');
                         } elseif ($request->bookable_type === 'App\Models\Book') {

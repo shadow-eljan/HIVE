@@ -234,7 +234,7 @@
                                 </button>
                             </div>
 
-                            <!-- Station Control Panel -->
+                            <!-- Seat Control Panel -->
                             <div x-show="editingSeat === seat.id" 
                                  x-transition:enter="transition ease-out duration-300"
                                  x-transition:enter-start="opacity-0 -translate-y-4"

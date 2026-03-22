@@ -90,7 +90,7 @@ class CoworkingTableController extends Controller
 
         return response()->json([
             'status'    => 'success',
-            'message'   => 'Station status synchronized successfully.',
+            'message'   => 'Seat status synchronized successfully.',
             'is_booked' => $seat->is_booked,
         ]);
     }

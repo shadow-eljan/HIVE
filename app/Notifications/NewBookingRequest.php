@@ -43,9 +43,9 @@ class NewBookingRequest extends Notification
         $title = 'Unknown Item';
         
         if ($this->booking->bookable_type === 'App\Models\Seat') {
-            $title = 'Station S' . ($bookable->seat_number ?? '?');
+            $title = 'Seat S' . ($bookable->seat_number ?? '?');
         } elseif ($this->booking->bookable_type === 'App\Models\CoworkingTable') {
-            $title = 'Cluster Hub ' . ($bookable->table_number ?? '?');
+            $title = 'Table ' . ($bookable->table_number ?? '?');
         } elseif ($this->booking->bookable_type === 'App\Models\Book') {
             $title = $bookable->title ?? 'Book';
         }
