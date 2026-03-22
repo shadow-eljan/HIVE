@@ -202,7 +202,7 @@
             @include('components.navbar')
 
             {{-- Content area --}}
-            <main class="flex-1 overflow-y-auto relative z-10 transition-all duration-300">
+            <main class="flex-1 overflow-y-auto relative z-10 transition-all duration-300 pb-20 md:pb-0">
                 @yield('content')
             </main>
         </div>
