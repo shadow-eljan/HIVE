@@ -87,6 +87,15 @@ class CoworkingTableController extends Controller
     public function toggleSeat(\App\Models\Seat $seat)
     {
         $seat->update(['is_booked' => !$seat->is_booked]);
+
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Station status synchronized successfully.',
+                'is_booked' => $seat->is_booked
+            ]);
+        }
+
         return redirect()->route('admin.tables', ['selected_hub' => $seat->coworking_table_id])->with('success', 'Station status synchronized successfully.');
     }
 
@@ -109,7 +118,14 @@ class CoworkingTableController extends Controller
         // Unlock all seats (set is_booked to false)
         $coworkingTable->seats()->update(['is_booked' => false]);
         
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster H' . $coworkingTable->table_number . ' is now fully AVAILABLE.');
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Cluster T' . $coworkingTable->table_number . ' is now fully AVAILABLE.'
+            ]);
+        }
+
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster T' . $coworkingTable->table_number . ' is now fully AVAILABLE.');
     }
 
     public function flagMaintenance(CoworkingTable $coworkingTable)
@@ -131,7 +147,14 @@ class CoworkingTableController extends Controller
         // Mark all seats as booked (unavailable/occupied)
         $coworkingTable->seats()->update(['is_booked' => true]);
         
-        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster H' . $coworkingTable->table_number . ' has been set to UNAVAILABLE. All stations are now marked as OCCUPIED.');
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Cluster T' . $coworkingTable->table_number . ' is now marked as BUSY.'
+            ]);
+        }
+
+        return redirect()->route('admin.tables', ['selected_hub' => $coworkingTable->id])->with('success', 'Cluster T' . $coworkingTable->table_number . ' has been set to UNAVAILABLE. All stations are now marked as OCCUPIED.');
     }
 
     public function toggleLockdown(Request $request)
@@ -144,6 +167,14 @@ class CoworkingTableController extends Controller
         $statusMessage = $newState ? 'LOCKED (Emergency Mode)' : 'OPEN (Normal Operations)';
         \Log::info("Workspace status changed to: " . $statusMessage);
         
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Workspace is now ' . ($newState ? 'CLOSED' : 'OPEN') . ' for reservation.',
+                'is_locked' => $newState
+            ]);
+        }
+
         return redirect()->back()->with('success', "Workspace is now " . ($newState ? 'CLOSED for emergency/events.' : 'OPEN for reservations.'));
     }
 }

@@ -106,15 +106,13 @@
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
                                         </a>
                                         <form action="{{ route('admin.members.demote', $admin) }}" method="POST"
-                                              @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
-                                                  detail: { 
-                                                      title: 'Demote Administrator', 
-                                                      message: 'Are you sure you want to strip this user of all administrative privileges?', 
-                                                      confirmText: 'Demote Now',
-                                                      type: 'danger',
-                                                      onConfirm: () => $el.submit() 
-                                                  } 
-                                              }))">
+                                              x-data="{ removed: false }" x-show="!removed"
+                                              @submit.prevent="window.submitAjax({ 
+                                                  url: $el.action,
+                                                  confirmText: 'Are you sure you want to strip this user of all administrative privileges?', 
+                                                  confirmType: 'danger',
+                                                  onSuccess: () => window.location.reload()
+                                              })">
                                             @csrf
                                             <button type="submit" class="p-3 bg-crimson/5 border border-crimson/10 text-crimson rounded-xl hover:bg-crimson hover:text-white transition shadow-sm" title="Demote to Member">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
@@ -163,30 +161,25 @@
                                     <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
                                         @if(auth()->user()->isSuperAdmin())
                                          <form action="{{ route('admin.members.promote', $member) }}" method="POST"
-                                              @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
-                                                  detail: { 
-                                                      title: 'Promote to Admin', 
-                                                      message: 'Grant this member full administrative access to the platform tools?', 
-                                                      confirmText: 'Promote Member',
-                                                      type: 'confirm',
-                                                      onConfirm: () => $el.submit() 
-                                                  } 
-                                              }))">
+                                              @submit.prevent="window.submitAjax({ 
+                                                  url: $el.action,
+                                                  confirmText: 'Grant this member full administrative access to the platform tools?', 
+                                                  onSuccess: () => window.location.reload()
+                                              })">
                                             @csrf
                                             <button type="submit" class="p-3 bg-amber/10 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm" title="Promote to Admin">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
                                             </button>
                                         </form>
                                          <form action="{{ route('admin.members.destroy', $member) }}" method="POST" 
-                                              @submit.prevent="window.dispatchEvent(new CustomEvent('confirm', { 
-                                                  detail: { 
-                                                      title: 'Delete Member', 
-                                                      message: 'Warning: This action will permanently remove this member account and all associated history. Proceed with caution?', 
-                                                      confirmText: 'Delete Permanently',
-                                                      type: 'danger',
-                                                      onConfirm: () => $el.submit() 
-                                                  } 
-                                              }))">
+                                              x-data="{ removed: false }" x-show="!removed"
+                                              @submit.prevent="window.submitAjax({ 
+                                                  url: $el.action,
+                                                  method: 'DELETE',
+                                                  confirmText: 'Warning: This action will permanently remove this member account and all associated history. Proceed with caution?', 
+                                                  confirmType: 'danger',
+                                                  onSuccess: () => { removed = true; }
+                                              })">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="p-3 bg-crimson/5 border border-crimson/10 text-crimson rounded-xl hover:bg-crimson hover:text-white transition shadow-sm">
@@ -223,7 +216,12 @@
                 <div class="bg-theme-surface rounded-[2.5rem] p-10 shadow-sm border border-theme-border relative overflow-hidden group">
                     <div class="absolute top-0 right-0 w-32 h-32 bg-amber/5 rounded-bl-full -mr-10 -mt-10 transition-all duration-500 group-hover:scale-150 group-hover:bg-amber/10"></div>
                     
-                    <form action="{{ route('admin.settings.save') }}" method="POST" class="relative z-10">
+                    <form action="{{ route('admin.settings.save') }}" method="POST" class="relative z-10"
+                          @submit.prevent="window.submitAjax({
+                              url: $el.action,
+                              data: new FormData($el),
+                              onSuccess: () => {}
+                          })">
                         @csrf
                         <div>
                             <!-- Financial Settings -->

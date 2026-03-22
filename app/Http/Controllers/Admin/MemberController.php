@@ -33,6 +33,9 @@ class MemberController extends Controller
 
         // Only super admins can promote users
         if (!$authUser->isSuperAdmin()) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Only super admins can promote users'], 403);
+            }
             abort(403, 'Only super admins can promote users');
         }
 
@@ -46,6 +49,10 @@ class MemberController extends Controller
             'target_user_name' => $user->name
         ]);
 
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'User promoted to Admin successfully.']);
+        }
+
         return back()->with('success', 'User promoted to Admin with default permissions successfully.');
     }
 
@@ -56,11 +63,17 @@ class MemberController extends Controller
 
         // Only super admins can demote users
         if (!$authUser->isSuperAdmin()) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Only super admins can demote users'], 403);
+            }
             abort(403, 'Only super admins can demote users');
         }
 
         // Prevent demoting super admins
         if ($user->isSuperAdmin()) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Cannot demote a super admin'], 422);
+            }
             return back()->with('error', 'Cannot demote a super admin');
         }
 
@@ -70,6 +83,10 @@ class MemberController extends Controller
             'target_user_id' => $user->id,
             'target_user_name' => $user->name
         ]);
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'User demoted to Member successfully.']);
+        }
 
         return back()->with('success', 'User demoted to Member successfully.');
     }
@@ -81,20 +98,34 @@ class MemberController extends Controller
 
         // Only super admins or admins with permission can delete
         if (!$authUser->isSuperAdmin() && !$authUser->hasPermission('can_manage_members')) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 403);
+            }
             abort(403, 'Unauthorized');
         }
 
         // Prevent deleting super admins
         if ($user->isSuperAdmin()) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Cannot delete a super admin'], 422);
+            }
             return back()->with('error', 'Cannot delete a super admin');
         }
 
         // Prevent self-deletion
         if ($user->id === $authUser->id) {
+            if (request()->ajax()) {
+                return response()->json(['status' => 'error', 'message' => 'Cannot delete your own account'], 422);
+            }
             return back()->with('error', 'Cannot delete your own account');
         }
 
         $user->delete();
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'User deleted successfully.']);
+        }
+
         return back()->with('success', 'User deleted successfully.');
     }
 
@@ -253,6 +284,10 @@ class MemberController extends Controller
 
         if ($request->has('default_fine_per_day')) {
             \App\Models\PlatformSetting::set('default_fine_per_day', (int) $request->input('default_fine_per_day'));
+        }
+
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Platform settings updated successfully.']);
         }
 
         return back()->with('success', 'Platform settings updated successfully.');

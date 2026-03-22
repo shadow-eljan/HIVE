@@ -96,7 +96,9 @@
                             <tbody class="divide-y divide-theme-border">
                                 @foreach($books as $book)
                                     <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group"
-                                        x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}')"
+                                        x-data="{ removed: false }"
+                                        x-show="!removed && matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}')"
+                                        @book-processed.window="if($event.detail.id == {{ $book->id }}) removed = true"
                                         x-transition:enter="transition ease-out duration-200"
                                         x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
                                         <td class="px-8 py-6">
@@ -249,7 +251,12 @@
                             <!-- Create Form -->
                             <div x-show="!editMode">
                                 <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data"
-                                    class="space-y-6">
+                                    class="space-y-6"
+                                    @submit.prevent="window.submitAjax({
+                                        url: $el.action,
+                                        data: new FormData($el),
+                                        onSuccess: () => { bookModal = false; window.location.reload(); }
+                                    })">
                                     @csrf
                                     <!-- Type Toggle -->
                                     <div class="bg-theme-bg p-2 rounded-2xl flex gap-2 mb-8 border border-theme-border">
@@ -313,7 +320,13 @@
                                             <label
                                                 class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR
                                                 Physical Upload</label>
-                                            <input type="file" name="cover_file" accept="image/*"
+                                            
+                                            <!-- Preview Area -->
+                                            <div x-show="selectedBook.coverPreview" class="mb-3">
+                                                <img :src="selectedBook.coverPreview" class="w-24 aspect-[2/3] object-cover rounded-xl border border-theme-border shadow-sm">
+                                            </div>
+
+                                            <input type="file" name="cover_file" accept="image/*" @change="handleCoverChange"
                                                 class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                                         </div>
                                     </div>
@@ -329,7 +342,12 @@
                             <!-- Edit Form -->
                             <div x-show="editMode">
                                 <form :action="'/admin/books/' + selectedBook.id" method="POST" enctype="multipart/form-data"
-                                    class="space-y-6">
+                                    class="space-y-6"
+                                    @submit.prevent="window.submitAjax({
+                                        url: $el.action,
+                                        data: new FormData($el),
+                                        onSuccess: () => { bookModal = false; window.location.reload(); }
+                                    })">
                                     @csrf
                                     @method('PUT')
 
@@ -401,7 +419,13 @@
                                                 <label
                                                     class="block text-[8px] font-black text-theme-text-muted mb-1 uppercase tracking-widest ml-2">OR
                                                     Physical Upload</label>
-                                                <input type="file" name="cover_file" accept="image/*"
+                                                
+                                                <!-- Preview Area -->
+                                                <div x-show="selectedBook.coverPreview" class="mb-3">
+                                                    <img :src="selectedBook.coverPreview" class="w-24 aspect-[2/3] object-cover rounded-xl border border-theme-border shadow-sm">
+                                                </div>
+
+                                                <input type="file" name="cover_file" accept="image/*" @change="handleCoverChange"
                                                     class="w-full px-4 py-3 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-[10px] file:font-black file:bg-charcoal file:text-white hover:file:bg-amber hover:file:text-charcoal cursor-pointer">
                                             </div>
                                         </div>
@@ -876,7 +900,15 @@
                         <div class="flex gap-4">
                             <button @click="deleteModal = false"
                                 class="flex-1 py-4 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl font-black uppercase tracking-widest hover:text-theme-text-primary transition text-[10px]">Cancel</button>
-                            <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1">
+                            <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1"
+                                @submit.prevent="window.submitAjax({
+                                    url: $el.action,
+                                    method: 'DELETE',
+                                    onSuccess: () => { 
+                                        deleteModal = false; 
+                                        window.dispatchEvent(new CustomEvent('book-processed', { detail: { id: selectedBook.id } }));
+                                    }
+                                })">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
@@ -918,6 +950,7 @@
                             pages: null,
                             genres: [],
                             description: '',
+                            coverPreview: null,
                         },
 
                         async fetchBookData() {
@@ -983,11 +1016,12 @@
                             this.selectedBook.pages = null;
                             this.selectedBook.genres = [];
                             this.selectedBook.description = '';
+                            this.selectedBook.coverPreview = null;
                         },
 
                         openCreate() {
                             this.editMode = false;
-                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '' };
+                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '', coverPreview: null };
                             this.bookModal = true;
                         },
 
@@ -1016,7 +1050,7 @@
                             this.bookExists = false;
                             this.existingBookId = null;
                             this.errorMessage = '';
-                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '' };
+                            this.selectedBook = { id: null, title: '', author: '', isbn: '', type: 'Physical', cover_image: '', stock: 1, publisher: '', publish_date: '', pages: null, genres: [], description: '', coverPreview: null };
                             this.$nextTick(() => {
                                 const input = document.getElementById('isbn-scan-input');
                                 if (input) input.focus();
@@ -1033,34 +1067,35 @@
                                 return;
                             }
 
-                            const form = document.createElement('form');
-                            form.method = 'POST';
-                            form.action = '{{ route("admin.books.store") }}';
-
-                            const csrf = document.createElement('input');
-                            csrf.type = 'hidden';
-                            csrf.name = '_token';
-                            csrf.value = '{{ csrf_token() }}';
-                            form.appendChild(csrf);
-
-                            Object.keys(this.selectedBook).forEach(key => {
-                                if (this.selectedBook[key] !== null) {
-                                    const input = document.createElement('input');
-                                    input.type = 'hidden';
-                                    input.name = key;
-                                    input.value = this.selectedBook[key];
-                                    form.appendChild(input);
+                            window.submitAjax({
+                                url: '{{ route("admin.books.store") }}',
+                                data: {
+                                    ...this.selectedBook,
+                                    _token: '{{ csrf_token() }}'
+                                },
+                                onSuccess: () => {
+                                    this.smartCatalogModal = false;
+                                    window.location.reload();
                                 }
                             });
-
-                            document.body.appendChild(form);
-                            form.submit();
                         },
 
                         openEdit(book) {
                             this.editMode = true;
-                            this.selectedBook = { ...book };
+                            this.selectedBook = { ...book, coverPreview: null };
                             this.bookModal = true;
+                        },
+
+                        handleCoverChange(event) {
+                            const file = event.target.files[0];
+                            if (file) {
+                                this.selectedBook.cover_image = ''; // Clear URL
+                                const reader = new FileReader();
+                                reader.onload = (e) => {
+                                    this.selectedBook.coverPreview = e.target.result;
+                                };
+                                reader.readAsDataURL(file);
+                            }
                         },
 
                         triggerDelete(book) {
