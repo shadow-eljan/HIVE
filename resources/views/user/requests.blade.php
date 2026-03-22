@@ -171,12 +171,12 @@
                             <div class="bg-theme-surface rounded-3xl border border-theme-border overflow-hidden shadow-sm">
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left">
-                                        <thead class="bg-theme-bg border-b border-theme-border">
+                                        <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
-                                                <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[40%]">ID / Resource</th>
-                                                <th class="p-6 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
-                                                <th class="p-6 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
-                                                <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted text-right w-[15%]">Actions</th>
+                                                <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[35%]">Reservation Details</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
+                                                <th class="px-8 py-5 text-right text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-theme-border">
@@ -189,25 +189,25 @@
                                                         $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
                                                     }
                                                 @endphp
-                                                <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-colors group">
-                                                    <td class="p-6">
+                                                <tr class="hover:bg-theme-accent-subtle/20 transition-colors group">
+                                                    <td class="px-8 py-6">
                                                         <div class="flex items-center gap-4">
-                                                            <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted border border-theme-border group-hover:bg-theme-surface transition-colors">
+                                                            <div class="w-11 h-16 bg-theme-bg/50 rounded-xl flex items-center justify-center text-theme-accent-text border border-theme-border group-hover:bg-theme-surface group-hover:shadow-sm transition-all">
                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                                                             </div>
                                                             <div>
                                                                 <div class="font-bold text-theme-text-primary group-hover:text-amber-dark transition-colors">{{ $name }}</div>
-                                                                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-1 opacity-80">TB-{{ $booking->id }}</div>
+                                                                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5 opacity-70">TB-{{ $booking->id }}</div>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="p-6 text-center">
-                                                        <div class="text-sm font-semibold text-theme-text-secondary">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}</div>
-                                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1">
+                                                    <td class="px-8 py-6 text-center">
+                                                        <div class="text-[0.8125rem] font-bold text-theme-text-secondary">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}</div>
+                                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1 opacity-60">
                                                             End: {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                                                         </div>
                                                     </td>
-                                                    <td class="p-6">
+                                                    <td class="px-8 py-6">
                                                         @php
                                                             $statusClasses = match($booking->status) {
                                                                 'pending' => 'bg-amber/10 text-amber border border-amber/20 shadow-sm',
@@ -215,11 +215,11 @@
                                                                 default => 'bg-theme-bg text-theme-text-muted border-theme-border'
                                                             };
                                                         @endphp
-                                                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $statusClasses }} flex mx-auto w-fit items-center justify-center text-center gap-2 transition-all">
+                                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $statusClasses }} flex mx-auto w-fit items-center justify-center text-center gap-2 transition-all">
                                                             {{ str_replace('_', ' ', $booking->status) }}
                                                         </span>
                                                     </td>
-                                                    <td class="p-6 text-right">
+                                                    <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
                                                             @if(in_array($booking->status, ['pending', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;" 
@@ -248,39 +248,39 @@
                             <div class="bg-theme-surface rounded-3xl border border-theme-border overflow-hidden shadow-sm">
                                 <div class="overflow-x-auto">
                                     <table class="w-full text-left">
-                                        <thead class="bg-theme-bg border-b border-theme-border">
+                                        <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
-                                                <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[40%]">ID / Resource</th>
-                                                <th class="p-6 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
-                                                <th class="p-6 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
-                                                <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted text-right w-[15%]">Actions</th>
+                                                <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[35%]">Book Details</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
+                                                <th class="px-8 py-5 text-right text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-theme-border">
                                             @foreach($activeRequests['book_borrowings'] as $borrowing)
-                                                <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-colors group">
-                                                    <td class="p-6">
+                                                <tr class="hover:bg-theme-accent-subtle/20 transition-colors group">
+                                                    <td class="px-8 py-6">
                                                         <div class="flex items-center gap-4">
                                                             @if($borrowing->bookable?->cover_image_url)
-                                                                <img src="{{ $borrowing->bookable->cover_image_url }}" class="w-10 h-14 object-cover rounded-lg shadow-sm border border-theme-border" alt="">
+                                                                <img src="{{ $borrowing->bookable->cover_image_url }}" class="w-11 h-16 object-cover rounded-lg shadow-sm border border-theme-border group-hover:shadow-md transition-shadow" alt="">
                                                             @else
-                                                                <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted border border-theme-border group-hover:bg-theme-surface transition-colors">
+                                                                <div class="w-11 h-16 bg-theme-bg/50 rounded-xl flex items-center justify-center text-theme-accent-text border border-theme-border group-hover:bg-theme-surface transition-colors">
                                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3.063 6.253M12 6.253c1.168-.777 2.754-1.253 4.5-1.253s3.332.476 4.437 1.253v13c-1.105-.777-2.731-1.253-4.437-1.253C14.246 19 12.66 19.477 12 20.253M12 20.253C10.832 19.477 9.246 19 7.5 19 5.865 19 4.385 19.344 3.063 20.253"></path></svg>
                                                                 </div>
                                                             @endif
                                                             <div>
-                                                                <div class="font-bold text-theme-text-primary group-hover:text-amber-dark transition-colors">{{ $borrowing->bookable->title ?? 'Untitled' }}</div>
-                                                                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-1 opacity-80">BB-{{ $borrowing->id }}</div>
+                                                                <div class="font-bold text-theme-text-primary group-hover:text-amber-dark transition-colors leading-tight">{{ $borrowing->bookable->title ?? 'Untitled' }}</div>
+                                                                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5 opacity-70">BB-{{ $borrowing->id }}</div>
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td class="p-6 text-center">
-                                                        <div class="text-sm font-semibold text-theme-text-secondary">{{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }}</div>
-                                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1">
+                                                    <td class="px-8 py-6 text-center">
+                                                        <div class="text-[0.8125rem] font-bold text-theme-text-secondary">{{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }}</div>
+                                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1 opacity-60">
                                                             Due: {{ \Carbon\Carbon::parse($borrowing->end_time)->format('M d') }}
                                                         </div>
                                                     </td>
-                                                    <td class="p-6">
+                                                    <td class="px-8 py-6">
                                                         @php
                                                             $bookStatusClasses = match($borrowing->status) {
                                                                 'approved' => 'bg-green-500/10 text-green-600 border border-green-200 shadow-md',
@@ -290,16 +290,16 @@
                                                                 default => 'bg-theme-bg text-theme-text-muted border-theme-border'
                                                             };
                                                         @endphp
-                                                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $bookStatusClasses }} flex mx-auto w-fit items-center justify-center text-center gap-2 transition-all">
+                                                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border {{ $bookStatusClasses }} flex mx-auto w-fit items-center justify-center text-center gap-2 transition-all">
                                                             {{ str_replace('_', ' ', $borrowing->status) }}
                                                         </span>
                                                     </td>
-                                                    <td class="p-6 text-right">
+                                                    <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
                                                             @if(in_array($borrowing->status, ['out', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
                                                                         title="Extend Due Date"
-                                                                        class="p-2.5 bg-theme-accent-bg text-theme-accent-text rounded-xl hover:bg-theme-accent hover:text-theme-accent-text hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn shadow-sm">
+                                                                        class="p-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl hover:bg-theme-accent hover:text-white hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
                                                                     <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                                                 </button>
                                                             @endif
