@@ -15,7 +15,7 @@
                 <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                     My Books
                 </h1>
-                <p class="text-sm font-medium text-theme-text-secondary">
+                <p class="text-sm font-medium text-theme-text-muted">
                     Manage your active library borrowings and access digital assets
                 </p>
             </div>
@@ -35,36 +35,40 @@
 
     <!-- Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6 mb-10">
-        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-10 h-10 p-2.5 bg-theme-accent-bg text-theme-accent-text rounded-[0.625rem]">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+        <!-- Active Borrowings Card -->
+        <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+            <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                     </svg>
                 </div>
-                <span class="text-[0.9375rem] text-theme-text-muted font-medium">Active Borrowings</span>
+                <span class="text-2xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $activeLoansCount) }}</span>
             </div>
-            <div class="font-sans text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">{{ $activeLoansCount }}</div>
+            <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">Active Borrowings</h3>
         </div>
         
-        <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] p-7 transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
-            <div class="flex items-center gap-3 mb-5">
-                <div class="w-10 h-10 p-2.5 bg-theme-accent-bg text-theme-accent-text rounded-[0.625rem]">
-                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        <!-- Due Soon Card -->
+        <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+            <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+            <div class="flex justify-between items-start mb-4">
+                <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
                 </div>
-                <span class="text-[0.9375rem] text-theme-text-muted font-medium">Due Soon</span>
+                <span class="text-2xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $dueSoonCount) }}</span>
             </div>
-            <div class="font-sans text-5xl font-bold text-theme-text-primary mb-2 tracking-tight">{{ $dueSoonCount }}</div>
+            <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">Due Soon</h3>
         </div>
     </div>
     
     <!-- Books Section -->
     <div class="bg-theme-surface border border-theme-border rounded-[1.25rem] overflow-hidden">
         <div class="p-8 pb-5 border-b border-theme-border bg-theme-accent-subtle/30">
-            <h2 class="text-xl font-bold uppercase tracking-widest text-theme-text-secondary flex items-center gap-2">Asset Schedule</h2>
-            <p class="text-sm font-medium text-theme-text-muted">Tracked Library Holdings</p>
+            <h2 class="text-xl font-bold uppercase tracking-widest text-theme-text-primary flex items-center gap-2">Asset Schedule</h2>
+            <p class="text-sm font-semibold text-theme-text-muted">Tracked Library Holdings</p>
         </div>
         
         @if(isset($bookings) && $bookings->count() > 0)
@@ -72,10 +76,10 @@
                 <table class="w-full text-left">
                     <thead>
                         <tr class="bg-theme-bg/50 border-b border-theme-border">
-                            <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[45%]">Resource Details</th>
-                            <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Type</th>
-                            <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Due Date & Progress</th>
-                            <th class="px-8 py-5 text-right text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
+                            <th class="px-8 py-5 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[45%]">Resource Details</th>
+                            <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[15%]">Type</th>
+                            <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[20%]">Due Date & Progress</th>
+                            <th class="px-8 py-5 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-theme-border/60">
@@ -96,8 +100,8 @@
                                         @endif
                                     </div>
                                     <div>
-                                        <div class="text-base font-bold text-theme-text-primary leading-tight mb-0.5 group-hover:text-amber-dark transition-colors">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
-                                        <div class="text-xs text-theme-text-secondary font-medium italic opacity-80">by {{ $booking->bookable?->author ?? 'Unknown Author' }}</div>
+                                        <div class="text-base font-semibold text-theme-text-secondary leading-tight mb-0.5 group-hover:text-amber-dark transition-colors">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
+                                        <div class="text-xs text-theme-text-muted font-medium italic opacity-80">by {{ $booking->bookable?->author ?? 'Unknown Author' }}</div>
                                     </div>
                                 </div>
                             </td>
@@ -108,7 +112,7 @@
                             </td>
                             <td class="px-8 py-6 text-center">
                                 <div class="flex flex-col items-center gap-1.5">
-                                    <div class="text-[0.8125rem] font-bold {{ $booking->end_time->isPast() ? 'text-crimson' : 'text-theme-text-primary' }}">
+                                    <div class="text-[0.8125rem] font-semibold {{ $booking->end_time->isPast() ? 'text-crimson' : 'text-theme-text-secondary' }}">
                                         {{ $booking->end_time->format('M d, Y') }}
                                         @if($booking->end_time->isPast())
                                             <span class="ml-1 text-[9px] uppercase tracking-tighter">(Overdue)</span>

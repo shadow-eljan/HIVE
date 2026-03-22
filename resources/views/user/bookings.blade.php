@@ -207,7 +207,7 @@
                 <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                     Book Your Space
                 </h1>
-                <p class="text-sm font-medium text-theme-text-secondary">
+                <p class="text-sm font-medium text-theme-text-muted">
                     Select your preferred seating and reserve instantly
                 </p>
             </div>
@@ -215,7 +215,7 @@
             {{-- Filters: Wrapped in Form for GET functionality --}}
             <form action="{{ route('user.bookings') }}" method="GET" class="bg-theme-surface border border-theme-border rounded-xl p-6 mb-8 grid grid-cols-1 md:grid-cols-4 gap-5 shadow-sm">
                 <div class="flex flex-col gap-2">
-                    <label class="text-[0.8rem] font-semibold text-gray-500 uppercase tracking-widest px-1">Date</label>
+                    <label class="text-[0.8rem] font-semibold text-theme-text-muted uppercase tracking-widest px-1">Date</label>
                     <input type="date" name="date" value="{{ $date }}" class="w-full px-3.5 py-2.5 bg-white border border-[#E8E8E8] rounded-lg text-sm font-medium text-[#1d1d1f] focus:ring-2 focus:ring-[#DC143C]/10 focus:border-[#DC143C] hover:border-[#1d1d1f]/40 transition-all outline-none">
                 </div>
                 <div class="flex flex-col gap-2">
@@ -223,7 +223,7 @@
                     <input type="time" name="start_time" value="{{ $startTime }}" class="w-full px-3.5 py-2.5 bg-theme-surface border border-theme-border rounded-lg text-sm font-medium text-theme-text-primary focus:ring-2 focus:ring-amber/10 focus:border-amber hover:border-theme-text-primary/40 transition-all outline-none">
                 </div>
                 <div class="flex flex-col gap-2">
-                    <label class="text-[0.8rem] font-semibold text-gray-500 uppercase tracking-widest px-1">Duration</label>
+                    <label class="text-[0.8rem] font-semibold text-theme-text-muted uppercase tracking-widest px-1">Duration</label>
                     <select name="duration" class="w-full px-3.5 py-2.5 bg-white border border-[#E8E8E8] rounded-lg text-sm font-medium text-[#1d1d1f] focus:ring-2 focus:ring-[#DC143C]/10 focus:border-[#DC143C] hover:border-[#1d1d1f]/40 transition-all outline-none appearance-none cursor-pointer">
                         <option value="15" @selected($duration == 15)>15 Minutes</option>
                         <option value="30" @selected($duration == 30)>30 Minutes</option>
@@ -246,7 +246,7 @@
             
             {{-- Results Header with View Switcher --}}
             <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
-                <div class="text-[0.9rem] text-theme-text-secondary font-medium">
+                <div class="text-[0.9rem] text-theme-text-muted font-medium">
                     Showing <strong class="text-theme-text-primary font-semibold">{{ $tables->count() }} tables</strong> for <span class="text-theme-text-primary font-semibold">{{ \Carbon\Carbon::parse($date)->format('M d') }}, {{ $startTime }}</span>
                 </div>
                 <div class="flex gap-2.5" x-cloak>
@@ -306,7 +306,7 @@
                     <div class="p-5 px-6 border-b border-theme-border">
                         <div class="flex justify-between items-start mb-3">
                             <div>
-                                <div class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest mb-1">TABLE {{ $table->table_number }}</div>
+                                <div class="text-[0.75rem] font-semibold text-theme-text-muted uppercase tracking-widest mb-1 group-hover:text-amber transition-colors">TABLE {{ $table->table_number }}</div>
                                 <h3 class="text-xl font-bold text-theme-text-primary tracking-tight">Table T{{ $table->table_number }}</h3>
                             </div>
                                 <div class="px-3 py-1.5 rounded-md text-[0.75rem] font-semibold uppercase tracking-wider flex items-center gap-1.5"
@@ -326,11 +326,11 @@
                         </div>
                         
                         <div class="flex gap-4">
-                            <div class="flex items-center gap-1.5 text-[0.85rem] font-medium text-gray-500">
+                            <div class="flex items-center gap-1.5 text-[0.85rem] font-semibold text-theme-text-muted">
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                                 {{ $table->seats->count() }} seats
                             </div>
-                            <div class="flex items-center gap-1.5 text-[0.85rem] font-medium text-gray-500">
+                            <div class="flex items-center gap-1.5 text-[0.85rem] font-semibold text-theme-text-muted">
                                 <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
                                 {{ $table->seats->where('is_booked', false)->count() }} available
                             </div>

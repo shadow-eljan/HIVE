@@ -28,19 +28,19 @@
                             <thead class="bg-theme-bg/50 border-b border-theme-border">
                                 <tr>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Member Details</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Book Title</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Due Date</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Calculated Fine</th>
                                     <th
-                                        class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Actions</th>
                                 </tr>
                             </thead>
@@ -53,45 +53,44 @@
                                         x-transition:leave-end="opacity-0 scale-95"
                                         x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                         <td class="px-8 py-6">
-                                            <div class="font-bold text-theme-text-primary text-lg leading-tight">
+                                            <div class="font-semibold text-theme-text-secondary text-sm leading-tight transition-colors group-hover:text-amber">
                                                 {{ $booking->user->name }}
                                             </div>
                                             <div
-                                                class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1">
+                                                class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1 whitespace-nowrap">
                                                 UID: {{ $booking->user->id }}</div>
                                         </td>
                                         <td class="px-8 py-6">
-                                            <div class="text-sm font-bold text-theme-text-primary">
+                                            <div class="text-sm font-semibold text-theme-text-secondary transition-colors group-hover:text-amber leading-tight">
                                                 {{ $booking->bookable->title ?? 'DELETED BOOK' }}
                                             </div>
-                                            <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1">
-                                                {{ $booking->bookable->author ?? 'Unknown Author' }}
+                                            <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider">
+                                                by {{ $booking->bookable->author ?? 'Unknown Author' }}
                                             </div>
                                             @if($booking->bookable?->isbn)
-                                                <div class="text-[10px] font-mono text-theme-text-muted mt-0.5">ISBN:
+                                                <div class="text-[10px] font-medium text-theme-text-muted/60 mt-0.5 whitespace-nowrap">ISBN:
                                                     {{ $booking->bookable->isbn }}
                                                 </div>
                                             @endif
                                         </td>
                                         <td class="px-8 py-6">
                                             @if($booking->start_time && $booking->end_time)
-                                                <div class="text-sm font-bold text-theme-text-primary">
+                                                <div class="text-xs font-semibold text-theme-text-secondary">
                                                     {{ $booking->start_time->format('M d') }} -
                                                     {{ $booking->end_time->format('M d, Y') }}
                                                 </div>
-                                                <div class="flex items-center gap-2 mt-1.5">
+                                                <div class="flex items-center gap-2 mt-1">
                                                     <span
-                                                        class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
-                                                        {{ (int) $booking->start_time->diffInDays($booking->end_time) }} Days
-                                                        Duration
+                                                        class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest whitespace-nowrap">
+                                                        {{ (int) $booking->start_time->diffInDays($booking->end_time) }} DAYS
                                                     </span>
                                                     @if($booking->extension_status === 'approved')
                                                         <span
-                                                            class="px-2 py-0.5 bg-amber/10 text-amber text-[8px] font-black rounded-md border border-amber/20 uppercase">EXTENDED</span>
+                                                            class="px-2 py-0.5 bg-amber/10 text-amber text-[8px] font-semibold rounded-md border border-amber/20 uppercase tracking-wider">EXTENDED</span>
                                                     @endif
                                                     @if($booking->end_time->isPast())
                                                         <span
-                                                            class="px-2 py-0.5 bg-crimson/10 text-crimson text-[8px] font-black rounded-md border border-crimson/20 uppercase">OVERDUE</span>
+                                                            class="px-2 py-0.5 bg-crimson/10 text-crimson text-[8px] font-semibold rounded-md border border-crimson/20 uppercase tracking-wider">OVERDUE</span>
                                                     @endif
                                                 </div>
                                             @else
@@ -104,13 +103,13 @@
                                             @php $fine = $booking->calculateFine(); @endphp
                                             @if($fine > 0)
                                                 <span
-                                                    class="px-3 py-1 bg-crimson/10 text-crimson border border-crimson/20 text-[10px] font-black uppercase rounded-full shadow-sm flex items-center w-fit">
+                                                    class="inline-flex items-center px-3 py-1 bg-crimson/10 text-crimson border border-crimson/20 text-[10px] font-semibold uppercase rounded-full tracking-wider">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-crimson mr-2 animate-pulse"></span>
-                                                    NPR {{ $fine }} Fine
+                                                    NPR {{ $fine }} FINE
                                                 </span>
                                             @else
                                                 <span
-                                                    class="px-3 py-1 bg-green-500/10 text-green-600 border border-green-200 text-[10px] font-black uppercase rounded-full w-fit flex items-center">
+                                                    class="inline-flex items-center px-3 py-1 bg-green-500/10 text-green-600 border border-green-200 text-[10px] font-semibold uppercase rounded-full tracking-wider">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span>
                                                     CLEAR
                                                 </span>
@@ -151,7 +150,7 @@
                                                                     fine: {{ $booking->calculateFine() }},
                                                                     returnUrl: '{{ route('admin.bookings.return', $booking) }}'
                                                                 })"
-                                                    class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2">
+                                                    class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-bold uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2 tracking-widest">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">

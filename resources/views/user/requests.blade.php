@@ -77,45 +77,55 @@
                 <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                     My Activity
                 </h1>
-                <p class="text-sm font-medium text-theme-text-secondary">
+                <p class="text-sm font-medium text-theme-text-muted">
                     Track your bookings and borrowing history
                 </p>
             </div>
 
             <!-- Stats Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-9">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                 <!-- Active Requests Card -->
-                <div class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-                    <div class="relative z-10">
-                        <div class="text-theme-text-muted text-xs font-bold uppercase tracking-widest mb-1">Active Requests</div>
-                        <div class="text-4xl font-black text-theme-text-primary tracking-tighter">{{ $stats['active_count'] }}</div>
-                        <div class="mt-4 flex items-center gap-2 text-xs font-bold text-theme-accent">
-                            <span class="w-2 h-2 rounded-full bg-theme-accent animate-pulse"></span>
-                            <span>In Progress</span>
+                <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
                         </div>
+                        <span class="text-2xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $stats['active_count']) }}</span>
                     </div>
+                    <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">Active Requests</h3>
                 </div>
 
                 <!-- Completed This Month Card -->
-                <div class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-                    <div class="relative z-10">
-                        <div class="text-theme-text-muted text-xs font-bold uppercase tracking-widest mb-1">Completed (This Month)</div>
-                        <div class="text-4xl font-black text-theme-text-primary tracking-tighter">{{ $stats['completed_this_month'] }}</div>
-                        <div class="mt-4 text-xs font-bold text-green-500">
-                            Success Rate: 100%
+                <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
                         </div>
+                        <span class="text-2xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">{{ sprintf('%02d', $stats['completed_this_month']) }}</span>
                     </div>
+                    <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">Completed (This Month)</h3>
                 </div>
 
                 <!-- Penalties Card -->
-                <div class="bg-theme-surface rounded-2xl p-6 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group">
-                    <div class="relative z-10">
-                        <div class="text-theme-text-muted text-xs font-bold uppercase tracking-widest mb-1">Total Penalties</div>
-                        <div class="text-4xl font-black text-theme-text-primary tracking-tighter">{{ $stats['total_penalties'] > 0 ? 'NRP'.number_format($stats['total_penalties'], 2) : 'NRP0.00' }}</div>
-                        <div class="mt-4 text-xs font-bold {{ $stats['total_penalties'] > 0 ? 'text-crimson' : 'text-theme-text-muted' }}">
-                             {{ $stats['total_penalties'] > 0 ? 'Action Required' : 'All Clear' }}
+                <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                    <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V5a2 2 0 00-2-2H6a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                            </svg>
                         </div>
+                        <span class="text-xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">
+                            {{ $stats['total_penalties'] > 0 ? 'Rs '.number_format($stats['total_penalties']) : 'Rs 0' }}
+                        </span>
                     </div>
+                    <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">Total Penalties</h3>
                 </div>
             </div>
 
@@ -173,10 +183,10 @@
                                     <table class="w-full text-left">
                                         <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
-                                                <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[35%]">Reservation Details</th>
-                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
-                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
-                                                <th class="px-8 py-5 text-right text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
+                                                <th class="px-8 py-5 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[35%]">Reservation Details</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
+                                                <th class="px-8 py-5 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-theme-border">
@@ -196,13 +206,13 @@
                                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
                                                             </div>
                                                             <div>
-                                                                <div class="font-bold text-theme-text-primary group-hover:text-amber-dark transition-colors">{{ $name }}</div>
+                                                                <div class="font-semibold text-theme-text-secondary group-hover:text-amber-dark transition-colors">{{ $name }}</div>
                                                                 <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5 opacity-70">TB-{{ $booking->id }}</div>
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td class="px-8 py-6 text-center">
-                                                        <div class="text-[0.8125rem] font-bold text-theme-text-secondary">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}</div>
+                                                        <div class="text-[0.8125rem] font-semibold text-theme-text-secondary">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}</div>
                                                         <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1 opacity-60">
                                                             End: {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                                                         </div>
@@ -250,10 +260,10 @@
                                     <table class="w-full text-left">
                                         <thead class="bg-theme-accent-subtle/30 border-b border-theme-border">
                                             <tr>
-                                                <th class="px-8 py-5 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[35%]">Book Details</th>
-                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
-                                                <th class="px-8 py-5 text-center text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
-                                                <th class="px-8 py-5 text-right text-[10px] font-bold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
+                                                <th class="px-8 py-5 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[35%]">Book Details</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[30%]">Schedule</th>
+                                                <th class="px-8 py-5 text-center text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[15%]">Status</th>
+                                                <th class="px-8 py-5 text-right text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted w-[20%]">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody class="divide-y divide-theme-border">
@@ -269,13 +279,13 @@
                                                                 </div>
                                                             @endif
                                                             <div>
-                                                                <div class="font-bold text-theme-text-primary group-hover:text-amber-dark transition-colors leading-tight">{{ $borrowing->bookable->title ?? 'Untitled' }}</div>
+                                                                <div class="font-semibold text-theme-text-secondary group-hover:text-amber-dark transition-colors leading-tight">{{ $borrowing->bookable->title ?? 'Untitled' }}</div>
                                                                 <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mt-0.5 opacity-70">BB-{{ $borrowing->id }}</div>
                                                             </div>
                                                         </div>
                                                     </td>
                                                     <td class="px-8 py-6 text-center">
-                                                        <div class="text-[0.8125rem] font-bold text-theme-text-secondary">{{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }}</div>
+                                                        <div class="text-[0.8125rem] font-semibold text-theme-text-secondary">{{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }}</div>
                                                         <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest mt-1 opacity-60">
                                                             Due: {{ \Carbon\Carbon::parse($borrowing->end_time)->format('M d') }}
                                                         </div>
@@ -324,11 +334,11 @@
                         <table class="w-full text-left">
                             <thead class="bg-theme-bg border-b border-theme-border">
                                 <tr>
-                                    <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted">ID / Resource</th>
-                                    <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted">Type</th>
-                                    <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted">Date</th>
-                                    <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted">Status</th>
-                                    <th class="p-6 text-[10px] font-bold uppercase tracking-widest text-theme-text-muted text-right">Details</th>
+                                    <th class="p-6 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted">ID / Resource</th>
+                                    <th class="p-6 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted">Type</th>
+                                    <th class="p-6 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted">Date</th>
+                                    <th class="p-6 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted">Status</th>
+                                    <th class="p-6 text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted text-right">Details</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-theme-border">
@@ -347,7 +357,7 @@
                                     @endphp
                                     <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-colors">
                                         <td class="p-6">
-                                            <div class="font-bold text-theme-text-primary">{{ $itemName }}</div>
+                                            <div class="font-semibold text-theme-text-secondary">{{ $itemName }}</div>
                                             <div class="text-xs text-theme-text-muted font-mono mt-1 opacity-70">{{ $itemId }}</div>
                                         </td>
                                         <td class="p-6">

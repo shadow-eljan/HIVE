@@ -59,7 +59,7 @@
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                         Library Catalog
                     </h1>
-                    <p class="text-sm font-medium text-theme-text-secondary">
+                    <p class="text-sm font-medium text-theme-text-muted">
                         Browse our collection of physical books and digital resources
                     </p>
                 </section>
@@ -80,7 +80,7 @@
 
                     {{-- Availability Filters (Pill-Shaped) --}}
                     <div class="flex flex-col gap-3">
-                        <div class="text-[0.72rem] font-semibold text-gray-500 uppercase tracking-wider px-1">Availability</div>
+                        <div class="text-[0.72rem] font-semibold text-theme-text-muted uppercase tracking-wider px-1">Availability</div>
                         <div class="flex gap-2.5 flex-wrap">
                             <button @click="statusFilter = 'all'" 
                                     :class="statusFilter === 'all' ? 'bg-accent-gradient text-white border-amber shadow-btn-primary ring-4 ring-amber/5' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:bg-theme-surface hover:-translate-y-1 hover:shadow-md'"
@@ -119,7 +119,7 @@
                     
                     {{-- Genre Filters (Visual Only for now as we lack genre data) --}}
                     <div class="flex flex-col gap-3">
-                        <div class="text-[0.72rem] font-semibold text-gray-500 uppercase tracking-wider px-1">Genre</div>
+                        <div class="text-[0.72rem] font-semibold text-theme-text-muted uppercase tracking-wider px-1">Genre</div>
                         <div class="flex gap-7 flex-wrap px-1">
                             <button @click="genreFilter = 'all'" 
                                     class="relative pb-3 text-[0.9rem] font-medium transition-all duration-300 ease-in-out inline-flex items-center gap-2 group">
@@ -160,9 +160,9 @@
                             
                             {{-- Book Info --}}
                             <div class="mt-4 flex flex-col flex-1 px-1">
-                                <div class="text-[0.65rem] font-bold text-amber-500 uppercase tracking-widest mb-1.5" x-text="book.category"></div>
-                                <h3 class="text-sm font-bold text-theme-text-primary line-clamp-2 leading-tight mb-1 group-hover:text-amber-dark transition-colors" x-text="book.title"></h3>
-                                <p class="text-[0.7rem] text-theme-text-secondary font-medium mb-3" x-text="'by ' + book.author"></p>
+                                <div class="text-[0.65rem] font-semibold text-amber-600 uppercase tracking-widest mb-1.5" x-text="book.category"></div>
+                                <h3 class="text-sm font-semibold text-theme-text-secondary line-clamp-2 leading-tight mb-1 group-hover:text-amber-dark transition-colors" x-text="book.title"></h3>
+                                <p class="text-[0.7rem] text-theme-text-muted font-medium mb-3" x-text="'by ' + book.author"></p>
                                 
                                 {{-- Go to details arrow --}}
                                 <div class="mt-auto pt-2 flex items-center gap-1.5 text-[0.7rem] font-bold text-amber-dark opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider">

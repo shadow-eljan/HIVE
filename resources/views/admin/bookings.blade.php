@@ -121,19 +121,19 @@
                         <thead class="bg-theme-bg/50">
                             <tr>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     User Details</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Asset Allocated</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Schedule Period</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Status</th>
                                 <th
-                                    class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Actions</th>
                             </tr>
                         </thead>
@@ -148,16 +148,16 @@
                                     x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                     <td class="px-8 py-6">
                                         <div
-                                            class="font-bold text-theme-text-primary transition-colors group-hover:text-amber text-lg leading-tight">
+                                            class="font-semibold text-theme-text-secondary transition-colors group-hover:text-amber text-sm leading-tight">
                                             {{ $booking->user->name }}
                                         </div>
                                         <div
-                                            class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">
+                                            class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">
                                             UID: {{ $booking->user->id }}</div>
                                     </td>
                                     <td class="px-8 py-6">
                                         <span
-                                            class="px-3 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[10px] font-bold uppercase rounded-lg tracking-wider">
+                                            class="px-3 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[10px] font-semibold uppercase rounded-lg tracking-wider">
                                             {{ str_replace('App\\Models\\', '', $booking->bookable_type) }}
                                         </span>
                                         <div class="text-xs font-semibold text-theme-text-secondary mt-2 tracking-tight">
@@ -180,7 +180,7 @@
                                         </div>
                                     </td>
                                     <td class="px-8 py-6">
-                                        <div class="text-xs font-bold text-theme-text-primary">
+                                        <div class="text-xs font-semibold text-theme-text-secondary">
                                             @if($booking->bookable_type === 'App\Models\Book')
                                                 {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }}
                                                 <span class="text-theme-text-muted mx-1">-</span>
@@ -189,7 +189,7 @@
                                                 {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
                                             @endif
                                         </div>
-                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-widest">
+                                        <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-widest">
                                             @if($booking->bookable_type === 'App\Models\Book')
                                                 {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }}
                                                 DAYS
@@ -215,7 +215,7 @@
                                             ];
                                         @endphp
                                         <span
-                                            class="px-3 py-1.5 text-[10px] font-black uppercase rounded-lg tracking-wider whitespace-nowrap {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
+                                            class="px-3 py-1.5 text-[10px] font-semibold uppercase rounded-lg tracking-wider whitespace-nowrap {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
                                             {{ str_replace('_', ' ', $booking->status) }}
                                         </span>
                                     </td>

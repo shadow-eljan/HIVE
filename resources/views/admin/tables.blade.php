@@ -154,7 +154,7 @@
                                 <div class="w-1.5 h-1.5 bg-amber rounded-full"></div>
                                 <div class="text-[9px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] font-sans">Management Console</div>
                             </div>
-                            <h2 class="text-2xl font-semibold text-theme-text-primary tracking-tight" x-text="'Table T' + (currentTable ? currentTable.table_number : '')"></h2>
+                            <h2 class="text-xl font-bold text-theme-text-primary tracking-tight" x-text="'Table T' + (currentTable ? currentTable.table_number : '')"></h2>
                         </div>
                         <div class="bg-theme-bg border border-theme-border px-3 py-1.5 rounded-xl text-[9px] font-medium text-theme-text-muted uppercase tracking-widest font-sans"
                                 x-text="currentTable ? currentTable.seats.length + ' Seats' : ''"></div>
@@ -212,10 +212,10 @@
                                         <span x-text="seat.seat_number"></span>
                                     </div>
                                     <div>
-                                        <div class="text-[11px] font-semibold text-theme-text-primary uppercase tracking-tight" x-text="'Seat S' + seat.seat_number"></div>
+                                        <div class="text-[11px] font-semibold text-theme-text-secondary uppercase tracking-tight" x-text="'Seat S' + seat.seat_number"></div>
                                         <div class="flex items-center gap-1.5 mt-0.5">
-                                            <div class="w-1.5 h-1.5 rounded-full shadow-[0_0_5px_currentColor]" :class="seat.is_booked ? 'text-crimson bg-crimson' : 'text-green-500 bg-green-500'"></div>
-                                            <span class="text-[8px] font-semibold uppercase tracking-widest opacity-80" :class="seat.is_booked ? 'text-crimson' : 'text-green-500'" x-text="seat.is_booked ? 'Occupied' : 'Vacant'"></span>
+                                            <div class="w-1.5 h-1.5 rounded-full" :class="seat.is_booked ? 'bg-crimson/50' : 'bg-green-500/50'"></div>
+                                            <span class="text-[8px] font-semibold uppercase tracking-widest text-theme-text-muted" x-text="seat.is_booked ? 'Occupied' : 'Vacant'"></span>
                                         </div>
                                     </div>
                                 </div>

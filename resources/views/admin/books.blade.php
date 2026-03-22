@@ -81,16 +81,16 @@
                             <thead class="bg-theme-bg/50">
                                 <tr>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Details</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Type</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Inventory Status</th>
                                     <th
-                                        class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Actions</th>
                                 </tr>
                             </thead>
@@ -123,11 +123,11 @@
                                                 </div>
                                                 <div>
                                                     <div
-                                                        class="font-bold text-theme-text-primary group-hover:text-amber transition-colors leading-tight text-lg">
+                                                        class="font-semibold text-theme-text-secondary group-hover:text-amber transition-colors leading-tight text-sm">
                                                         {{ $book->title }}
                                                     </div>
                                                     <div
-                                                        class="text-xs font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
+                                                        class="text-[10px] font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
                                                         by {{ $book->author }}</div>
                                                     @if($book->isbn)
                                                         <div class="text-[10px] font-medium text-theme-text-muted/60 mt-0.5">ISBN:
@@ -139,7 +139,7 @@
                                         </td>
                                         <td class="px-8 py-6">
                                             <span
-                                                class="px-3 py-1 text-[10px] font-bold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
+                                                class="px-3 py-1 text-[10px] font-semibold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
                                                 {{ strtoupper($book->type) }}
                                             </span>
                                         </td>
@@ -151,7 +151,7 @@
                                             @endphp
                                             <div class="flex flex-col gap-1.5">
                                                 <span
-                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-bold rounded-full w-fit tracking-wider
+                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-semibold rounded-full w-fit tracking-wider
                                                                                                                                         {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
                                                     <span
                                                         class="w-1.5 h-1.5 rounded-full bg-current mr-2 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
@@ -159,15 +159,15 @@
                                                 </span>
                                                 @if(!$isVirtual)
                                                     <div
-                                                        class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
+                                                        class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                                         {{ $remainingStock }}/{{ $book->stock ?? 1 }} IN STOCK
                                                     </div>
                                                     <div
-                                                        class="text-[10px] font-bold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
+                                                        class="text-[10px] font-semibold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
                                                         {{ $book->number_of_bookings }}/{{ $book->stock ?? 1 }} BOOKINGS
                                                     </div>
                                                 @else
-                                                    <div class="text-[10px] font-bold text-amber uppercase tracking-widest">
+                                                    <div class="text-[10px] font-semibold text-amber uppercase tracking-widest">
                                                         UNLIMITED DIGITAL</div>
                                                 @endif
                                             </div>

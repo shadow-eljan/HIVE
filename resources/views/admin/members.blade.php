@@ -43,8 +43,8 @@
                             <tbody class="divide-y divide-theme-border whitespace-nowrap">
                                 @foreach($superAdmins as $sa)
                                 <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
-                                    <td class="px-8 py-6 font-medium text-theme-text-primary text-[1.0625rem]">{{ $sa->name }}</td>
-                                    <td class="px-8 py-6 text-theme-text-muted font-medium">{{ $sa->email }}</td>
+                                    <td class="px-8 py-6 font-semibold text-theme-text-secondary text-sm leading-tight">{{ $sa->name }}</td>
+                                    <td class="px-8 py-6 text-theme-text-muted text-[10px] font-semibold uppercase tracking-wider">{{ $sa->email }}</td>
                                     <td class="px-8 py-6 text-right">
                                         <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
                                             <a href="{{ route('admin.members.history', $sa) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-amber hover:text-white transition shadow-sm" title="View History">
@@ -84,8 +84,8 @@
                             @foreach($admins as $admin)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $admin->name }}</div>
-                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $admin->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $admin->name }}</div>
+                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $admin->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex flex-wrap gap-2">
@@ -154,8 +154,8 @@
                             @foreach($members as $member)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $member->name }}</div>
-                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $member->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $member->name }}</div>
+                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $member->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">

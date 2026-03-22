@@ -20,64 +20,64 @@
                 </a>
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-1" style="letter-spacing: -0.03em; line-height: 1.1">Activity History</h1>
-                    <p class="text-sm text-theme-text-muted">Platform interactions for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
+                    <p class="text-sm text-theme-text-muted">Platform interactions for <span class="text-theme-text-secondary font-semibold">{{ $user->name }}</span></p>
                 </div>
             </div>
         </div>
 
         <!-- Quick Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div class="bg-theme-surface rounded-[1.5rem] p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
-                <div class="text-[10px] font-black text-theme-text-muted uppercase tracking-[0.2em] mb-3">Total Records</div>
+            <div class="bg-theme-surface rounded-3xl p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
+                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mb-3">Total Records</div>
                 <div class="text-4xl font-bold text-theme-text-primary tracking-tight">{{ sprintf('%02d', $bookings->total()) }}</div>
             </div>
             
-            <div class="bg-theme-surface rounded-[1.5rem] p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
-                <div class="text-[10px] font-black text-theme-text-muted uppercase tracking-[0.2em] mb-3">Member Type</div>
+            <div class="bg-theme-surface rounded-3xl p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
+                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mb-3">Member Type</div>
                 <div class="flex items-center gap-2">
-                    <span class="px-3 py-1 bg-theme-accent-bg text-theme-accent-text rounded-lg text-xs font-bold uppercase tracking-wider">
+                    <span class="px-3 py-1 bg-theme-accent-bg text-theme-accent-text rounded-lg text-xs font-semibold uppercase tracking-wider">
                         {{ str_replace('_', ' ', $user->role) }}
                     </span>
                 </div>
             </div>
 
-            <div class="bg-theme-surface rounded-[1.5rem] p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
-                <div class="text-[10px] font-black text-theme-text-muted uppercase tracking-[0.2em] mb-3">System Status</div>
+            <div class="bg-theme-surface rounded-3xl p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
+                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mb-3">System Status</div>
                 <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full {{ $user->status !== 'inactive' ? 'bg-green-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' }}"></span>
-                    <span class="text-base font-bold text-theme-text-primary capitalize">{{ $user->status ?? 'Active' }}</span>
+                    <span class="text-base font-semibold text-theme-text-primary capitalize">{{ $user->status ?? 'Active' }}</span>
                 </div>
             </div>
         </div>
 
         <!-- History Table -->
-        <div class="bg-theme-surface rounded-[2rem] shadow-sm border border-theme-border overflow-hidden mb-10">
+        <div class="bg-theme-surface rounded-4xl shadow-sm border border-theme-border overflow-hidden mb-10">
             <div class="overflow-x-auto">
                 <table class="w-full">
                     <thead>
-                        <tr class="bg-theme-accent-subtle/50 border-b border-theme-border">
-                            <th class="px-8 py-6 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Resource Type</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Resource Name</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Booking Period</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Status</th>
+                        <tr class="bg-theme-bg/50 border-b border-theme-border">
+                            <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Resource Type</th>
+                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Resource Name</th>
+                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Booking Period</th>
+                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-theme-border/30">
                         @forelse($bookings as $booking)
                         <tr class="hover:bg-theme-accent-subtle/30 transition-colors group">
                             <td class="px-8 py-6">
-                                <span class="px-2.5 py-1 bg-theme-surface border border-theme-border rounded text-[10px] font-black uppercase text-theme-text-muted tracking-wider group-hover:border-theme-accent-text/30 transition-colors">
+                                <span class="px-2.5 py-1 bg-theme-bg border border-theme-border rounded text-[10px] font-semibold uppercase text-theme-text-muted tracking-wider group-hover:border-theme-accent-text/30 transition-colors">
                                     {{ class_basename($booking->bookable_type) }}
                                 </span>
                             </td>
                             <td class="px-8 py-6">
-                                <div class="font-bold text-theme-text-primary group-hover:text-theme-accent-text transition-colors">
+                                <div class="font-semibold text-theme-text-secondary group-hover:text-amber transition-colors leading-tight">
                                     @if($booking->bookable_type === 'App\Models\Book')
                                         {{ $booking->bookable?->title ?? 'N/A' }}
                                     @elseif($booking->bookable_type === 'App\Models\Seat')
                                         <div class="flex flex-col">
                                             <span>Seat {{ $booking->bookable?->seat_number ?? '?' }}</span>
-                                            <span class="text-[10px] text-theme-text-muted uppercase font-bold tracking-tight">Table {{ $booking->bookable?->table?->table_number ?? '?' }}</span>
+                                            <span class="text-[10px] text-theme-text-muted uppercase font-semibold tracking-wide mt-0.5">Table {{ $booking->bookable?->table?->table_number ?? '?' }}</span>
                                         </div>
                                     @else
                                         Full Table {{ $booking->bookable?->table_number ?? '?' }}
@@ -85,20 +85,21 @@
                                 </div>
                             </td>
                             <td class="px-8 py-6">
-                                <div class="text-sm font-medium text-theme-text-secondary flex flex-col">
-                                    <span class="text-theme-text-primary">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}</span>
-                                    <span class="text-[11px] text-theme-text-muted">{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}</span>
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="text-xs font-semibold text-theme-text-secondary leading-tight">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}</span>
+                                    <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}</span>
                                 </div>
                             </td>
-                            <td class="px-8 py-6">
+                            <td class="px-8 py-6 border-l border-theme-border/10">
                                 @php
                                     $statusClasses = match($booking->status) {
-                                        'approved', 'completed' => 'bg-green-100 text-green-700 border-green-200/50',
-                                        'rejected', 'cancelled' => 'bg-red-100 text-red-700 border-red-200/50',
-                                        default => 'bg-amber-100 text-amber-700 border-amber-200/50',
+                                        'approved', 'completed' => 'bg-green-500/10 text-green-600 border-green-200',
+                                        'rejected', 'cancelled', 'expired' => 'bg-crimson/10 text-crimson border-crimson/20',
+                                        default => 'bg-amber-500/10 text-amber-600 border-amber-200',
                                     };
                                 @endphp
-                                <span class="px-3 py-1 text-[10px] font-black uppercase rounded-full border {{ $statusClasses }} tracking-wider">
+                                <span class="px-3 py-1 text-[10px] font-semibold uppercase rounded-full border {{ $statusClasses }} tracking-widest inline-flex items-center gap-1.5">
+                                    <span class="w-1 h-1 rounded-full bg-current"></span>
                                     {{ $booking->status }}
                                 </span>
                             </td>
