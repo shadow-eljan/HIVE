@@ -7,6 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin - HMS Platform')</title>
+    <link rel="icon" type="image" href="/images/hive_favicon.png">
     {{-- Google Fonts ──────────────────────────────────────────────
     DM Sans → primary body font
     Cormorant Garamond → display/heading font
@@ -76,7 +77,6 @@
         }
 
         html {
-            font-size: 90%;
         }
 
         body {
@@ -202,7 +202,7 @@
             @include('components.navbar')
 
             {{-- Content area --}}
-            <main class="flex-1 overflow-y-auto relative z-10 transition-all duration-300">
+            <main class="flex-1 overflow-y-auto relative z-10 transition-all duration-300 pb-20 md:pb-0">
                 @yield('content')
             </main>
         </div>

@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Scrollable Content Wrapper --}}
-<div class="min-h-full bg-theme-bg p-8 lg:p-10 w-full relative">
+<div class="min-h-full bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -17,7 +17,7 @@
         {{-- Welcome Header --}}
         <section class="mb-10">
             <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Welcome back, {{ explode(' ', auth()->user()->name)[0] }}!</h1>
-            <p class="text-sm font-medium text-theme-text-secondary">
+            <p class="text-sm font-medium text-theme-text-muted">
                 {{ now()->format('l, F j, Y') }}
             </p>
         </section>
@@ -36,8 +36,8 @@
                 <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Book your workspace for focused study sessions</p>
                 
                 <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ number_format($availableSeatsCount) }} available</span>
-                    <span class="text-sm text-theme-text-muted font-bold flex items-center gap-1 group-hover:gap-2 transition-all">
+                    <span class="text-xs font-semibold text-theme-text-muted">{{ number_format($availableSeatsCount) }} available</span>
+                    <span class="text-sm text-theme-text-secondary font-semibold flex items-center gap-1 group-hover:gap-2 transition-all">
                         Book now <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </span>
                 </div>
@@ -54,8 +54,8 @@
                 <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Explore digital resources and physical collections</p>
                 
                 <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ number_format($totalLibraryItems) }} items</span>
-                    <span class="text-sm font-bold text-theme-text-muted flex items-center gap-1 group-hover:gap-2 transition-all">
+                    <span class="text-xs font-semibold text-theme-text-muted">{{ number_format($totalLibraryItems) }} items</span>
+                    <span class="text-sm font-semibold text-theme-text-secondary flex items-center gap-1 group-hover:gap-2 transition-all">
                         Explore <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </span>
                 </div>
@@ -72,9 +72,9 @@
                 <p class="text-theme-text-muted text-sm leading-relaxed mb-6">Track your usage history and patterns</p>
                 
                 <div class="flex items-center justify-between pt-4 border-t border-theme-border mt-auto">
-                    <span class="text-xs font-bold text-theme-text-muted">{{ number_format($totalUserSessions) }} {{ str('session')->plural($totalUserSessions) }}</span>
-                    <span class="text-sm font-bold text-theme-text-muted flex items-center gap-1 group-hover:gap-2 transition-all">
-                        View stats <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                    <span class="text-xs font-semibold text-theme-text-muted">{{ number_format($totalUserSessions) }} {{ str('session')->plural($totalUserSessions) }}</span>
+                    <span class="text-sm font-semibold text-theme-text-secondary flex items-center gap-1 group-hover:gap-2 transition-all">
+                        View stats <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </span>
                 </div>
             </div>
@@ -89,8 +89,8 @@
                 {{-- Reservations --}}
                  <div>
                      <div class="flex items-center justify-between mb-4">
-                         <h2 class="text-lg font-bold text-charcoal">Upcoming Reservations</h2>
-                         <a href="{{ route('user.requests') }}" class="text-xs font-bold text-charcoal hover:text-crimson/80 flex items-center gap-1 transition-colors">
+                         <h2 class="text-lg font-bold text-theme-text-primary">Upcoming Reservations</h2>
+                         <a href="{{ route('user.requests') }}" class="text-xs font-semibold text-theme-text-muted hover:text-crimson/80 flex items-center gap-1 transition-colors">
                              View all <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                          </a>
                      </div>
@@ -102,14 +102,14 @@
                                      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M6 8v8m4-8v8m4-8v8m4-8v8"/></svg>
                                  </div>
                                  <div class="flex-1">
-                                     <div class="text-xs font-bold text-theme-text-muted uppercase mb-0.5">
+                                     <div class="text-xs font-semibold text-theme-text-muted uppercase mb-0.5">
                                          @if($booking->bookable_type === \App\Models\Seat::class)
                                             Table {{ $booking->bookable->table->table_number }}, Seat {{ $booking->bookable->seat_number }}
                                          @else
                                             Table {{ $booking->bookable->table_number }}
                                          @endif
                                      </div>
-                                     <div class="text-sm font-bold text-theme-text-primary">{{ $booking->start_time->format('D, M j, g:i A') }}</div>
+                                     <div class="text-sm font-semibold text-theme-text-secondary">{{ $booking->start_time->format('D, M j, g:i A') }}</div>
                                  </div>
                                  <div @class([
                                      'px-3 py-1 rounded-full text-[0.65rem] font-bold uppercase',
@@ -135,8 +135,8 @@
                 {{-- Borrowings --}}
                  <div>
                      <div class="flex items-center justify-between mb-4">
-                         <h2 class="text-lg font-bold text-charcoal">Active Borrowings</h2>
-                         <a href="{{ route('user.books') }}" class="text-xs font-bold text-charcoal hover:text-crimson/80 flex items-center gap-1 transition-colors">
+                         <h2 class="text-lg font-bold text-theme-text-primary">Active Borrowings</h2>
+                         <a href="{{ route('user.books') }}" class="text-xs font-semibold text-theme-text-muted hover:text-crimson/80 flex items-center gap-1 transition-colors">
                              View collection <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                          </a>
                      </div>
@@ -147,8 +147,8 @@
                                  <img src="{{ $booking->bookable->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="handleImageError(this)">
                              </div>
                              <div class="flex-1">
-                                 <div class="text-[0.65rem] font-bold text-theme-text-muted uppercase tracking-wider mb-0.5">{{ $booking->bookable->author }}</div>
-                                 <div class="text-sm font-bold text-theme-text-primary mb-2">{{ $booking->bookable->title }}</div>
+                                 <div class="text-[0.65rem] font-semibold text-theme-text-muted uppercase tracking-wider mb-0.5">{{ $booking->bookable->author }}</div>
+                                 <div class="text-sm font-semibold text-theme-text-secondary mb-2">{{ $booking->bookable->title }}</div>
                                  <div class="flex items-center gap-4">
                                      <div class="flex items-center gap-1.5 text-[0.65rem] font-bold text-theme-text-muted">
                                          @if($booking->end_time->isPast())
@@ -186,8 +186,8 @@
             {{-- Right Column (1/3) --}}
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="text-lg font-bold text-charcoal">Recommended</h2>
-                    <a href="#" class="text-xs font-bold text-theme-text-muted hover:text-amber flex items-center gap-1">
+                    <h2 class="text-lg font-bold text-theme-text-primary">Recommended</h2>
+                    <a href="#" class="text-xs font-semibold text-theme-text-muted hover:text-amber flex items-center gap-1">
                         Discover more <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                     </a>
                 </div>
@@ -200,10 +200,10 @@
                                  <img src="{{ $book->cover_image_url }}" class="w-full h-full object-cover" alt="Book" onerror="handleImageError(this)">
                              </div>
                              <div class="flex-1">
-                                 <div class="text-[0.6rem] font-bold text-theme-text-muted uppercase tracking-widest mb-1">{{ $book->author }}</div>
-                                 <h3 class="text-sm font-bold text-theme-text-primary mb-2 leading-tight group-hover:text-amber transition-colors">{{ $book->title }}</h3>
+                                 <div class="text-[0.6rem] font-semibold text-theme-text-muted uppercase tracking-widest mb-1">{{ $book->author }}</div>
+                                 <h3 class="text-sm font-semibold text-theme-text-secondary mb-2 leading-tight group-hover:text-amber transition-colors">{{ $book->title }}</h3>
                                  <div class="flex items-center justify-between">
-                                     <div class="text-[0.65rem] font-bold text-theme-text-primary bg-theme-accent-bg px-2 py-0.5 rounded uppercase tracking-wider">{{ $book->type ?? 'Resource' }}</div>
+                                     <div class="text-[0.65rem] font-semibold text-theme-text-muted bg-theme-accent-bg px-2 py-0.5 rounded uppercase tracking-wider">{{ $book->type ?? 'Resource' }}</div>
                                      <svg class="w-4 h-4 text-theme-text-muted group-hover:text-amber group-hover:translate-x-1 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                                  </div>
                              </div>

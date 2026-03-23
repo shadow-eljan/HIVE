@@ -3,7 +3,7 @@
 @section('title', 'Member Profile - HMS Platform')
 
 @section('content')
-<div class="p-8 lg:p-10 w-full relative">
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
     {{-- Hexagon Pattern Overlay --}}
     <div class="fixed inset-0 pointer-events-none z-0" 
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
@@ -11,7 +11,7 @@
                 background-size: 750px; 
                 opacity: 0.05;"></div>
 
-    <div class="max-w-5xl mx-auto relative z-10">
+    <div class="w-full relative z-10">
         <!-- Page Header -->
         <div class="mb-10 flex items-center justify-between">
             <div class="flex items-center gap-5">
@@ -20,12 +20,12 @@
                 </a>
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-1" style="letter-spacing: -0.03em; line-height: 1.1">Member Profile</h1>
-                    <p class="text-sm text-theme-text-muted">Viewing details for <span class="text-theme-text-primary font-bold">{{ $user->name }}</span></p>
+                    <p class="text-sm text-theme-text-muted">Viewing details for <span class="text-theme-text-secondary font-semibold">{{ $user->name }}</span></p>
                 </div>
             </div>
             
             @if(auth()->user()->isSuperAdmin() || auth()->user()->hasPermission('can_view_member_history'))
-                <a href="{{ route('admin.members.history', $user) }}" class="inline-flex items-center px-6 py-2.5 bg-theme-surface border border-theme-border text-theme-text-primary rounded-xl font-bold text-sm hover:bg-theme-accent-bg hover:text-theme-accent-text transition-all shadow-sm">
+                <a href="{{ route('admin.members.history', $user) }}" class="inline-flex items-center px-6 py-2.5 bg-theme-surface border border-theme-border text-theme-text-secondary rounded-xl font-semibold text-sm hover:bg-theme-bg hover:text-amber transition-all shadow-sm">
                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Activity History
                 </a>
@@ -34,7 +34,7 @@
 
         <!-- Profile Card -->
         <div class="bg-theme-surface rounded-[2.5rem] p-1 shadow-sm border border-theme-border overflow-hidden mb-8">
-            <div class="bg-gradient-to-br from-charcoal via-charcoal/90 to-black h-40 w-full relative">
+            <div class="bg-linear-to-br from-charcoal via-charcoal/90 to-black h-40 w-full relative">
                 <div class="absolute inset-0 opacity-10" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); background-size: 200px;"></div>
             </div>
             
@@ -47,39 +47,39 @@
                     </div>
                     
                     <div class="absolute bottom-4 right-4 translate-x-1/4 translate-y-1/4">
-                        <span class="px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] border-2 border-theme-surface shadow-xl
-                            {{ $user->isAdmin() ? 'bg-amber text-charcoal' : 'bg-charcoal text-white' }}">
+                        <span class="px-5 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.2em] border-2 border-theme-surface shadow-xl
+                            {{ $user->isAdmin() ? 'bg-amber text-white' : 'bg-charcoal text-white' }}">
                             {{ str_replace('_', ' ', $user->role) }}
                         </span>
                     </div>
                 </div>
 
-                <h2 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2">{{ $user->name }}</h2>
-                <div class="text-theme-text-muted font-medium text-lg mb-12">{{ $user->email }}</div>
+                <h2 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2 uppercase">{{ $user->name }}</h2>
+                <div class="text-theme-text-muted font-semibold text-lg mb-12">{{ $user->email }}</div>
 
                 <!-- Info Grid -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-                    <div class="p-6 bg-theme-accent-subtle rounded-3xl border border-theme-border/50 flex flex-col items-center text-center">
-                        <span class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-3">Phone Number</span>
-                        <span class="text-base font-bold text-theme-text-primary">{{ $user->phone ?? 'Not Registered' }}</span>
+                    <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Phone Number</span>
+                        <span class="text-base font-bold text-theme-text-secondary">{{ $user->phone ?? 'Not Registered' }}</span>
                     </div>
                     
-                    <div class="p-6 bg-theme-accent-subtle rounded-3xl border border-theme-border/50 flex flex-col items-center text-center">
-                        <span class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-3">Account Status</span>
+                    <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Account Status</span>
                         <div class="flex items-center gap-2">
-                            <span class="w-2.5 h-2.5 rounded-full {{ $user->status !== 'inactive' ? 'bg-green-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' }}"></span>
-                            <span class="text-base font-bold text-theme-text-primary capitalize">{{ $user->status ?? 'Active' }}</span>
+                            <span class="w-2 h-2 rounded-full {{ $user->status !== 'inactive' ? 'bg-green-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' }}"></span>
+                            <span class="text-base font-bold text-theme-text-secondary capitalize">{{ $user->status ?? 'Active' }}</span>
                         </div>
                     </div>
 
-                    <div class="p-6 bg-theme-accent-subtle rounded-3xl border border-theme-border/50 flex flex-col items-center text-center">
-                        <span class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-3">Community ID</span>
-                        <span class="text-sm font-bold text-theme-text-primary font-mono tracking-tighter">{{ $user->google_id ? substr($user->google_id, 0, 12).'...' : 'Local Account' }}</span>
+                    <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Community ID</span>
+                        <span class="text-sm font-bold text-theme-text-secondary font-mono tracking-tighter">{{ $user->google_id ? substr($user->google_id, 0, 12).'...' : 'Local Account' }}</span>
                     </div>
 
-                    <div class="p-6 bg-theme-accent-subtle rounded-3xl border border-theme-border/50 flex flex-col items-center text-center">
-                        <span class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-3">Member Since</span>
-                        <span class="text-base font-bold text-theme-text-primary">{{ $user->created_at->format('M Y') }}</span>
+                    <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Member Since</span>
+                        <span class="text-base font-bold text-theme-text-secondary">{{ $user->created_at->format('M Y') }}</span>
                     </div>
                 </div>
             </div>
@@ -93,20 +93,20 @@
             
             <div class="relative z-10">
                 <div class="mb-10 text-center">
-                    <h3 class="font-display text-2xl font-bold text-theme-text-primary tracking-tight">Booking Analytics</h3>
-                    <p class="text-xs font-bold text-theme-text-muted uppercase tracking-[0.2em] mt-2">Member Utilization Records</p>
+                    <h3 class="font-display text-2xl font-bold text-theme-text-primary tracking-tight uppercase">Booking Analytics</h3>
+                    <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mt-2">Member Utilization Records</p>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
                     <!-- Booking Type -->
                     <div class="flex flex-col items-center">
-                        <h4 class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-8 text-center ring-1 ring-theme-border px-4 py-2 rounded-full bg-theme-accent-subtle">Asset Distribution</h4>
+                        <h4 class="text-[9px] font-bold text-theme-text-muted uppercase tracking-[0.15em] mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Asset Distribution</h4>
                         <div id="typeChart" class="w-full max-w-[280px]"></div>
                     </div>
 
                     <!-- Approval Status -->
                     <div class="flex flex-col items-center">
-                        <h4 class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest mb-8 text-center ring-1 ring-theme-border px-4 py-2 rounded-full bg-theme-accent-subtle">Outcome Summary</h4>
+                        <h4 class="text-[9px] font-bold text-theme-text-muted uppercase tracking-[0.15em] mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Outcome Summary</h4>
                         <div id="statusChart" class="w-full max-w-[280px]"></div>
                     </div>
                 </div>
@@ -145,15 +145,15 @@
                         size: '82%',
                         labels: {
                             show: true,
-                            name: { show: true, fontSize: '10px', fontFamily: 'DM Sans', fontWeight: 900, color: '#8B7355', offsetY: -10 },
-                            value: { show: true, fontSize: '28px', fontFamily: 'DM Sans', fontWeight: 900, color: '#1a1a1a', offsetY: 16 },
+                            name: { show: true, fontSize: '10px', fontFamily: 'DM Sans', fontWeight: 600, color: '#8B7355', offsetY: -10 },
+                            value: { show: true, fontSize: '28px', fontFamily: 'DM Sans', fontWeight: 700, color: '#1a1a1a', offsetY: 16 },
                             total: { 
                                 show: true, 
                                 showAlways: true, 
                                 label: 'TOTAL', 
                                 fontSize: '10px', 
                                 fontFamily: 'DM Sans', 
-                                fontWeight: 900, 
+                                fontWeight: 700, 
                                 color: '#8B7355' 
                             }
                         }
@@ -163,9 +163,9 @@
             legend: { 
                 position: 'bottom', 
                 fontFamily: 'DM Sans', 
-                fontSize: '11px', 
-                fontWeight: 700,
-                labels: { colors: '#5C4A1F' },
+                fontSize: '10px', 
+                fontWeight: 600,
+                labels: { colors: '#8B7355' },
                 markers: { radius: 6, width: 8, height: 8 }
             }
         };

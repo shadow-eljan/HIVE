@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title>@yield('title', 'User - HMS Platform')</title>
+    <link rel="icon" type="image" href="/images/hive_favicon.png">
     {{-- Google Fonts ──────────────────────────────────────────────
          DM Sans → primary body font
          Cormorant Garamond → display/heading font
@@ -69,7 +70,7 @@
             --accent-dark: #F59E0B;
             --accent-gradient: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
         }
-        html { font-size: 90%; }
+        html { }
         body { 
             font-family: 'DM Sans', sans-serif; 
             background-color: var(--bg);
@@ -182,7 +183,7 @@
             @include('components.navbar')
             
             {{-- Content area --}}
-            <main class="flex-1 overflow-y-auto relative transition-all duration-300">
+            <main class="flex-1 overflow-y-auto relative transition-all duration-300 pb-20 md:pb-0">
                 @yield('content')
             </main>
         </div>

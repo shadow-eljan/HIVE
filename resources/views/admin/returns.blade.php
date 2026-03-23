@@ -11,8 +11,8 @@
                         opacity: 0.085;"></div>
 
         <div
-            class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
-            <div class="max-w-7xl mx-auto">
+            class="flex-1 overflow-y-auto px-8 py-8 lg:px-10 lg:py-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
+            <div class="w-full">
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
                     <div>
                         <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Active
@@ -23,24 +23,24 @@
                 </div>
 
                 <div class="bg-theme-surface rounded-3xl shadow-sm border border-theme-border overflow-hidden mb-10">
-                    <div class="overflow-x-auto">
+                    <div class="hidden xl:block overflow-x-auto">
                         <table class="w-full">
                             <thead class="bg-theme-bg/50 border-b border-theme-border">
                                 <tr>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Member Details</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Book Title</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Due Date</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Calculated Fine</th>
                                     <th
-                                        class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Actions</th>
                                 </tr>
                             </thead>
@@ -53,45 +53,44 @@
                                         x-transition:leave-end="opacity-0 scale-95"
                                         x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                         <td class="px-8 py-6">
-                                            <div class="font-bold text-theme-text-primary text-lg leading-tight">
+                                            <div class="font-semibold text-theme-text-secondary text-sm leading-tight transition-colors group-hover:text-amber">
                                                 {{ $booking->user->name }}
                                             </div>
                                             <div
-                                                class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1">
+                                                class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1 whitespace-nowrap">
                                                 UID: {{ $booking->user->id }}</div>
                                         </td>
                                         <td class="px-8 py-6">
-                                            <div class="text-sm font-bold text-theme-text-primary">
+                                            <div class="text-sm font-semibold text-theme-text-secondary transition-colors group-hover:text-amber leading-tight">
                                                 {{ $booking->bookable->title ?? 'DELETED BOOK' }}
                                             </div>
-                                            <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1">
-                                                {{ $booking->bookable->author ?? 'Unknown Author' }}
+                                            <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider">
+                                                by {{ $booking->bookable->author ?? 'Unknown Author' }}
                                             </div>
                                             @if($booking->bookable?->isbn)
-                                                <div class="text-[10px] font-mono text-theme-text-muted mt-0.5">ISBN:
+                                                <div class="text-[10px] font-medium text-theme-text-muted/60 mt-0.5 whitespace-nowrap">ISBN:
                                                     {{ $booking->bookable->isbn }}
                                                 </div>
                                             @endif
                                         </td>
                                         <td class="px-8 py-6">
                                             @if($booking->start_time && $booking->end_time)
-                                                <div class="text-sm font-bold text-theme-text-primary">
+                                                <div class="text-xs font-semibold text-theme-text-secondary">
                                                     {{ $booking->start_time->format('M d') }} -
                                                     {{ $booking->end_time->format('M d, Y') }}
                                                 </div>
-                                                <div class="flex items-center gap-2 mt-1.5">
+                                                <div class="flex items-center gap-2 mt-1">
                                                     <span
-                                                        class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
-                                                        {{ (int) $booking->start_time->diffInDays($booking->end_time) }} Days
-                                                        Duration
+                                                        class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest whitespace-nowrap">
+                                                        {{ (int) $booking->start_time->diffInDays($booking->end_time) }} DAYS
                                                     </span>
                                                     @if($booking->extension_status === 'approved')
                                                         <span
-                                                            class="px-2 py-0.5 bg-amber/10 text-amber text-[8px] font-black rounded-md border border-amber/20 uppercase">EXTENDED</span>
+                                                            class="px-2 py-0.5 bg-amber/10 text-amber text-[8px] font-semibold rounded-md border border-amber/20 uppercase tracking-wider">EXTENDED</span>
                                                     @endif
                                                     @if($booking->end_time->isPast())
                                                         <span
-                                                            class="px-2 py-0.5 bg-crimson/10 text-crimson text-[8px] font-black rounded-md border border-crimson/20 uppercase">OVERDUE</span>
+                                                            class="px-2 py-0.5 bg-crimson/10 text-crimson text-[8px] font-semibold rounded-md border border-crimson/20 uppercase tracking-wider">OVERDUE</span>
                                                     @endif
                                                 </div>
                                             @else
@@ -104,13 +103,13 @@
                                             @php $fine = $booking->calculateFine(); @endphp
                                             @if($fine > 0)
                                                 <span
-                                                    class="px-3 py-1 bg-crimson/10 text-crimson border border-crimson/20 text-[10px] font-black uppercase rounded-full shadow-sm flex items-center w-fit">
+                                                    class="inline-flex items-center px-3 py-1 bg-crimson/10 text-crimson border border-crimson/20 text-[10px] font-semibold uppercase rounded-full tracking-wider">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-crimson mr-2 animate-pulse"></span>
-                                                    NPR {{ $fine }} Fine
+                                                    NPR {{ $fine }} FINE
                                                 </span>
                                             @else
                                                 <span
-                                                    class="px-3 py-1 bg-green-500/10 text-green-600 border border-green-200 text-[10px] font-black uppercase rounded-full w-fit flex items-center">
+                                                    class="inline-flex items-center px-3 py-1 bg-green-500/10 text-green-600 border border-green-200 text-[10px] font-semibold uppercase rounded-full tracking-wider">
                                                     <span class="w-1.5 h-1.5 rounded-full bg-green-500 mr-2"></span>
                                                     CLEAR
                                                 </span>
@@ -118,7 +117,7 @@
                                         </td>
                                         <td class="px-8 py-6 text-right">
                                             <div
-                                                class="flex justify-end gap-3 translate-x-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                                                class="flex justify-end gap-3 translate-x-4 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                                     <button type="button" @click="window.submitAjax({
                                                                                 url: '{{ route('admin.extension.approve', $booking) }}',
@@ -151,7 +150,7 @@
                                                                     fine: {{ $booking->calculateFine() }},
                                                                     returnUrl: '{{ route('admin.bookings.return', $booking) }}'
                                                                 })"
-                                                    class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2">
+                                                    class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-bold uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2 tracking-widest">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
@@ -183,21 +182,105 @@
                     </div>
                 </div>
 
+                {{-- Show card list on mobile, hide on xl --}}
+                <div class="xl:hidden space-y-3 mb-10">
+                    @forelse($bookings as $booking)
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-5 space-y-4"
+                             x-data="{ removed: false }" x-show="!removed"
+                             x-transition:leave="transition ease-in duration-300"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
+                            
+                            {{-- Member --}}
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm">{{ $booking->user->name }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-0.5">UID: {{ $booking->user->id }}</div>
+                                </div>
+                            </div>
+
+                            {{-- Book Title --}}
+                            <div class="flex items-start gap-2">
+                                <div class="flex-1">
+                                    <div class="text-sm font-semibold text-theme-text-secondary leading-tight">{{ $booking->bookable->title ?? 'DELETED BOOK' }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider">by {{ $booking->bookable->author ?? 'Unknown Author' }}</div>
+                                </div>
+                            </div>
+
+                            {{-- Due Date & Fine Badge --}}
+                            <div class="flex items-center justify-between gap-2 border-t border-theme-border/50 pt-3">
+                                <div class="text-xs font-semibold text-theme-text-secondary">
+                                    @if($booking->start_time && $booking->end_time)
+                                        Due: {{ $booking->end_time->format('M d, Y') }}
+                                        @if($booking->end_time->isPast())
+                                            <span class="text-crimson ml-1">(OVERDUE)</span>
+                                        @endif
+                                    @else
+                                        Not Set
+                                    @endif
+                                </div>
+                                <div>
+                                    @php $fine = $booking->calculateFine(); @endphp
+                                    @if($fine > 0)
+                                        <span class="inline-flex items-center px-3 py-1 bg-crimson/10 text-crimson border border-crimson/20 text-[10px] font-semibold uppercase rounded-full tracking-wider">
+                                            NPR {{ $fine }} FINE
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center px-3 py-1 bg-green-500/10 text-green-600 border border-green-200 text-[10px] font-semibold uppercase rounded-full tracking-wider">
+                                            CLEAR
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Actions --}}
+                            <div class="flex gap-2 pt-2">
+                                @if($booking->extension_requested && $booking->extension_status === 'pending')
+                                <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.approve', $booking) }}', onSuccess: (res) => { removed = true; } })"
+                                        class="flex-1 py-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                    Approve Ext.
+                                </button>
+                                <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.reject', $booking) }}', onSuccess: () => removed = true })"
+                                        class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                    Reject Ext.
+                                </button>
+                                @endif
+                                
+                                <button type="button" onclick="openReturnModal({
+                                            bookingId: {{ $booking->id }},
+                                            userName: '{{ addslashes($booking->user->name) }}',
+                                            bookTitle: '{{ addslashes($booking->bookable?->title ?? 'Unknown') }}',
+                                            expectedIsbn: '{{ $booking->bookable?->isbn ?? '' }}',
+                                            fine: {{ $booking->calculateFine() }},
+                                            returnUrl: '{{ route('admin.bookings.return', $booking) }}'
+                                        })"
+                                    class="flex-1 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary flex items-center justify-center gap-1.5 focus:outline-none">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                    Scan & Return
+                                </button>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-8 text-center flex flex-col items-center">
+                            <h4 class="text-xl font-bold text-theme-text-primary mb-2">No active holdings</h4>
+                        </div>
+                    @endforelse
+                </div>
+
                 <div class="mt-8">
                     {{ $bookings->links('vendor.pagination.tailwind-custom') }}
                 </div>
             </div>
         </div>
     </div>
+@endsection
 
-    {{--
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    BARCODE SCAN MODAL � Return
-    G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��G��
-    --}}
-    <div id="returnModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
+@push('modals')
+    {{-- BARCODE SCAN MODAL – Return --}}
+    <div id="returnModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog" aria-modal="true"
         aria-labelledby="returnModalTitle">
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeReturnModal()"></div>
+        <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeReturnModal()"></div>
 
         <div
             class="relative bg-theme-surface rounded-3xl shadow-2xl border border-theme-border w-full max-w-lg p-8 animate-scale-in">
@@ -399,4 +482,4 @@
             if (e.key === 'Escape') closeReturnModal();
         });
     </script>
-@endsection
+@endpush

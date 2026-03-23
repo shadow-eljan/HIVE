@@ -11,8 +11,8 @@
                 background-size: 750px; 
                 opacity: 0.085;"></div>
 
-    <div class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
-        <div class="max-w-7xl mx-auto">
+    <div class="flex-1 overflow-y-auto px-8 py-8 lg:px-10 lg:py-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
+        <div class="w-full">
             <div class="flex justify-between items-center mb-12">
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">User Management</h1>
@@ -43,10 +43,10 @@
                             <tbody class="divide-y divide-theme-border whitespace-nowrap">
                                 @foreach($superAdmins as $sa)
                                 <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
-                                    <td class="px-8 py-6 font-medium text-theme-text-primary text-[1.0625rem]">{{ $sa->name }}</td>
-                                    <td class="px-8 py-6 text-theme-text-muted font-medium">{{ $sa->email }}</td>
+                                    <td class="px-8 py-6 font-semibold text-theme-text-secondary text-sm leading-tight">{{ $sa->name }}</td>
+                                    <td class="px-8 py-6 text-theme-text-muted text-[10px] font-semibold uppercase tracking-wider">{{ $sa->email }}</td>
                                     <td class="px-8 py-6 text-right">
-                                        <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                        <div class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300">
                                             <a href="{{ route('admin.members.history', $sa) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-amber hover:text-white transition shadow-sm" title="View History">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                                             </a>
@@ -84,8 +84,8 @@
                             @foreach($admins as $admin)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $admin->name }}</div>
-                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $admin->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $admin->name }}</div>
+                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $admin->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex flex-wrap gap-2">
@@ -100,7 +100,7 @@
                                     </div>
                                 </td>
                                 <td class="px-8 py-6">
-                                    <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                    <div class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300">
                                         @if(auth()->user()->isSuperAdmin())
                                         <a href="{{ route('admin.members.permissions', $admin) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-green-500 hover:text-white transition shadow-sm" title="Manage Permissions">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
@@ -154,11 +154,11 @@
                             @foreach($members as $member)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-medium text-theme-text-primary text-[1.0625rem]">{{ $member->name }}</div>
-                                    <div class="text-xs text-theme-text-muted font-medium mt-1">{{ $member->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $member->name }}</div>
+                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $member->email }}</div>
                                 </td>
                                 <td class="px-8 py-6">
-                                    <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                    <div class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300">
                                         @if(auth()->user()->isSuperAdmin())
                                          <form action="{{ route('admin.members.promote', $member) }}" method="POST"
                                               @submit.prevent="window.submitAjax({ 

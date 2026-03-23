@@ -28,10 +28,10 @@ class BookingApproved extends Notification
         $type = class_basename($this->booking->bookable_type);
 
         if ($this->booking->bookable_type === 'App\Models\Seat') {
-            $title = 'Station S' . ($bookable->seat_number ?? '?');
+            $title = 'Seat S' . ($bookable->seat_number ?? '?');
             $url = route('user.bookings');
         } elseif ($this->booking->bookable_type === 'App\Models\CoworkingTable') {
-            $title = 'Cluster Hub ' . ($bookable->table_number ?? '?');
+            $title = 'Table ' . ($bookable->table_number ?? '?');
             $url = route('user.bookings');
         } elseif ($this->booking->bookable_type === 'App\Models\Book') {
             $title = $bookable->title ?? 'Book';

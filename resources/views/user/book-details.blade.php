@@ -34,7 +34,7 @@
     $defaultStartDate = date('Y-m-d');
 @endphp
 
-<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative min-h-full flex flex-col" 
+<div class="flex-1 bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative min-h-full flex flex-col" 
      x-data="bookDetailsComponent()">
      
     {{-- Background Pattern --}}
@@ -42,10 +42,10 @@
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
                 background-repeat: repeat; background-size: 750px; opacity: 0.085;"></div>
 
-    <div class="max-w-[1200px] mx-auto w-full relative z-10">
+    <div class="w-full relative z-10">
         {{-- Back Button --}}
-        <a href="{{ route('user.library') }}" class="inline-flex items-center gap-2 text-theme-text-secondary hover:text-amber transition-colors mb-8 font-medium">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        <a href="{{ route('user.library') }}" class="inline-flex items-center gap-2 text-theme-text-muted hover:text-amber transition-colors mb-8 font-semibold text-sm uppercase tracking-wider">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
             Back to Library
         </a>
 
@@ -78,32 +78,32 @@
 
             {{-- Right Column: Information & Actions --}}
             <div class="flex-1 flex flex-col">
-                <div class="text-[0.75rem] font-bold text-amber uppercase tracking-widest mb-2" x-text="book.category"></div>
+                <div class="text-[0.7rem] font-semibold text-amber-600 uppercase tracking-widest mb-2" x-text="book.category"></div>
                 <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1" x-text="book.title"></h1>
-                <p class="text-lg text-theme-text-secondary font-medium mb-8" x-text="'by ' + book.author"></p>
+                <p class="text-lg text-theme-text-muted font-medium mb-8" x-text="'by ' + book.author"></p>
 
                 {{-- Physical Status --}}
                 <template x-if="book.type === 'physical'">
                     <div class="flex gap-4 md:gap-8 mb-8 pb-8 border-b border-theme-border/50">
                         <div class="flex flex-col">
-                            <span class="text-xs uppercase tracking-wider text-theme-text-muted font-bold mb-1">Available stock</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted mb-1">Available stock</span>
                             <span class="text-2xl font-bold text-green-500" x-text="book.available_count"></span>
                         </div>
                         <div class="w-px bg-theme-border rotate-12"></div>
                         <div class="flex flex-col">
-                            <span class="text-xs uppercase tracking-wider text-theme-text-muted font-bold mb-1">Requested</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted mb-1">Requested</span>
                             <span class="text-2xl font-bold text-amber" x-text="book.requested_count"></span>
                         </div>
                         <div class="w-px bg-theme-border rotate-12"></div>
                         <div class="flex flex-col">
-                            <span class="text-xs uppercase tracking-wider text-theme-text-muted font-bold mb-1">Borrowed</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-widest text-theme-text-muted mb-1">Borrowed</span>
                             <span class="text-2xl font-bold text-red-500" x-text="book.borrowed_count"></span>
                         </div>
                     </div>
                 </template>
 
-                <h3 class="text-xl font-bold mb-4">Description</h3>
-                <p class="text-theme-text-secondary leading-relaxed mb-10 max-w-3xl" x-text="book.description"></p>
+                <h3 class="text-lg font-bold text-theme-text-primary uppercase tracking-widest mb-4">Description</h3>
+                <p class="text-theme-text-secondary leading-relaxed mb-10 max-w-3xl opacity-90" x-text="book.description"></p>
 
                 {{-- Actions Section --}}
                 <div class="mt-auto flex flex-col sm:flex-row gap-4 max-w-xl">
@@ -214,7 +214,7 @@
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
          @keydown.escape.window="closePDF()"
-         class="fixed inset-0 bg-charcoal/90 backdrop-blur-md z-9999 flex items-center justify-center p-4 md:p-10"
+         class="fixed inset-0 bg-charcoal/40 backdrop-blur-md z-9999 flex items-center justify-center p-4 md:p-10"
          style="display: none;">
         
         <div x-show="pdfModalOpen"

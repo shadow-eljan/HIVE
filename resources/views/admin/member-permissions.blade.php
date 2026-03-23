@@ -3,22 +3,22 @@
 @section('title', 'Manage Permissions - HMS Platform')
 
 @section('content')
-<div class="p-8 lg:p-10">
-    <div class="max-w-4xl mx-auto">
+<div class="px-8 py-8 lg:px-10 lg:py-10">
+    <div class="w-full">
         <!-- Header -->
         <div class="mb-12 flex items-center justify-between">
             <div>
-                <a href="{{ route('admin.members') }}" class="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center hover:text-charcoal transition mb-4">
+                <a href="{{ route('admin.members') }}" class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest flex items-center hover:text-theme-text-primary transition mb-4">
                     <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg>
                     Back to Member Management
                 </a>
-                <h1 class="font-sans text-4xl font-semibold text-charcoal mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Manage Permissions</h1>
-                <p class="text-sm text-theme-text-muted">Configuring administrative access for <span class="text-theme-text-primary font-black">{{ $user->name }}</span> ({{ $user->email }})</p>
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Manage Permissions</h1>
+                <p class="text-sm text-theme-text-muted">Configuring administrative access for <span class="text-theme-text-secondary font-semibold">{{ $user->name }}</span> ({{ $user->email }})</p>
             </div>
             <div class="hidden md:block">
-                <div class="px-6 py-4 bg-white rounded-2xl shadow-sm border border-gray-100">
-                    <div class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Current Role</div>
-                    <div class="text-xs font-black text-crimson uppercase tracking-wider flex items-center">
+                <div class="px-6 py-4 bg-theme-surface rounded-2xl shadow-sm border border-theme-border">
+                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-1">Current Role</div>
+                    <div class="text-xs font-semibold text-crimson uppercase tracking-wider flex items-center">
                         <span class="w-2 h-2 bg-crimson rounded-full mr-2"></span>
                         Administrator
                     </div>
@@ -31,7 +31,7 @@
                 <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
                 </div>
-                <p class="font-black text-sm uppercase tracking-wider">{{ session('success') }}</p>
+                <p class="font-semibold text-sm uppercase tracking-wider">{{ session('success') }}</p>
             </div>
         @endif
 
@@ -40,20 +40,20 @@
                 <div class="w-10 h-10 bg-crimson rounded-xl flex items-center justify-center text-white mr-4 shadow-sm">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </div>
-                <p class="font-black text-sm uppercase tracking-wider">{{ session('error') }}</p>
+                <p class="font-semibold text-sm uppercase tracking-wider">{{ session('error') }}</p>
             </div>
         @endif
 
         <form action="{{ route('admin.members.permissions.update', $user) }}" method="POST">
             @csrf
             
-            <div class="bg-white rounded-[2.5rem] shadow-xl border border-gray-100 overflow-hidden">
-                <div class="p-10 border-b border-gray-100 bg-jack-grey/20">
-                    <h2 class="text-xl font-black text-charcoal tracking-tight flex items-center">
+            <div class="bg-theme-surface rounded-[2.5rem] shadow-xl border border-theme-border overflow-hidden">
+                <div class="p-10 border-b border-theme-border bg-theme-bg/30">
+                    <h2 class="text-xl font-bold text-theme-text-primary tracking-tight flex items-center">
                         <svg class="w-6 h-6 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
                         Administrative Capabilities
                     </h2>
-                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest mt-2">Toggle specific permissions to grant or restrict access.</p>
+                    <p class="text-theme-text-muted text-[10px] font-semibold uppercase tracking-widest mt-2">Toggle specific permissions to grant or restrict access.</p>
                 </div>
 
                 <div class="p-10 space-y-4">
@@ -64,9 +64,9 @@
                         $currentPermissions = (is_null($user->permissions) || empty($user->permissions)) ? $defaults : $user->permissions;
                     @endphp
                     @foreach($availablePermissions as $permission => $label)
-                        <label class="group flex items-center justify-between p-6 bg-jack-grey/30 border-2 border-transparent rounded-3xl cursor-pointer hover:border-amber hover:bg-white transition-all duration-300">
+                        <label class="group flex items-center justify-between p-6 bg-theme-bg/50 border-2 border-transparent rounded-3xl cursor-pointer hover:border-amber hover:bg-theme-surface transition-all duration-300">
                             <div class="flex items-center gap-6">
-                                <div class="w-12 h-12 rounded-2xl bg-white shadow-sm flex items-center justify-center text-gray-400 group-hover:text-amber transition-colors">
+                                <div class="w-12 h-12 rounded-2xl bg-theme-surface shadow-sm border border-theme-border flex items-center justify-center text-theme-text-muted group-hover:text-amber transition-colors">
                                     @if($permission === 'can_manage_members')
                                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
                                     @elseif($permission === 'can_view_member_history')
@@ -82,8 +82,8 @@
                                     @endif
                                 </div>
                                 <div>
-                                    <div class="font-black text-charcoal tracking-tight">{{ $label }}</div>
-                                    <div class="text-[10px] uppercase font-black tracking-widest text-gray-400 mt-1 opacity-60">System Authority</div>
+                                    <div class="font-bold text-theme-text-secondary tracking-tight group-hover:text-amber transition-colors">{{ $label }}</div>
+                                    <div class="text-[10px] uppercase font-semibold tracking-widest text-theme-text-muted mt-1 opacity-60">System Authority</div>
                                 </div>
                             </div>
                             
@@ -97,11 +97,11 @@
                     @endforeach
                 </div>
 
-                <div class="p-10 bg-jack-grey/10 border-t border-gray-100 flex justify-end gap-4">
-                    <a href="{{ route('admin.members') }}" class="px-8 py-5 bg-white border-2 border-gray-100 text-gray-400 text-[10px] font-black uppercase tracking-widest rounded-2xl hover:text-charcoal hover:border-gray-200 transition-all active:scale-95">
+                <div class="p-10 bg-theme-bg/10 border-t border-theme-border flex justify-end gap-4">
+                    <a href="{{ route('admin.members') }}" class="px-8 py-5 bg-theme-surface border-2 border-theme-border text-theme-text-muted text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:text-theme-text-primary hover:border-theme-border/80 transition-all active:scale-95">
                         Discard Changes
                     </a>
-                    <button type="submit" class="px-10 py-5 bg-charcoal text-white text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95">
+                    <button type="submit" class="px-10 py-5 bg-charcoal text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95">
                         Save Changes
                     </button>
                 </div>

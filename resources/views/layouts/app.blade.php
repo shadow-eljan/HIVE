@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'HMS Platform')</title>
+    <link rel="icon" type="image" href="/images/hive_favicon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     {{-- Google Fonts ──────────────────────────────────────────────
@@ -70,7 +71,7 @@
             --accent-dark: #F59E0B;
             --accent-gradient: linear-gradient(135deg, #FFC107 0%, #FFB300 100%);
         }
-        html { font-size: 90%; }
+        html { }
         body { 
             font-family: 'DM Sans', sans-serif; 
             background-color: var(--bg);

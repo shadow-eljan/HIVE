@@ -3,7 +3,7 @@
 @section('title', 'Analytics - HMS Platform')
 
 @section('content')
-<div class="p-6 lg:p-10 w-full relative">
+<div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
     {{-- Background pattern --}}
     <div class="fixed inset-0 pointer-events-none z-0"
          style="background-image: url('{{ asset('images/hexagon-pattern.png') }}');
@@ -11,12 +11,12 @@
                 background-size: 750px;
                 opacity: 0.085;"></div>
 
-    <div class="max-w-7xl mx-auto relative z-10">
+    <div class="w-full relative z-10">
 
         {{-- Header --}}
         <div class="mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-                <h1 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-1">Analytics</h1>
+                <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Analytics</h1>
                 <p class="text-sm text-theme-text-muted">System-wide data insights across all booking activity.</p>
             </div>
 
@@ -26,7 +26,7 @@
                 <button
                     data-period="{{ $key }}"
                     onclick="setPeriod('{{ $key }}')"
-                    class="period-btn px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-200
+                    class="period-btn px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-widest transition-all duration-200
                            {{ $key === 'week' ? 'bg-accent-gradient text-white shadow-btn-primary' : 'text-theme-text-muted hover:text-charcoal hover:bg-theme-accent-subtle' }}">
                     {{ $label }}
                 </button>
@@ -36,7 +36,7 @@
             {{-- Download Button --}}
             <a id="download-csv"
                href="{{ route('admin.analytics.export', ['period' => 'week']) }}"
-               class="flex items-center gap-2 px-5 py-2.5 bg-theme-surface border border-theme-border rounded-xl text-xs font-black uppercase tracking-widest text-theme-text-muted hover:text-amber hover:border-amber transition-all duration-200 shadow-sm group">
+               class="flex items-center gap-2 px-5 py-2.5 bg-theme-surface border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest text-theme-text-muted hover:text-amber hover:border-amber transition-all duration-200 shadow-sm group">
                 <svg class="w-4 h-4 text-theme-text-muted group-hover:text-amber transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
                 </svg>
@@ -55,15 +55,15 @@
             ];
             @endphp
             @foreach($kpis as $kpi)
-            <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border shadow-sm hover:border-amber hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 group relative overflow-hidden">
-                <div class="absolute right-0 top-0 w-20 h-20 bg-theme-bg rounded-full blur-2xl -mr-6 -mt-6 pointer-events-none"></div>
-                <div class="flex justify-between items-start mb-3">
-                    <div class="w-9 h-9 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $kpi['icon'] }}"></path></svg>
+            <div class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden flex flex-col">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
+                <div class="flex justify-between items-start mb-4">
+                    <div class="w-10 h-10 bg-theme-bg rounded-xl flex items-center justify-center text-theme-text-muted group-hover:bg-amber group-hover:text-white transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="{{ $kpi['icon'] }}"></path></svg>
                     </div>
+                    <span id="{{ $kpi['id'] }}" class="text-2xl font-bold text-theme-text-primary group-hover:text-amber transition-colors">—</span>
                 </div>
-                <div id="{{ $kpi['id'] }}" class="text-2xl font-black text-theme-text-primary mb-1 transition-all duration-300">—</div>
-                <div class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">{{ $kpi['label'] }}</div>
+                <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wider">{{ $kpi['label'] }}</h3>
             </div>
             @endforeach
         </div>
@@ -76,20 +76,20 @@
                 <div class="flex justify-between items-center mb-6">
                     <div>
                         <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-0.5">Booking Volume</h2>
-                        <p id="volume-subtitle" class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">7-Day Rolling</p>
+                        <p id="volume-subtitle" class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">7-Day Rolling</p>
                     </div>
                     <div class="flex gap-4">
                         <div class="flex items-center gap-2">
                             <span class="w-3 h-3 bg-[#854d0e]/40 rounded-md shadow-sm"></span>
-                            <span class="text-[10px] font-black text-[#854d0e]/80 uppercase tracking-widest">Books</span>
+                            <span class="text-[10px] font-semibold text-[#854d0e]/80 uppercase tracking-widest">Books</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="w-3 h-3 bg-amber rounded-md shadow-sm"></span>
-                            <span class="text-[10px] font-black text-amber uppercase tracking-widest">Tables</span>
+                            <span class="text-[10px] font-semibold text-amber uppercase tracking-widest">Tables</span>
                         </div>
                     </div>
                 </div>
-                <div class="flex-1 min-h-[260px] relative">
+                <div class="relative w-full" style="height: 280px;">
                     <canvas id="volumeChart"></canvas>
                     <div id="volumeLoader" class="absolute inset-0 flex items-center justify-center">
                         <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
@@ -101,12 +101,14 @@
             <div class="bg-theme-surface rounded-[1.25rem] p-7 border border-theme-border shadow-sm flex flex-col">
                 <div class="mb-6">
                     <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-0.5">Request Status</h2>
-                    <p class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Distribution</p>
+                    <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Distribution</p>
                 </div>
-                <div class="flex-1 min-h-[260px] flex flex-col items-center justify-center relative">
-                    <canvas id="statusChart" class="max-w-[220px]"></canvas>
-                    <div id="statusLoader" class="absolute inset-0 flex items-center justify-center">
-                        <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
+                <div class="flex-1 flex flex-col items-center justify-center">
+                    <div class="relative mx-auto" style="width: 220px; height: 220px;">
+                        <canvas id="statusChart"></canvas>
+                        <div id="statusLoader" class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-7 h-7 border-2 border-amber border-t-transparent rounded-full animate-spin"></div>
+                        </div>
                     </div>
                 </div>
                 {{-- Legend --}}
@@ -121,14 +123,14 @@
             <div class="bg-theme-surface rounded-[1.25rem] p-7 border border-theme-border shadow-sm flex flex-col">
                 <div class="mb-6">
                     <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-0.5">Booking Type</h2>
-                    <p class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">Books vs Tables</p>
+                    <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Books vs Tables</p>
                 </div>
                 <div class="flex-1 min-h-[200px] flex flex-col justify-center gap-5 relative">
                     {{-- Books bar --}}
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
-                            <span class="text-xs font-bold text-[#854d0e]/80 uppercase tracking-widest">Books</span>
-                            <span id="type-books-count" class="text-sm font-black text-theme-text-primary">—</span>
+                            <span class="text-[10px] font-semibold text-[#854d0e]/80 uppercase tracking-widest">Books</span>
+                            <span id="type-books-count" class="text-sm font-bold text-theme-text-primary">—</span>
                         </div>
                         <div class="w-full h-3 bg-theme-bg rounded-full overflow-hidden">
                             <div id="type-books-bar" class="h-full bg-[#854d0e]/40 rounded-full transition-all duration-700" style="width:0%"></div>
@@ -137,8 +139,8 @@
                     {{-- Tables bar --}}
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
-                            <span class="text-xs font-bold text-amber uppercase tracking-widest">Tables</span>
-                            <span id="type-tables-count" class="text-sm font-black text-theme-text-primary">—</span>
+                            <span class="text-[10px] font-semibold text-amber uppercase tracking-widest">Tables</span>
+                            <span id="type-tables-count" class="text-sm font-bold text-theme-text-primary">—</span>
                         </div>
                         <div class="w-full h-3 bg-theme-bg rounded-full overflow-hidden">
                             <div id="type-tables-bar" class="h-full bg-amber rounded-full transition-all duration-700" style="width:0%"></div>
@@ -155,7 +157,7 @@
                 <div class="flex items-center justify-between mb-6">
                     <div>
                         <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-0.5">Top Members</h2>
-                        <p class="text-[10px] font-black text-theme-text-muted uppercase tracking-widest">By Booking Count in Period</p>
+                        <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">By Booking Count in Period</p>
                     </div>
                 </div>
                 <div class="flex-1 relative overflow-hidden">
@@ -307,7 +309,7 @@ function renderVolumeChart(chart, period) {
             scales: {
                 x: {
                     grid: { display: false },
-                    ticks: { color: '#8B7355', font: { size: 10, weight: 'bold' }, maxRotation: 45 },
+                    ticks: { color: '#8B7355', font: { size: 10, weight: 'semibold' }, maxRotation: 45 },
                 },
                 y: {
                     beginAtZero: true,
@@ -340,7 +342,7 @@ function renderStatusChart(status) {
         },
         options: {
             responsive: true,
-            maintainAspectRatio: true,
+            maintainAspectRatio: false,
             cutout: '68%',
             plugins: {
                 legend: { display: false },
@@ -363,8 +365,8 @@ function renderStatusChart(status) {
         return `
         <div class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${bgs[i]}"></span>
-            <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-wide">${STATUS_LABELS[l] ?? l}</span>
-            <span class="ml-auto text-[10px] font-black text-theme-text-primary">${status.data[i]} <span class="text-theme-text-muted font-normal">(${pct}%)</span></span>
+            <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wide">${STATUS_LABELS[l] ?? l}</span>
+            <span class="ml-auto text-[10px] font-bold text-theme-text-primary">${status.data[i]} <span class="text-theme-text-muted font-medium">(${pct}%)</span></span>
         </div>`;
     }).join('');
 }
@@ -394,24 +396,39 @@ function renderTopMembers(members) {
     }
     container.innerHTML = members.map((m, i) => `
     <div class="flex items-center gap-4 py-3 hover:bg-theme-accent-subtle px-3 rounded-xl -mx-3 transition-colors cursor-default">
-        <div class="w-7 h-7 rounded-full bg-theme-bg border border-theme-border flex items-center justify-center text-[10px] font-black text-theme-text-muted shrink-0">
+        <div class="w-7 h-7 rounded-full bg-theme-bg border border-theme-border flex items-center justify-center text-[10px] font-bold text-theme-text-muted shrink-0">
             ${i + 1}
         </div>
         <div class="w-9 h-9 rounded-xl overflow-hidden border border-theme-border shrink-0">
-            <img src="${m.avatar_url}" class="w-full h-full object-cover" alt="">
+            <img src="${m.avatar_url}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" alt="">
         </div>
         <div class="flex-1 min-w-0">
-            <div class="text-sm font-bold text-theme-text-primary truncate">${m.name}</div>
-            <div class="text-[11px] text-theme-text-muted truncate">${m.email}</div>
+            <div class="text-sm font-semibold text-theme-text-secondary truncate">${m.name}</div>
+            <div class="text-[10px] text-theme-text-muted uppercase font-semibold tracking-wider truncate">${m.email}</div>
         </div>
         <div class="text-right shrink-0">
-            <div class="text-base font-black text-theme-text-primary">${m.bookings_count}</div>
-            <div class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Bookings</div>
+            <div class="text-base font-bold text-theme-text-primary">${m.bookings_count}</div>
+            <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Bookings</div>
         </div>
     </div>`).join('');
 }
 
 // Init
 document.addEventListener('DOMContentLoaded', () => loadData('week'));
+
+// Debounced ResizeObserver to prevent Chart.js resize thrashing at non-100% zoom
+function setupResizeObserver() {
+    if (window._chartResizeObserver) window._chartResizeObserver.disconnect();
+    window._chartResizeObserver = new ResizeObserver(() => {
+        clearTimeout(window._chartResizeTimer);
+        window._chartResizeTimer = setTimeout(() => {
+            if (volumeChart) volumeChart.resize();
+            if (statusChart) statusChart.resize();
+        }, 100);
+    });
+    const chartWrapper = document.querySelector('.lg\\:col-span-2');
+    if (chartWrapper) window._chartResizeObserver.observe(chartWrapper);
+}
+document.addEventListener('DOMContentLoaded', setupResizeObserver);
 </script>
 @endpush

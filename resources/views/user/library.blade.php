@@ -42,7 +42,7 @@
 @endphp
 
 {{-- Alpine Data Scope --}}
-<div class="flex-1 bg-theme-bg p-8 lg:p-10 w-full relative h-full" 
+<div class="flex-1 bg-theme-bg px-8 py-8 lg:px-10 lg:py-10 w-full relative h-full" 
      x-data="libraryComponent()">
             
             {{-- Hexagon Pattern Overlay --}}
@@ -52,14 +52,14 @@
                         background-size: 750px; 
                         opacity: 0.085;"></div>
             
-            <div class="max-w-[1600px] mx-auto w-full relative z-10">
+        <div class="w-full relative z-10">
                 
                 {{-- Library Header --}}
                 <section class="mb-10">
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">
                         Library Catalog
                     </h1>
-                    <p class="text-sm font-medium text-theme-text-secondary">
+                    <p class="text-sm font-medium text-theme-text-muted">
                         Browse our collection of physical books and digital resources
                     </p>
                 </section>
@@ -80,7 +80,7 @@
 
                     {{-- Availability Filters (Pill-Shaped) --}}
                     <div class="flex flex-col gap-3">
-                        <div class="text-[0.72rem] font-semibold text-gray-500 uppercase tracking-wider px-1">Availability</div>
+                        <div class="text-[0.72rem] font-semibold text-theme-text-muted uppercase tracking-wider px-1">Availability</div>
                         <div class="flex gap-2.5 flex-wrap">
                             <button @click="statusFilter = 'all'" 
                                     :class="statusFilter === 'all' ? 'bg-accent-gradient text-white border-amber shadow-btn-primary ring-4 ring-amber/5' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:bg-theme-surface hover:-translate-y-1 hover:shadow-md'"
@@ -119,7 +119,7 @@
                     
                     {{-- Genre Filters (Visual Only for now as we lack genre data) --}}
                     <div class="flex flex-col gap-3">
-                        <div class="text-[0.72rem] font-semibold text-gray-500 uppercase tracking-wider px-1">Genre</div>
+                        <div class="text-[0.72rem] font-semibold text-theme-text-muted uppercase tracking-wider px-1">Genre</div>
                         <div class="flex gap-7 flex-wrap px-1">
                             <button @click="genreFilter = 'all'" 
                                     class="relative pb-3 text-[0.9rem] font-medium transition-all duration-300 ease-in-out inline-flex items-center gap-2 group">
@@ -135,7 +135,7 @@
                 {{-- Books Grid --}}
                 <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 items-stretch">
                     <template x-for="book in filteredBooks" :key="book.id">
-                        <a :href="'{{ route('user.library') }}/' + book.id" class="group block cursor-pointer relative animate-fade-in-up flex flex-col h-full bg-white/50 backdrop-blur-sm rounded-2xl p-4 border border-theme-border/50 hover:bg-white hover:border-amber/50 hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)] transition-all duration-300">
+                        <a :href="'{{ route('user.library') }}/' + book.id" class="group cursor-pointer relative animate-fade-in-up flex flex-col h-full bg-white/50 backdrop-blur-sm rounded-2xl p-4 border border-theme-border/50 hover:bg-white hover:border-amber/50 hover:shadow-[0_8px_30px_rgba(245,158,11,0.12)] transition-all duration-300">
                             {{-- Book Thumbnail --}}
                             <div class="relative w-full aspect-[2/3] shrink-0 rounded-xl overflow-hidden bg-theme-surface border border-theme-border shadow-[0_2px_10px_rgba(0,0,0,0.06)] group-hover:shadow-[0_8px_24px_rgba(245,158,11,0.1)] group-hover:border-amber transition-all duration-300 group-hover:-translate-y-1">
                                 <template x-if="book.cover_image">
@@ -160,12 +160,12 @@
                             
                             {{-- Book Info --}}
                             <div class="mt-4 flex flex-col flex-1 px-1">
-                                <div class="text-[0.65rem] font-bold text-amber-500 uppercase tracking-widest mb-1.5" x-text="book.category"></div>
-                                <h3 class="text-sm font-bold text-theme-text-primary line-clamp-2 leading-tight mb-1 group-hover:text-amber-dark transition-colors" x-text="book.title"></h3>
-                                <p class="text-[0.7rem] text-theme-text-secondary font-medium mb-3" x-text="'by ' + book.author"></p>
+                                <div class="text-[0.65rem] font-semibold text-amber-600 uppercase tracking-widest mb-1.5" x-text="book.category"></div>
+                                <h3 class="text-sm font-semibold text-theme-text-secondary line-clamp-2 leading-tight mb-1 group-hover:text-amber-dark transition-colors" x-text="book.title"></h3>
+                                <p class="text-[0.7rem] text-theme-text-muted font-medium mb-3" x-text="'by ' + book.author"></p>
                                 
                                 {{-- Go to details arrow --}}
-                                <div class="mt-auto pt-2 flex items-center gap-1.5 text-[0.7rem] font-bold text-amber-dark opacity-0 group-hover:opacity-100 transition-opacity uppercase tracking-wider">
+                                <div class="mt-auto pt-2 flex items-center gap-1.5 text-[0.7rem] font-bold text-amber-dark opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-opacity uppercase tracking-wider">
                                     View Details
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                                 </div>

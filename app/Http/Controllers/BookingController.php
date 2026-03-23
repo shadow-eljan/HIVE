@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use App\Models\User;
 use App\Notifications\NewBookingRequest;
+use App\Notifications\BookingCancelled;
+use App\Notifications\ExtensionRequested;
 
 
 class BookingController extends Controller
@@ -116,7 +118,7 @@ class BookingController extends Controller
             $msg = 'Seat booking request sent to admin!';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
-            \Log::error('Booking Error: ' . $e->getMessage());
+            Log::error('Booking Error: ' . $e->getMessage());
             $msg = 'Something went wrong. Please try again.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 500) : back()->with('error', $msg);
         }
@@ -339,6 +341,13 @@ class BookingController extends Controller
 
         $booking->update(['status' => 'cancelled']);
 
+        try {
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            Notification::send($admins, new BookingCancelled($booking));
+        } catch (\Exception $e) {
+            Log::error('Cancellation Notification Error: ' . $e->getMessage());
+        }
+
         if ($request->ajax()) {
             return response()->json(['status' => 'success', 'message' => 'Request cancelled successfully.']);
         }
@@ -373,6 +382,13 @@ class BookingController extends Controller
             'extension_requested' => true,
             'extension_status' => 'pending'
         ]);
+
+        try {
+            $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
+            Notification::send($admins, new ExtensionRequested($booking));
+        } catch (\Exception $e) {
+            Log::error('Extension Notification Error: ' . $e->getMessage());
+        }
 
         if ($request->ajax()) {
             return response()->json(['status' => 'success', 'message' => 'Extension request sent to admin!']);

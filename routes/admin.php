@@ -39,6 +39,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::put('/tables/{coworkingTable}', [CoworkingTableController::class, 'update'])->name('tables.update');
     Route::delete('/tables/{coworkingTable}', [CoworkingTableController::class, 'destroy'])->name('tables.destroy');
     Route::post('/seats/{seat}/toggle', [CoworkingTableController::class, 'toggleSeat'])->name('tables.toggleSeat');
+    Route::post('/seats/{seat}/set-status', [CoworkingTableController::class, 'setSeatStatus'])->name('tables.setSeatStatus');
     Route::post('/tables/{coworkingTable}/unlock-all', [CoworkingTableController::class, 'unlockAllSeats'])->name('tables.unlockAll');
     Route::post('/tables/{coworkingTable}/maintenance', [CoworkingTableController::class, 'flagMaintenance'])->name('tables.maintenance');
     Route::post('/workspace/lockdown', [CoworkingTableController::class, 'toggleLockdown'])->name('workspace.lockdown');

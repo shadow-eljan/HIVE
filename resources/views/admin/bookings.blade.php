@@ -3,14 +3,14 @@
 @section('title', 'Booking Approvals - HMS Platform')
 
 @section('content')
-    <div class="p-8 lg:p-10 w-full relative">
+    <div class="px-8 py-8 lg:px-10 lg:py-10 w-full relative">
         {{-- Hexagon Pattern Overlay --}}
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
                         background-repeat: repeat; 
                         background-size: 750px; 
                         opacity: 0.085;"></div>
 
-        <div class="max-w-7xl mx-auto relative z-10">
+        <div class="w-full relative z-10">
             <div class="flex justify-between items-end mb-10">
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Booking
@@ -116,24 +116,24 @@
                 </div>
 
                 <!-- Table -->
-                <div class="overflow-x-auto">
+                <div class="hidden xl:block overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-theme-bg/50">
                             <tr>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     User Details</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Asset Allocated</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Schedule Period</th>
                                 <th
-                                    class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Status</th>
                                 <th
-                                    class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                    class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                     Actions</th>
                             </tr>
                         </thead>
@@ -148,16 +148,16 @@
                                     x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
                                     <td class="px-8 py-6">
                                         <div
-                                            class="font-bold text-theme-text-primary transition-colors group-hover:text-amber text-lg leading-tight">
+                                            class="font-semibold text-theme-text-secondary transition-colors group-hover:text-amber text-sm leading-tight">
                                             {{ $booking->user->name }}
                                         </div>
                                         <div
-                                            class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">
+                                            class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider whitespace-nowrap">
                                             UID: {{ $booking->user->id }}</div>
                                     </td>
                                     <td class="px-8 py-6">
                                         <span
-                                            class="px-3 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[10px] font-bold uppercase rounded-lg tracking-wider">
+                                            class="px-3 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[10px] font-semibold uppercase rounded-lg tracking-wider">
                                             {{ str_replace('App\\Models\\', '', $booking->bookable_type) }}
                                         </span>
                                         <div class="text-xs font-semibold text-theme-text-secondary mt-2 tracking-tight">
@@ -180,7 +180,7 @@
                                         </div>
                                     </td>
                                     <td class="px-8 py-6">
-                                        <div class="text-xs font-bold text-theme-text-primary">
+                                        <div class="text-xs font-semibold text-theme-text-secondary">
                                             @if($booking->bookable_type === 'App\Models\Book')
                                                 {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }}
                                                 <span class="text-theme-text-muted mx-1">-</span>
@@ -189,7 +189,7 @@
                                                 {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
                                             @endif
                                         </div>
-                                        <div class="text-[10px] font-bold text-theme-text-muted uppercase mt-1 tracking-widest">
+                                        <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-widest">
                                             @if($booking->bookable_type === 'App\Models\Book')
                                                 {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }}
                                                 DAYS
@@ -215,30 +215,22 @@
                                             ];
                                         @endphp
                                         <span
-                                            class="px-3 py-1.5 text-[10px] font-black uppercase rounded-lg tracking-wider whitespace-nowrap {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
+                                            class="px-3 py-1.5 text-[10px] font-semibold uppercase rounded-lg tracking-wider whitespace-nowrap {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
                                             {{ str_replace('_', ' ', $booking->status) }}
                                         </span>
                                     </td>
                                     <td class="px-8 py-6 text-right">
                                         <div
-                                            class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                            class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
                                             @if($booking->status === 'pending')
-                                                <button type="button" @click="window.submitAjax({
-                                                                            url: '{{ route('admin.bookings.approve', $booking) }}',
-                                                                            onSuccess: () => { removed = true; }
-                                                                        })" title="Approve Request"
+                                                <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')" title="Approve Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M5 13l4 4L19 7"></path>
                                                     </svg>
                                                 </button>
-                                                <button type="button" @click="window.submitAjax({
-                                                                            url: '{{ route('admin.bookings.reject', $booking) }}',
-                                                                            onSuccess: () => { removed = true; },
-                                                                            confirmText: 'Are you sure you want to reject this booking?',
-                                                                            confirmType: 'danger'
-                                                                        })" title="Reject Request"
+                                                <button type="button" onclick="openRejectModal('{{ route('admin.bookings.reject', $booking) }}', 'booking')" title="Reject Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-crimson text-white rounded-xl hover:bg-red-700 transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -265,20 +257,14 @@
                                                 </button>
 
                                             @elseif($booking->extension_requested && $booking->extension_status === 'pending')
-                                                <button type="button" @click="window.submitAjax({
-                                                                            url: '{{ route('admin.extension.approve', $booking) }}',
-                                                                            onSuccess: () => { removed = true; }
-                                                                        })" title="Approve Extension"
+                                                <button type="button" onclick="openApproveModal('{{ route('admin.extension.approve', $booking) }}', 'extension')" title="Approve Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-amber text-charcoal rounded-xl hover:bg-amber-dark transition shadow-md active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                     </svg>
                                                 </button>
-                                                <button type="button" @click="window.submitAjax({
-                                                                            url: '{{ route('admin.extension.reject', $booking) }}',
-                                                                            onSuccess: () => { removed = true; }
-                                                                        })" title="Reject Extension"
+                                                <button type="button" onclick="openRejectModal('{{ route('admin.extension.reject', $booking) }}', 'extension')" title="Reject Extension"
                                                     class="w-10 h-10 flex items-center justify-center bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl hover:bg-gray-100 transition shadow-sm active:scale-95">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -292,6 +278,112 @@
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                {{-- Show card list on mobile, hide on xl --}}
+                <div class="xl:hidden space-y-3 p-4">
+                    @forelse($bookings ?? [] as $booking)
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-5 space-y-4"
+                             x-data="{ removed: false }" x-show="!removed"
+                             x-transition:leave="transition ease-in duration-300"
+                             x-transition:leave-start="opacity-100 scale-100"
+                             x-transition:leave-end="opacity-0 scale-95"
+                             x-on:booking-processed.window="if($event.detail.id == {{ $booking->id }}) removed = true">
+                            
+                            {{-- Top row: Member + UID --}}
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm">{{ $booking->user->name }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-0.5">UID: {{ $booking->user->id }}</div>
+                                </div>
+                            </div>
+
+                            {{-- Middle: Asset Type + Asset Details --}}
+                            <div class="flex items-start gap-3">
+                                <span class="px-2 py-1 bg-theme-bg border border-theme-border text-theme-text-muted text-[8px] font-semibold uppercase rounded-md tracking-wider shrink-0 mt-0.5">
+                                    {{ str_replace('App\\Models\\', '', $booking->bookable_type) }}
+                                </span>
+                                <div class="text-sm font-semibold text-theme-text-secondary leading-tight">
+                                    @if($booking->bookable)
+                                        @if($booking->bookable_type === 'App\Models\Seat')
+                                            SEAT {{ $booking->bookable->seat_number }} <span class="text-theme-text-muted text-xs">(TABLE T{{ $booking->bookable->table->table_number ?? '?' }})</span>
+                                        @elseif($booking->bookable_type === 'App\Models\CoworkingTable')
+                                            TABLE T{{ $booking->bookable->table_number }}
+                                        @else
+                                            {{ $booking->bookable->title ?? 'UNREGISTERED' }}
+                                        @endif
+                                    @else
+                                        <span class="text-crimson italic">DELETED RESOURCE</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Schedule & Status --}}
+                            <div class="flex items-center justify-between gap-2 border-t border-theme-border/50 pt-3">
+                                <div>
+                                    <div class="text-xs font-semibold text-theme-text-secondary">
+                                        @if($booking->bookable_type === 'App\Models\Book')
+                                            {{ \Carbon\Carbon::parse($booking->start_time)->format('M d') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('M d') }}
+                                        @else
+                                            {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }}
+                                        @endif
+                                    </div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-0.5 tracking-wider">
+                                        @if($booking->bookable_type === 'App\Models\Book')
+                                            {{ (int) \Carbon\Carbon::parse($booking->start_time)->diffInDays(\Carbon\Carbon::parse($booking->end_time)) }} DAYS
+                                        @else
+                                            THRU {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
+                                        @endif
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="px-2.5 py-1 text-[9px] font-semibold uppercase rounded-md tracking-wider {{ $statusColors[$booking->status] ?? 'bg-gray-100' }}">
+                                        {{ str_replace('_', ' ', $booking->status) }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {{-- Actions --}}
+                            <div class="flex gap-2 pt-2">
+                                @if($booking->status === 'pending')
+                                    <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')"
+                                            class="flex-1 py-2.5 bg-green-500/10 text-green-600 border border-green-200 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Approve
+                                    </button>
+                                    <button type="button" onclick="openRejectModal('{{ route('admin.bookings.reject', $booking) }}', 'booking')"
+                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Reject
+                                    </button>
+                                @elseif($booking->status === 'handover_pending')
+                                    <button type="button" onclick="openHandoverModal({
+                                                bookingId: {{ $booking->id }},
+                                                userName: '{{ addslashes($booking->user->name) }}',
+                                                bookTitle: '{{ addslashes($booking->bookable->title ?? 'Unknown') }}',
+                                                expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
+                                                handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
+                                            })"
+                                            class="flex-1 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary flex items-center justify-center gap-1.5 active:scale-95">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
+                                        Scan & Handover
+                                    </button>
+                                @endif
+                                @if($booking->extension_requested && $booking->extension_status === 'pending')
+                                    <button type="button" onclick="openApproveModal('{{ route('admin.extension.approve', $booking) }}', 'extension')"
+                                            class="flex-1 py-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Approve Ext.
+                                    </button>
+                                    <button type="button" onclick="openRejectModal('{{ route('admin.extension.reject', $booking) }}', 'extension')"
+                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        Reject Ext.
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-8 text-center flex flex-col items-center">
+                            <h4 class="text-xl font-bold text-theme-text-primary mb-2">No pending requests</h4>
+                        </div>
+                    @endforelse
                 </div>
             </div>
             <div class="mt-8">
@@ -310,7 +402,7 @@
     <div id="handoverModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog"
         aria-modal="true" aria-labelledby="handoverModalTitle">
         {{-- Backdrop --}}
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeHandoverModal()"></div>
+        <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeHandoverModal()"></div>
 
         {{-- Panel --}}
         <div
@@ -509,6 +601,147 @@
         // Close modal on Escape key
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeHandoverModal();
+        });
+    </script>
+
+    {{-- ================================================================
+         REJECT CONFIRMATION MODAL
+         Styled to match the Emergency Close / Resume lockdown modal
+         from tables.blade.php
+    ================================================================ --}}
+    <div id="rejectModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog"
+        aria-modal="true">
+        {{-- Backdrop --}}
+        <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeRejectModal()"></div>
+
+        {{-- Panel --}}
+        <div class="relative bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-theme-border font-sans animate-scale-in">
+            <div class="p-8">
+                <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4" id="rejectModalTitle">
+                    Reject Booking?
+                </h3>
+                <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
+
+                <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed" id="rejectModalBody">
+                    Are you sure you want to reject this request? This action cannot be undone.
+                </p>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeRejectModal()"
+                        class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">
+                        Cancel
+                    </button>
+                    <form id="rejectModalForm" method="POST" class="flex-1 flex">
+                        @csrf
+                        <button type="submit"
+                            class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">
+                            Confirm Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openRejectModal(url, type) {
+            const modal = document.getElementById('rejectModal');
+            const form  = document.getElementById('rejectModalForm');
+            const title = document.getElementById('rejectModalTitle');
+            const body  = document.getElementById('rejectModalBody');
+
+            form.action = url;
+
+            if (type === 'extension') {
+                title.textContent = 'Reject Extension?';
+                body.textContent  = 'Are you sure you want to reject this extension request? This action cannot be undone.';
+            } else {
+                title.textContent = 'Reject Booking?';
+                body.textContent  = 'Are you sure you want to reject this booking request? This action cannot be undone.';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRejectModal() {
+            const modal = document.getElementById('rejectModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeRejectModal();
+        });
+    </script>
+
+    {{-- ================================================================
+         APPROVE CONFIRMATION MODAL
+         Styled to match the lockdown/reject modal pattern
+    ================================================================ --}}
+    <div id="approveModal" class="fixed inset-0 z-9999 hidden items-center justify-center p-4" role="dialog"
+        aria-modal="true">
+        {{-- Backdrop --}}
+        <div class="absolute inset-0 bg-charcoal/40 backdrop-blur-md" onclick="closeApproveModal()"></div>
+
+        {{-- Panel --}}
+        <div class="relative bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl border border-theme-border font-sans animate-scale-in">
+            <div class="p-8">
+                <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4" id="approveModalTitle">
+                    Approve Booking?
+                </h3>
+                <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
+
+                <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed" id="approveModalBody">
+                    Are you sure you want to approve this booking request?
+                </p>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeApproveModal()"
+                        class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">
+                        Cancel
+                    </button>
+                    <form id="approveModalForm" method="POST" class="flex-1 flex">
+                        @csrf
+                        <button type="submit"
+                            class="w-full py-3 bg-green-600 text-white rounded-xl font-medium text-[0.88rem] hover:bg-green-700 transition-colors border-none">
+                            Confirm Approve
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openApproveModal(url, type) {
+            const modal = document.getElementById('approveModal');
+            const form  = document.getElementById('approveModalForm');
+            const title = document.getElementById('approveModalTitle');
+            const body  = document.getElementById('approveModalBody');
+
+            form.action = url;
+
+            if (type === 'extension') {
+                title.textContent = 'Approve Extension?';
+                body.textContent  = 'Are you sure you want to approve this extension request?';
+            } else {
+                title.textContent = 'Approve Booking?';
+                body.textContent  = 'Are you sure you want to approve this booking request?';
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeApproveModal() {
+            const modal = document.getElementById('approveModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeApproveModal();
         });
     </script>
 @endpush

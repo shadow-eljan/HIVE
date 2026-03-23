@@ -11,8 +11,8 @@
                                                                 opacity: 0.085;"></div>
 
         <div
-            class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
-            <div class="max-w-7xl mx-auto">
+            class="flex-1 overflow-y-auto px-8 py-8 lg:px-10 lg:py-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
+            <div class="w-full">
                 <!-- Header -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
                     <div>
@@ -76,21 +76,21 @@
                     </div>
 
                     <!-- Enhanced Table -->
-                    <div class="overflow-x-auto">
+                    <div class="hidden xl:block overflow-x-auto">
                         <table class="w-full">
                             <thead class="bg-theme-bg/50">
                                 <tr>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Details</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Type</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Inventory Status</th>
                                     <th
-                                        class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Actions</th>
                                 </tr>
                             </thead>
@@ -123,11 +123,11 @@
                                                 </div>
                                                 <div>
                                                     <div
-                                                        class="font-bold text-theme-text-primary group-hover:text-amber transition-colors leading-tight text-lg">
+                                                        class="font-semibold text-theme-text-secondary group-hover:text-amber transition-colors leading-tight text-sm">
                                                         {{ $book->title }}
                                                     </div>
                                                     <div
-                                                        class="text-xs font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
+                                                        class="text-[10px] font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
                                                         by {{ $book->author }}</div>
                                                     @if($book->isbn)
                                                         <div class="text-[10px] font-medium text-theme-text-muted/60 mt-0.5">ISBN:
@@ -139,7 +139,7 @@
                                         </td>
                                         <td class="px-8 py-6">
                                             <span
-                                                class="px-3 py-1 text-[10px] font-bold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
+                                                class="px-3 py-1 text-[10px] font-semibold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
                                                 {{ strtoupper($book->type) }}
                                             </span>
                                         </td>
@@ -151,7 +151,7 @@
                                             @endphp
                                             <div class="flex flex-col gap-1.5">
                                                 <span
-                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-bold rounded-full w-fit tracking-wider
+                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-semibold rounded-full w-fit tracking-wider
                                                                                                                                         {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
                                                     <span
                                                         class="w-1.5 h-1.5 rounded-full bg-current mr-2 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
@@ -159,22 +159,22 @@
                                                 </span>
                                                 @if(!$isVirtual)
                                                     <div
-                                                        class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
+                                                        class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                                         {{ $remainingStock }}/{{ $book->stock ?? 1 }} IN STOCK
                                                     </div>
                                                     <div
-                                                        class="text-[10px] font-bold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
+                                                        class="text-[10px] font-semibold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
                                                         {{ $book->number_of_bookings }}/{{ $book->stock ?? 1 }} BOOKINGS
                                                     </div>
                                                 @else
-                                                    <div class="text-[10px] font-bold text-amber uppercase tracking-widest">
+                                                    <div class="text-[10px] font-semibold text-amber uppercase tracking-widest">
                                                         UNLIMITED DIGITAL</div>
                                                 @endif
                                             </div>
                                         </td>
                                         <td class="px-8 py-6">
                                             <div
-                                                class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                                class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
                                                 @if($book->type === 'Physical')
                                                     <a href="{{ route('admin.books.borrowers', $book) }}"
                                                         class="p-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm"
@@ -230,6 +230,78 @@
                         </table>
                     </div>
                 </div>
+
+                {{-- Show card list on mobile, hide on xl --}}
+                <div class="xl:hidden space-y-3 p-4">
+                    @foreach($books as $book)
+                        <div class="bg-theme-surface border border-theme-border rounded-2xl p-5 space-y-4"
+                             x-show="matchesSearch('{{ addslashes($book->title) }}', '{{ addslashes($book->author) }}', '{{ $book->type }}', {{ ($book->type === 'Virtual' || ($book->remaining_stock ?? $book->stock) > 0) ? 'true' : 'false' }})"
+                             x-transition:enter="transition ease-out duration-200"
+                             x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+                             
+                             {{-- Top Section: Cover + Title/Author + Badge --}}
+                             <div class="flex gap-4">
+                                 <div class="w-16 aspect-[2/3] bg-theme-bg border border-theme-border rounded-xl overflow-hidden shrink-0 shadow-sm">
+                                     <template x-if="{{ $book->cover_image_url ? 'true' : 'false' }}">
+                                         <img src="{{ $book->cover_image_url }}" class="w-full h-full object-cover">
+                                     </template>
+                                     <template x-if="{{ !$book->cover_image_url ? 'true' : 'false' }}">
+                                         <div class="w-full h-full flex items-center justify-center text-theme-text-muted/30">
+                                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                                         </div>
+                                     </template>
+                                 </div>
+                                 <div class="flex-1 min-w-0">
+                                     <div class="flex justify-between items-start gap-2">
+                                         <div class="font-semibold text-theme-text-secondary leading-tight text-sm">{{ $book->title }}</div>
+                                         <span class="px-2 py-0.5 text-[8px] font-semibold rounded-full tracking-wider border shrink-0 {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
+                                             {{ strtoupper($book->type) }}
+                                         </span>
+                                     </div>
+                                     <div class="text-[10px] font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">by {{ $book->author }}</div>
+                                     
+                                     {{-- Stock Status --}}
+                                     <div class="mt-3">
+                                         @php
+                                             $remainingStock = $book->remaining_stock ?? $book->stock;
+                                             $isVirtual = $book->type === 'Virtual';
+                                             $isAvailable = $isVirtual || $remainingStock > 0;
+                                         @endphp
+                                         <div class="flex items-center gap-2">
+                                             <span class="inline-flex items-center px-2 py-0.5 text-[9px] font-semibold rounded-full tracking-wider {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
+                                                 <span class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
+                                                 {{ $isAvailable ? 'AVAILABLE' : 'OUT_OF_STOCK' }}
+                                             </span>
+                                             @if(!$isVirtual)
+                                                 <span class="text-[9px] font-semibold text-theme-text-muted uppercase">{{ $remainingStock }}/{{ $book->stock ?? 1 }}</span>
+                                             @endif
+                                         </div>
+                                     </div>
+                                 </div>
+                             </div>
+
+                             {{-- Actions --}}
+                             <div class="flex gap-2 pt-3 border-t border-theme-border/50">
+                                 @if($book->type === 'Physical')
+                                     <a href="{{ route('admin.books.borrowers', $book) }}"
+                                        class="flex-1 py-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm flex items-center justify-center">
+                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                                     </a>
+                                 @endif
+                                 <button @click="openEdit({{ json_encode($book) }})" class="flex-1 py-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent transition shadow-sm flex items-center justify-center">
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                                 </button>
+                                 <button @click="triggerDelete({{ json_encode($book) }})" class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm flex items-center justify-center">
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                 </button>
+                             </div>
+                        </div>
+                    @endforeach
+                    <div x-show="!Array.from($el.parentElement.children).some(el => el.style.display !== 'none' && el.tagName !== 'DIV')" 
+                         class="empty-state text-center p-8 bg-theme-surface border border-theme-border rounded-2xl" x-cloak>
+                         <p class="text-[0.9375rem] text-theme-text-muted">No matching assets found.</p>
+                    </div>
+                </div>
                 <div class="mt-8">
                     {{ $books->links('vendor.pagination.tailwind-custom') }}
                 </div>
@@ -238,9 +310,9 @@
             <!-- Asset Modal -->
             <template x-teleport="body">
                 <div x-show="bookModal"
-                    class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
-                    x-cloak @click.self="bookModal = false">
-                    <div class="bg-theme-surface rounded-3xl w-full max-w-md shadow-2xl transform transition-all border border-theme-border"
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
+                    @click.self="bookModal = false">
+                    <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
                         x-show="bookModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
 
@@ -461,9 +533,9 @@
             <!-- Smart Catalog Modal � Redesigned -->
             <template x-teleport="body">
                 <div x-show="smartCatalogModal"
-                    class="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
-                    x-cloak @click.self="closeSmartCatalog()">
-                    <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl shadow-2xl border border-theme-border"
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
+                    @click.self="closeSmartCatalog()">
+                    <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl overflow-hidden shadow-2xl border border-theme-border"
                         x-show="smartCatalogModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95 translate-y-4"
                         x-transition:enter-end="opacity-100 scale-100 translate-y-0">
@@ -906,7 +978,7 @@
             <!-- Delete Modal -->
             <template x-teleport="body">
                 <div x-show="deleteModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" x-cloak
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="deleteModal = false">
                     <div
                         class="bg-theme-surface rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-2xl p-10 text-center border border-theme-border">
