@@ -90,7 +90,7 @@ class BookController extends Controller
 
     public function index()
     {
-        $books = Book::withCount([
+        $books = Book::latest()->withCount([
             'bookings as active_bookings_count' => function ($query) {
                 $query->where('status', 'out');
             },
@@ -114,46 +114,34 @@ class BookController extends Controller
 
     public function store(Request $request)
     {
-        try {
-            $data = $request->validate([
-                'title' => ['required', 'string', 'max:255'],
-                'author' => ['required', 'string', 'max:255'],
-                'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
-                'cover_image' => ['nullable', 'string', 'max:2048'],
-                'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'], // 2MB max
-                'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
-                'pdf_file' => ['required_if:type,Virtual', 'file', 'mimes:pdf', 'max:20480'],
-            ]);
+        $data = $request->validate([
+            'title'       => ['required', 'string', 'max:255'],
+            'author'      => ['required', 'string', 'max:255'],
+            'type'        => ['required', 'in:Physical,Virtual'],
+            'isbn'        => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
+            'cover_image' => ['nullable', 'string', 'max:2048'],
+            'cover_file'  => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'stock'       => ['required_if:type,Physical', 'nullable', 'integer', 'min:0'],
+            'pdf_file'    => ['required_if:type,Virtual', 'nullable', 'file', 'mimes:pdf', 'max:20480'],
+        ]);
 
-            // Default values
-            $data['stock'] = $data['stock'] ?? 0;
+        $data['stock'] = $data['stock'] ?? 0;
 
-            if ($request->hasFile('cover_file')) {
-                $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
-            }
-
-            if ($request->hasFile('pdf_file')) {
-                $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
-            }
-
-            Book::create($data);
-
-            if (request()->ajax()) {
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Book created successfully.'
-                ]);
-            }
-
-            return redirect()->route('admin.books')->with('success', 'Book created.');
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            \Log::error('Book Store Validation Failed: ', $e->errors());
-            return redirect()->back()->withErrors($e->errors())->withInput();
-        } catch (\Exception $e) {
-            \Log::error('Book Creation Failed: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Failed to create book: ' . $e->getMessage())->withInput();
+        if ($request->hasFile('cover_file')) {
+            $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
         }
+
+        if ($request->hasFile('pdf_file')) {
+            $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
+        }
+
+        $book = Book::create($data);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Book created successfully.',
+            'book'    => $book,
+        ], 201);
     }
 
     public function edit(Book $book)
@@ -163,65 +151,48 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book)
     {
-        try {
-            $data = $request->validate([
-                'title' => ['required', 'string', 'max:255'],
-                'author' => ['required', 'string', 'max:255'],
-                'type' => ['required', 'in:Physical,Virtual'],
-                'isbn' => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
-                'cover_image' => ['nullable', 'string', 'max:2048'],
-                'cover_file' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
-                'stock' => ['required_if:type,Physical', 'integer', 'min:0'],
-                'pdf_file' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
-            ]);
+        $data = $request->validate([
+            'title'       => ['required', 'string', 'max:255'],
+            'author'      => ['required', 'string', 'max:255'],
+            'type'        => ['required', 'in:Physical,Virtual'],
+            'isbn'        => ['required_if:type,Physical', 'nullable', 'string', 'max:20'],
+            'cover_image' => ['nullable', 'string', 'max:2048'],
+            'cover_file'  => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif', 'max:2048'],
+            'stock'       => ['required_if:type,Physical', 'nullable', 'integer', 'min:0'],
+            'pdf_file'    => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
+        ]);
 
-            if ($request->hasFile('cover_file')) {
-                if ($book->cover_image && !filter_var($book->cover_image, FILTER_VALIDATE_URL)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($book->cover_image);
-                }
-                $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
+        if ($request->hasFile('cover_file')) {
+            if ($book->cover_image && !filter_var($book->cover_image, FILTER_VALIDATE_URL)) {
+                \Storage::disk('public')->delete($book->cover_image);
             }
-
-            if ($request->hasFile('pdf_file')) {
-                if ($book->pdf_path) {
-                    \Illuminate\Support\Facades\Storage::disk('local')->delete($book->pdf_path);
-                }
-                $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
-            }
-
-            if ($data['type'] === 'Virtual') {
-                $data['stock'] = $data['stock'] ?? $book->stock;
-            }
-
-            $book->update($data);
-
-            if (request()->ajax()) {
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Book updated successfully.'
-                ]);
-            }
-
-            return redirect()->route('admin.books')->with('success', 'Book updated.');
-
-        } catch (\Illuminate\Validation\ValidationException $e) {
-            \Log::error('Book Update Validation Failed for ID ' . $book->id . ': ', $e->errors());
-            throw $e;
+            $data['cover_image'] = $request->file('cover_file')->store('books/covers', 'public');
         }
+
+        if ($request->hasFile('pdf_file')) {
+            if ($book->pdf_path) {
+                \Storage::disk('local')->delete($book->pdf_path);
+            }
+            $data['pdf_path'] = $request->file('pdf_file')->store('books/pdfs', 'local');
+        }
+
+        $book->update($data);
+
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Book updated successfully.',
+            'book'    => $book,
+        ]);
     }
 
     public function destroy(Book $book)
     {
         $book->delete();
 
-        if (request()->ajax()) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Book deleted successfully.'
-            ]);
-        }
-
-        return redirect()->route('admin.books')->with('success', 'Book deleted.');
+        return response()->json([
+            'status'  => 'success',
+            'message' => 'Book deleted successfully.',
+        ]);
     }
 
     public function borrowers(Book $book)
