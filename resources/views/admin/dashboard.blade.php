@@ -134,11 +134,11 @@
                         <div class="absolute left-5 top-10 bottom-0 w-px bg-theme-border"></div>
                         @endif
                         <div class="shrink-0 w-10 h-10 rounded-full border-2 border-theme-bg overflow-hidden bg-theme-bg z-10">
-                            <img src="{{ $activity->user->avatar_url }}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" alt="">
+                            <img src="{{ $activity->user?->avatar_url }}" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-300" alt="">
                         </div>
                         <div class="flex-1 pt-0.5">
                             <p class="text-sm text-theme-text-primary font-medium leading-snug">
-                                <span class="font-semibold">{{ $activity->user->name }}</span>
+                                <span class="font-semibold">{{ $activity->user?->name }}</span>
                                 <span class="text-theme-text-muted">{{ $activity->message }}</span>
                             </p>
                             <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider">{{ $activity->created_at->diffForHumans() }}</span>
