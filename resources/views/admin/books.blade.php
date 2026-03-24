@@ -611,7 +611,7 @@
                                     </div>
                                     <p class="text-[10px] text-theme-text-muted/50 font-medium mt-2 ml-1">Point your barcode
                                         gun
-                                        here and scan � it auto-submits.</p>
+                                        here and scan it auto-submits.</p>
                                 </div>
 
                             </div>
@@ -960,7 +960,7 @@
                                                     </div>
                                                     <button @click="resetScan()"
                                                         class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl text-[9px] font-black uppercase tracking-widest hover:text-theme-text-primary hover:border-theme-text-muted/30 transition">
-                                                        G� Scan Another Book
+                                                        Scan Another Book
                                                     </button>
                                                 </div>
                                             </div>
