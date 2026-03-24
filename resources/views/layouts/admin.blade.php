@@ -139,7 +139,7 @@
             if (confirmText) {
                 window.dispatchEvent(new CustomEvent('confirm', {
                     detail: {
-                        title: 'Are you sure?',
+                        title: config.confirmTitle || 'Are you sure?',
                         message: confirmText,
                         type: confirmType,
                         onConfirm: execute
