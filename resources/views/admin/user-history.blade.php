@@ -28,8 +28,8 @@
         <!-- Quick Stats -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
             <div class="bg-theme-surface rounded-3xl p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
-                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mb-3">Total Records</div>
-                <div class="text-4xl font-bold text-theme-text-primary tracking-tight">{{ sprintf('%02d', $bookings->total()) }}</div>
+                <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-2">Completed</div>
+                <div class="text-3xl font-semibold text-theme-text-secondary tracking-tight">{{ sprintf('%02d', $bookings->where('status', 'completed')->count()) }}</div>
             </div>
             
             <div class="bg-theme-surface rounded-3xl p-7 border border-theme-border shadow-sm hover:shadow-md transition-all duration-300">
@@ -57,9 +57,9 @@
                     <thead>
                         <tr class="bg-theme-bg/50 border-b border-theme-border">
                             <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Resource Type</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Resource Name</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Booking Period</th>
-                            <th class="px-8 py-6 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Status</th>
+                            <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Resource Details</th>
+                            <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Activity Timestamp</th>
+                            <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Final Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-theme-border/30">
@@ -71,26 +71,26 @@
                                 </span>
                             </td>
                             <td class="px-8 py-6">
-                                <div class="font-semibold text-theme-text-secondary group-hover:text-amber transition-colors leading-tight">
+                                <div class="font-semibold text-theme-text-secondary text-sm leading-tight group-hover:text-amber transition-colors">
                                     @if($booking->bookable_type === 'App\Models\Book')
                                         {{ $booking->bookable?->title ?? 'N/A' }}
                                     @elseif($booking->bookable_type === 'App\Models\Seat')
-                                        <div class="flex flex-col">
-                                            <span>Seat {{ $booking->bookable?->seat_number ?? '?' }}</span>
-                                            <span class="text-[10px] text-theme-text-muted uppercase font-semibold tracking-wide mt-0.5">Table {{ $booking->bookable?->table?->table_number ?? '?' }}</span>
-                                        </div>
+                                        Seat {{ $booking->bookable?->seat_number ?? '?' }}
                                     @else
                                         Full Table {{ $booking->bookable?->table_number ?? '?' }}
                                     @endif
                                 </div>
+                                @if($booking->bookable_type === 'App\Models\Seat')
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider mt-1">Table {{ $booking->bookable?->table?->table_number ?? '?' }}</div>
+                                @endif
                             </td>
                             <td class="px-8 py-6">
-                                <div class="flex flex-col gap-0.5">
-                                    <span class="text-xs font-semibold text-theme-text-secondary leading-tight">{{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}</span>
-                                    <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}</span>
+                                <div class="text-xs font-semibold text-theme-text-secondary">
+                                    {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, Y') }}
                                 </div>
+                                <div class="text-[10px] font-medium text-theme-text-muted uppercase tracking-widest mt-0.5">{{ \Carbon\Carbon::parse($booking->start_time)->format('H:i') }} - {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}</div>
                             </td>
-                            <td class="px-8 py-6 border-l border-theme-border/10">
+                            <td class="px-8 py-6">
                                 @php
                                     $statusClasses = match($booking->status) {
                                         'approved', 'completed' => 'bg-green-500/10 text-green-600 border-green-200',
@@ -98,7 +98,7 @@
                                         default => 'bg-amber-500/10 text-amber-600 border-amber-200',
                                     };
                                 @endphp
-                                <span class="px-3 py-1 text-[10px] font-semibold uppercase rounded-full border {{ $statusClasses }} tracking-widest inline-flex items-center gap-1.5">
+                                <span class="px-2 py-1 text-[10px] font-semibold uppercase rounded-lg border {{ $statusClasses }} tracking-widest inline-flex items-center gap-1.5 shadow-sm">
                                     <span class="w-1 h-1 rounded-full bg-current"></span>
                                     {{ $booking->status }}
                                 </span>
@@ -111,7 +111,7 @@
                                     <div class="w-16 h-16 bg-theme-accent-subtle rounded-2xl flex items-center justify-center text-theme-text-muted mb-4">
                                         <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                     </div>
-                                    <h3 class="font-display text-xl font-bold text-theme-text-primary italic">No history found</h3>
+                                    <h3 class="text-xl font-bold text-theme-text-secondary italic">No history found</h3>
                                     <p class="text-xs font-bold text-theme-text-muted uppercase tracking-widest mt-2">This member hasn't interacted with the platform yet.</p>
                                 </div>
                             </td>

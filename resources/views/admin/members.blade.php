@@ -22,11 +22,10 @@
 
             @if(auth()->user()->isSuperAdmin())
             <!-- Super Admins (Only visible to Super Admins) -->
-            <div class="mb-14">
-                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
-                    <span class="w-2 h-6 bg-amber mr-3 rounded-full shadow-sm"></span>
-                    Super Administrators
-                </h2>
+            <div class="mb-10">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight">Platform Members</h2>
+                <p class="text-sm text-theme-text-muted">Registry of library members and administrative staff</p>
+            </div>
                 <div class="mb-5">
                     {{ $superAdmins->appends(['members_page' => $members->currentPage(), 'admins_page' => $admins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
                 </div>
@@ -35,9 +34,9 @@
                         <table class="w-full text-sm">
                             <thead class="bg-theme-bg/50 border-b border-theme-border">
                                 <tr>
-                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Name</th>
-                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Email Address</th>
-                                    <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
+                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-widest text-[10px]">Name</th>
+                                    <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-widest text-[10px]">Email Address</th>
+                                    <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-widest text-[10px]">Actions</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-theme-border whitespace-nowrap">
@@ -62,10 +61,10 @@
             @endif
 
             <!-- Administrators -->
-            <div class="mb-14">
-                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
-                    <span class="w-2 h-6 bg-crimson mr-3 rounded-full shadow-sm"></span>
-                    Administrator Team
+            <div class="mb-10 pt-8">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-6 flex items-center">
+                    <span class="w-2 h-6 bg-theme-text-muted/40 mr-3 rounded-full shadow-sm"></span>
+                    Administrators
                 </h2>
                 <div class="mb-5">
                     {{ $admins->appends(['members_page' => $members->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
@@ -75,22 +74,26 @@
                         <table class="w-full text-sm">
                         <thead class="bg-theme-bg/50 border-b border-theme-border">
                             <tr>
-                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Administrator</th>
-                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Permissions</th>
-                                <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
+                                <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Name & Contact</th>
+                                <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">User ID</th>
+                                <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Current Permissions</th>
+                                <th class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Manage</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-theme-border">
                             @foreach($admins as $admin)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $admin->name }}</div>
-                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $admin->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight group-hover:text-amber transition-colors">{{ $admin->name }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider">{{ $admin->email }}</div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider">UID: {{ $admin->id }}</span>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex flex-wrap gap-2">
                                         @foreach($admin->permissions ?? [] as $perm)
-                                        <span class="px-3 py-1 bg-green-500/10 text-green-600 text-[10px] font-semibold rounded-full uppercase border border-green-200 tracking-wide">
+                                        <span class="px-3 py-1 bg-theme-accent-subtle/50 text-theme-text-secondary text-[10px] font-semibold uppercase rounded-lg tracking-widest">
                                             {{ str_replace('can_', '', $perm) }}
                                         </span>
                                         @endforeach
@@ -109,6 +112,7 @@
                                               x-data="{ removed: false }" x-show="!removed"
                                               @submit.prevent="window.submitAjax({ 
                                                   url: $el.action,
+                                                  confirmTitle: 'Revoke Admin Access?',
                                                   confirmText: 'Are you sure you want to strip this user of all administrative privileges?', 
                                                   confirmType: 'danger',
                                                   onSuccess: () => window.location.reload()
@@ -133,10 +137,10 @@
             </div>
 
             <!-- Members Section -->
-            <div class="mb-14">
-                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-6 flex items-center">
-                    <span class="w-2 h-6 bg-charcoal mr-3 rounded-full shadow-sm"></span>
-                    Active Members
+            <div class="mb-10 pt-8">
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-6 flex items-center">
+                    <span class="w-2 h-6 bg-theme-text-muted/40 mr-3 rounded-full shadow-sm"></span>
+                    Library Members
                 </h2>
                 <div class="mb-5">
                     {{ $members->appends(['admins_page' => $admins->currentPage(), 'super_admins_page' => $superAdmins->currentPage()])->links('vendor.pagination.tailwind-custom') }}
@@ -146,16 +150,20 @@
                         <table class="w-full text-sm">
                         <thead class="bg-theme-bg/50 border-b border-theme-border">
                             <tr>
-                                <th class="px-8 py-5 text-left font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Member</th>
-                                <th class="px-8 py-5 text-right font-semibold text-theme-text-muted uppercase tracking-wide text-xs">Actions</th>
+                                <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Name & Contact</th>
+                                <th class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">User ID</th>
+                                <th class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">Manage</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-theme-border">
                             @foreach($members as $member)
                             <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                 <td class="px-8 py-6">
-                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight">{{ $member->name }}</div>
-                                    <div class="text-[10px] text-theme-text-muted font-semibold uppercase mt-1 tracking-wider">{{ $member->email }}</div>
+                                    <div class="font-semibold text-theme-text-secondary text-sm leading-tight group-hover:text-amber transition-colors">{{ $member->name }}</div>
+                                    <div class="text-[10px] font-semibold text-theme-text-muted uppercase mt-1 tracking-wider">{{ $member->email }}</div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-wider">UID: {{ $member->id }}</span>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex justify-end gap-3 transition-all duration-300">
@@ -163,6 +171,7 @@
                                          <form action="{{ route('admin.members.promote', $member) }}" method="POST"
                                               @submit.prevent="window.submitAjax({ 
                                                   url: $el.action,
+                                                  confirmTitle: 'Promote to Admin?',
                                                   confirmText: 'Grant this member full administrative access to the platform tools?', 
                                                   onSuccess: () => window.location.reload()
                                               })">
@@ -176,6 +185,7 @@
                                               @submit.prevent="window.submitAjax({ 
                                                   url: $el.action,
                                                   method: 'DELETE',
+                                                  confirmTitle: 'Permanently Delete Member?',
                                                   confirmText: 'Warning: This action will permanently remove this member account and all associated history. Proceed with caution?', 
                                                   confirmType: 'danger',
                                                   onSuccess: () => { removed = true; }
@@ -208,8 +218,7 @@
             <!-- System Settings (Super Admin Only) -->
             @if(auth()->user()->isSuperAdmin())
             <div class="mt-20 pt-16 border-t border-theme-border">
-                <h2 class="font-sans text-3xl font-semibold text-theme-text-primary mb-10 flex items-center tracking-tight">
-                    <svg class="w-8 h-8 mr-4 text-theme-accent-text" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-primary mb-10 tracking-tight">
                     Platform Control Center
                 </h2>
 
@@ -219,16 +228,17 @@
                     <form action="{{ route('admin.settings.save') }}" method="POST" class="relative z-10"
                           @submit.prevent="window.submitAjax({
                               url: $el.action,
+                              confirmTitle: 'Update Platform Settings?',
+                              confirmText: 'This will update the financial and notification rules for the whole platform. Continue?',
                               data: new FormData($el),
                               onSuccess: () => {}
                           })">
                         @csrf
                         <div>
                             <!-- Financial Settings -->
-                            <div class="mb-12">
-                                <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wide mb-8 border-b border-theme-border pb-4">Financial & Fine Regulations</h3>
+                                <h3 class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-8 border-b border-theme-border pb-4">Financial & Fine Regulations</h3>
                                 <div class="max-w-md">
-                                    <label class="block text-sm font-bold text-theme-text-primary mb-3">Default Fine Amount (NPR per day late)</label>
+                                    <label class="block text-sm font-semibold text-theme-text-secondary mb-3">Default Fine Amount (NPR per day late)</label>
                                     <div class="relative group/input">
                                         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                             <span class="text-theme-text-muted font-bold text-sm">NPR</span>
@@ -241,7 +251,7 @@
                                 </div>
                             </div>
 
-                            <h3 class="text-xs font-semibold text-theme-text-muted uppercase tracking-wide mb-8 border-b border-theme-border pb-4">Admin Dashboard Notification Rules</h3>
+                            <h3 class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-8 border-b border-theme-border pb-4">Admin Dashboard Notification Rules</h3>
                             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                                 @php
                                     $visibility = \App\Models\PlatformSetting::get('admin_notification_visibility', ['booking_request', 'booking_approval', 'booking_rejection']);
