@@ -28,6 +28,7 @@
             'borrowed_count' => $book->borrowed_count ?? 0,
             'is_pending' => (bool) $isPending,
             'is_approved' => (bool) $isActive,
+            'is_deleted' => (bool) $bookDeleted,
             'cover_image' => $book->cover_image_url,
             'pdf_url' => $book->pdf_path ? route('user.library.pdf', $book->id) : null,
         ];
@@ -105,17 +106,34 @@
                     <h3 class="text-lg font-bold text-theme-text-primary uppercase tracking-widest mb-4">Description</h3>
                     <p class="text-theme-text-secondary leading-relaxed mb-10 max-w-3xl opacity-90" x-text="book.description"></p>
 
+                    {{-- Deleted Book Warning Banner --}}
+                    <template x-if="book.is_deleted">
+                        <div class="mb-6 flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-xl">
+                            <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            <div>
+                                <p class="text-sm font-bold text-red-700">Removed from Catalog</p>
+                                <p class="text-xs text-red-500 mt-0.5">This book has been removed by the administrator. Existing borrowings remain valid, but new requests are no longer available.</p>
+                            </div>
+                        </div>
+                    </template>
+
                     {{-- Actions Section --}}
                     <div class="mt-auto flex flex-col sm:flex-row gap-4 max-w-xl">
                         <template x-if="book.type === 'digital'">
                             <div class="flex-1 w-full flex">
-                                <template x-if="book.is_approved">
+                                <template x-if="book.is_deleted">
+                                    <button disabled class="w-full flex items-center justify-center gap-2 px-6 py-4 bg-gray-100 text-gray-400 border border-gray-200 rounded-xl font-bold uppercase tracking-wider cursor-not-allowed">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
+                                        Unavailable
+                                    </button>
+                                </template>
+                                <template x-if="!book.is_deleted && book.is_approved">
                                     <a href="{{ route('user.library.read', $book->id) }}" class="flex-1 flex items-center justify-center gap-3 px-6 py-4 bg-accent-gradient text-white rounded-xl font-black uppercase tracking-wider shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all active:scale-95 text-sm lg:text-base">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                                         Read Book
                                     </a>
                                 </template>
-                                <template x-if="!book.is_approved && !book.is_pending">
+                                <template x-if="!book.is_deleted && !book.is_approved && !book.is_pending">
                                     <button @click="openBorrow()" class="w-full flex items-center justify-center gap-3 px-6 py-4 bg-crimson hover:bg-crimson/90 text-white rounded-xl font-black uppercase tracking-wider transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 text-sm lg:text-base">
                                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                                         Request Borrow
@@ -132,7 +150,7 @@
 
                         <template x-if="book.type === 'physical'">
                             <div class="flex-1 w-full flex">
-                            <template x-if="book.status === 'available' && !book.is_pending && !book.is_approved">
+                            <template x-if="book.status === 'available' && !book.is_pending && !book.is_approved && !book.is_deleted">
                                 <button @click="openBorrow()" class="w-full flex items-center justify-center gap-3 px-6 py-4 bg-crimson hover:bg-crimson/90 text-white rounded-xl font-black uppercase tracking-wider transition-all hover:-translate-y-1 hover:shadow-lg active:scale-95 text-sm lg:text-base">
                                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
                                     Request Borrow

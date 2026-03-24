@@ -51,6 +51,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/books/fetch/{isbn}', [AdminBookController::class, 'fetchFromOpenLibrary'])->name('books.fetch');
     Route::put('/books/{book}', [AdminBookController::class, 'update'])->name('books.update');
     Route::delete('/books/{book}', [AdminBookController::class, 'destroy'])->name('books.destroy');
+    Route::post('/books/{book}/restore', [AdminBookController::class, 'restore'])->name('books.restore');
 
     // Member Management (requires super_admin or permission)
     Route::get('/members', [MemberController::class, 'index'])->name('members');

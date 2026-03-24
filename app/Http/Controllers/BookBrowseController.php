@@ -8,7 +8,7 @@ class BookBrowseController extends Controller
 {
     public function index()
     {
-        $books = Book::with('bookings')->orderBy('title')->get();
+        $books = Book::active()->with('bookings')->orderBy('title')->get();
 
 
 
@@ -67,6 +67,7 @@ class BookBrowseController extends Controller
     public function show($id)
     {
         $book = Book::with('bookings')->findOrFail($id);
+        $bookDeleted = (bool) $book->is_deleted;
 
         // Match Admin Inventory Logic
         $activeBookingsCount = $book->bookings->where('status', 'out')->count();
@@ -106,7 +107,7 @@ class BookBrowseController extends Controller
             })
             ->get();
 
-        return view('user.book-details', compact('book', 'userBookings'));
+        return view('user.book-details', compact('book', 'userBookings', 'bookDeleted'));
     }
 }
 

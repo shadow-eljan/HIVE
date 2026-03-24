@@ -101,7 +101,12 @@
                                             </div>
                                             <div>
                                                 <div class="text-base font-semibold text-theme-text-secondary leading-tight mb-0.5 group-hover:text-amber-dark transition-colors">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
-                                                <div class="text-xs text-theme-text-muted font-medium italic opacity-80">by {{ $booking->bookable?->author ?? 'Unknown Author' }}</div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs text-theme-text-muted font-medium italic opacity-80">by {{ $booking->bookable?->author ?? 'Unknown Author' }}</span>
+                                                    @if($booking->bookable?->is_deleted)
+                                                        <span class="px-2 py-0.5 bg-red-50 text-red-600 border border-red-100 rounded text-[9px] font-bold uppercase tracking-wider">Removed from Catalog</span>
+                                                    @endif
+                                                </div>
                                             </div>
                                         </div>
                                     </td>
@@ -138,26 +143,32 @@
                                                     Read
                                                 </a>
                                             @else
-                                                @php
-                                                    $diffInDays = now()->diffInDays($booking->end_time, false);
-                                                    $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
-                                                @endphp
+                                                @if($booking->bookable?->is_deleted)
+                                                    <button disabled class="px-4 py-2 bg-gray-100 border border-gray-200 text-gray-400 rounded-lg text-xs font-bold uppercase tracking-wide cursor-not-allowed opacity-70" title="Cannot extend a deleted book">
+                                                        Unavailable
+                                                    </button>
+                                                @else
+                                                    @php
+                                                        $diffInDays = now()->diffInDays($booking->end_time, false);
+                                                        $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
+                                                    @endphp
 
-                                                @if($booking->extension_requested)
-                                                    <span class="px-4 py-2 bg-theme-bg border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide opacity-75">
-                                                        Pending
-                                                    </span>
-                                                @elseif($canExtend)
-                                                    <form action="{{ route('user.books.extend', $booking) }}" method="POST">
-                                                        @csrf
-                                                        <button type="submit" class="px-4 py-2 bg-amber text-charcoal rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-amber-dark transition-all shadow-sm hover:shadow-md active:scale-95">
+                                                    @if($booking->extension_requested)
+                                                        <span class="px-4 py-2 bg-theme-bg border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide opacity-75">
+                                                            Pending
+                                                        </span>
+                                                    @elseif($canExtend)
+                                                        <form action="{{ route('user.books.extend', $booking) }}" method="POST">
+                                                            @csrf
+                                                            <button type="submit" class="px-4 py-2 bg-amber text-charcoal rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-amber-dark transition-all shadow-sm hover:shadow-md active:scale-95">
+                                                                Extend
+                                                            </button>
+                                                        </form>
+                                                    @else
+                                                        <button disabled class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide cursor-not-allowed opacity-40 transition-opacity" title="Available 2 days before due date">
                                                             Extend
                                                         </button>
-                                                    </form>
-                                                @else
-                                                    <button disabled class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide cursor-not-allowed opacity-40 transition-opacity" title="Available 2 days before due date">
-                                                        Extend
-                                                    </button>
+                                                    @endif
                                                 @endif
                                             @endif
                                         </div>

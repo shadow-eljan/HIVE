@@ -90,21 +90,31 @@ class BookController extends Controller
 
     public function index()
     {
-        $books = Book::withCount([
+        $showDeleted = request()->boolean('show_deleted', false);
+
+        $query = Book::withCount([
             'bookings as active_bookings_count' => function ($query) {
                 $query->where('status', 'out');
             },
             'bookings as total_bookings_count' => function ($query) {
                 $query->whereIn('status', ['pending', 'approved', 'handover_pending', 'out']);
             }
-        ])->paginate(10);
+        ]);
+
+        if (!$showDeleted) {
+            $query->active();
+        } else {
+            $query->where('is_deleted', true);
+        }
+
+        $books = $query->paginate(10)->appends(request()->query());
 
         foreach ($books as $book) {
             $book->remaining_stock = max(0, $book->stock - $book->active_bookings_count);
             $book->number_of_bookings = $book->total_bookings_count;
         }
 
-        return view('admin.books', compact('books'));
+        return view('admin.books', compact('books', 'showDeleted'));
     }
 
     public function create()
@@ -249,16 +259,33 @@ class BookController extends Controller
 
     public function destroy(Book $book)
     {
-        $book->delete();
+        // Soft delete: mark as deleted but keep data intact
+        $book->is_deleted = true;
+        $book->save();
 
         if (request()->ajax()) {
             return response()->json([
                 'status' => 'success',
-                'message' => 'Book deleted successfully.'
+                'message' => 'Book removed from catalog successfully.'
             ]);
         }
 
-        return redirect()->route('admin.books')->with('success', 'Book deleted.');
+        return redirect()->route('admin.books')->with('success', 'Book removed from catalog.');
+    }
+
+    public function restore(Book $book)
+    {
+        $book->is_deleted = false;
+        $book->save();
+
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Book restored to catalog.'
+            ]);
+        }
+
+        return redirect()->route('admin.books')->with('success', 'Book restored to catalog.');
     }
 
     public function borrowers(Book $book)

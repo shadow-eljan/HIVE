@@ -17,7 +17,16 @@ class Book extends Model
         'pdf_path',
         'cover_image',
         'stock',
+        'is_deleted',
     ];
+
+    /**
+     * Scope to return only non-deleted (active) books.
+     */
+    public function scopeActive($query)
+    {
+        return $query->where('is_deleted', false);
+    }
 
     public function getCoverImageUrlAttribute()
     {
