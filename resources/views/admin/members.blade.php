@@ -44,7 +44,7 @@
                                 @foreach($superAdmins as $sa)
                                 <tr class="hover:bg-[rgba(255,249,230,0.3)] transition-all group">
                                     <td class="px-8 py-6 font-semibold text-theme-text-secondary text-sm leading-tight">{{ $sa->name }}</td>
-                                    <td class="px-8 py-6 text-theme-text-muted text-[10px] font-semibold uppercase tracking-wider">{{ $sa->email }}</td>
+                                    <td class="px-8 py-6 text-theme-text-muted text-[10px] font-semibold tracking-wider">{{ $sa->email }}</td>
                                     <td class="px-8 py-6 text-right">
                                         <div class="flex justify-end gap-3 transition-all duration-300">
                                             <a href="{{ route('admin.members.history', $sa) }}" class="p-3 bg-theme-bg border border-theme-border rounded-xl text-theme-text-muted hover:bg-amber hover:text-white transition shadow-sm" title="View History">
