@@ -1,48 +1,48 @@
 /**
  * Admin Table Management
- * Handles workspace/hub management including CRUD operations
+ * Handles workspace/table management including CRUD operations
  */
 
 export function createTableManager(tables, selectedTableId = null) {
     return {
         selectedTable: selectedTableId,
         tables: tables,
-        hubModal: false,
-        deleteHubModal: false,
+        tableModal: false,
+        deleteTableModal: false,
         editMode: false,
-        hubData: { id: null, table_number: '' },
+        tableData: { id: null, table_number: '' },
 
         get currentTable() {
             return this.tables.find(t => t.id === this.selectedTable) || this.tables[0];
         },
 
-        openHubCreate() {
+        openTableCreate() {
             this.editMode = false;
-            this.hubData = { id: null, table_number: '' };
-            this.hubModal = true;
+            this.tableData = { id: null, table_number: '' };
+            this.tableModal = true;
         },
 
-        openHubEdit() {
+        openTableEdit() {
             if (!this.currentTable) return;
             this.editMode = true;
-            this.hubData = {
+            this.tableData = {
                 id: this.currentTable.id,
                 table_number: this.currentTable.table_number
             };
-            this.hubModal = true;
+            this.tableModal = true;
         },
 
-        triggerHubDelete() {
+        triggerTableDelete() {
             if (!this.currentTable) return;
-            this.hubData = {
+            this.tableData = {
                 id: this.currentTable.id,
                 table_number: this.currentTable.table_number
             };
-            this.deleteHubModal = true;
+            this.deleteTableModal = true;
         },
 
-        scrollToActiveHub() {
-            const activeBtn = document.getElementById('hub-btn-' + this.selectedTable);
+        scrollToActiveTable() {
+            const activeBtn = document.getElementById('table-btn-' + this.selectedTable);
             if (activeBtn) {
                 activeBtn.scrollIntoView({
                     behavior: 'smooth',

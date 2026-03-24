@@ -167,7 +167,7 @@
                                 x-text="currentTable ? currentTable.seats.length + ' Seats' : ''"></div>
                     </div>
 
-                    <!-- Hub CRUD Actions -->
+                    <!-- Table CRUD Actions -->
                     <div class="grid grid-cols-2 gap-3 mb-4 font-sans">
                         <button @click="openTableEdit()" class="py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-amber hover:text-amber-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all active:scale-95 flex items-center justify-center gap-2">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>

@@ -221,7 +221,7 @@
                                     </td>
                                     <td class="px-8 py-6 text-right">
                                         <div
-                                            class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                            class="flex justify-end gap-3 transition-all duration-300">
                                             @if($booking->status === 'pending')
                                                 <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')" title="Approve Request"
                                                     class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">

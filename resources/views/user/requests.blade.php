@@ -196,7 +196,7 @@
                                                     if ($booking->bookable_type === 'App\Models\Seat') {
                                                         $name = 'Table ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
                                                     } elseif ($booking->bookable_type === 'App\Models\CoworkingTable') {
-                                                        $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
+                                                        $name = 'Full Table ' . ($booking->bookable->table_number ?? '?');
                                                     }
                                                 @endphp
                                                 <tr data-booking-id="{{ $booking->id }}" class="hover:bg-theme-accent-subtle/20 transition-colors group">
@@ -255,7 +255,7 @@
                                     if ($booking->bookable_type === 'App\Models\Seat') {
                                         $name = 'Table ' . ($booking->bookable->table->table_number ?? '?') . ' / Seat ' . ($booking->bookable->seat_number ?? '?');
                                     } elseif ($booking->bookable_type === 'App\Models\CoworkingTable') {
-                                        $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
+                                        $name = 'Full Table ' . ($booking->bookable->table_number ?? '?');
                                     }
                                     $statusClasses = match($booking->status) {
                                         'pending' => 'bg-amber/10 text-amber border border-amber/20',
@@ -466,7 +466,7 @@
                                         if ($request->bookable_type === 'App\Models\Seat') {
                                            $itemName = 'Table ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
                                         } elseif ($request->bookable_type === 'App\Models\CoworkingTable') {
-                                            $itemName = 'Full Cluster ' . ($request->bookable->table_number ?? '?');
+                                            $itemName = 'Full Table ' . ($request->bookable->table_number ?? '?');
                                         } elseif ($request->bookable_type === 'App\Models\Book') {
                                             $itemName = $request->bookable->title ?? 'Book';
                                         }
@@ -530,7 +530,7 @@
                         if ($request->bookable_type === 'App\Models\Seat') {
                            $itemName = 'Table ' . ($request->bookable->table->table_number ?? '?') . ' / Seat ' . ($request->bookable->seat_number ?? '?');
                         } elseif ($request->bookable_type === 'App\Models\CoworkingTable') {
-                            $itemName = 'Full Cluster ' . ($request->bookable->table_number ?? '?');
+                            $itemName = 'Full Table ' . ($request->bookable->table_number ?? '?');
                         } elseif ($request->bookable_type === 'App\Models\Book') {
                             $itemName = $request->bookable->title ?? 'Book';
                         }

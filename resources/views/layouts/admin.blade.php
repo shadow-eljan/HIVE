@@ -91,35 +91,40 @@
 
             const execute = () => {
                 let body = data;
+                let headers = {
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                };
+
                 if (data && !(data instanceof FormData)) {
-                    body = new FormData();
-                    for (const key in data) body.append(key, data[key]);
+                    body = JSON.stringify(data);
+                    headers['Content-Type'] = 'application/json';
                 }
 
                 fetch(url, {
                     method: method,
-                    headers: {
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                        'Accept': 'application/json',
-                        'X-Requested-With': 'XMLHttpRequest'
-                    },
+                    headers: headers,
                     body: body
                 })
                     .then(async response => {
-                        const result = await response.json();
+                        const isJson = response.headers.get('content-type')?.includes('application/json');
+                        const data = isJson ? await response.json() : null;
+
                         if (!response.ok) {
-                            // Handle validation errors or server errors
-                            let message = result.message || 'Something went wrong';
-                            if (result.errors) {
-                                message = Object.values(result.errors).flat().join(' ');
+                            let message = (data && data.message) || `Server Error (${response.status})`;
+                            if (data && data.errors) {
+                                message = Object.values(data.errors).flat().join(' ');
+                            } else if (!isJson) {
+                                message = 'A server error occurred. Please ensure your file size is not too large.';
                             }
                             throw new Error(message);
                         }
-                        return result;
+                        return data;
                     })
                     .then(result => {
                         window.dispatchEvent(new CustomEvent('notify', {
-                            detail: { message: result.message || 'Success!', type: 'success' }
+                            detail: { message: (result && result.message) || 'Success!', type: 'success' }
                         }));
                         if (onSuccess) onSuccess(result);
                     })
