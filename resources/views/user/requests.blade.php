@@ -199,7 +199,7 @@
                                                         $name = 'Full Cluster ' . ($booking->bookable->table_number ?? '?');
                                                     }
                                                 @endphp
-                                                <tr class="hover:bg-theme-accent-subtle/20 transition-colors group">
+                                                <tr data-booking-id="{{ $booking->id }}" class="hover:bg-theme-accent-subtle/20 transition-colors group">
                                                     <td class="px-8 py-6">
                                                         <div class="flex items-center gap-4">
                                                             <div class="w-11 h-16 bg-theme-bg/50 rounded-xl flex items-center justify-center text-theme-accent-text border border-theme-border group-hover:bg-theme-surface group-hover:shadow-sm transition-all">
@@ -263,7 +263,7 @@
                                         default => 'bg-theme-bg text-theme-text-muted border-theme-border'
                                     };
                                 @endphp
-                                <div class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
+                                <div data-booking-id="{{ $booking->id }}" class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
                                     <div class="flex items-start justify-between gap-3">
                                         <div>
                                             <div class="font-semibold text-theme-text-secondary text-sm">{{ $name }}</div>
@@ -577,13 +577,42 @@
 
                     <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">Are you sure you want to cancel this request? This action cannot be undone.</p>
                     
-                    <div class="flex gap-3">
+                    <div x-data="{ cancelling: false }" class="flex gap-3">
                         <button @click="showCancelModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Go Back</button>
-                        <form :action="cancelUrl" method="POST" class="flex-1">
-                            @csrf
-                            <input type="hidden" name="booking_id" :value="selectedRequestId">
-                            <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">Yes, Cancel</button>
-                        </form>
+                        <button @click="
+                            cancelling = true;
+                            fetch(cancelUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json',
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({ booking_id: selectedRequestId })
+                            })
+                            .then(r => r.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    showCancelModal = false;
+                                    document.querySelectorAll('[data-booking-id]').forEach(el => {
+                                        if (el.dataset.bookingId == selectedRequestId) {
+                                            el.style.transition = 'opacity 0.3s, transform 0.3s';
+                                            el.style.opacity = '0';
+                                            el.style.transform = 'scale(0.95)';
+                                            setTimeout(() => el.remove(), 300);
+                                        }
+                                    });
+                                }
+                                cancelling = false;
+                            })
+                            .catch(() => { cancelling = false; })
+                        "
+                        :disabled="cancelling"
+                        class="flex-1 py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none disabled:opacity-60">
+                            <span x-show="!cancelling">Yes, Cancel</span>
+                            <span x-show="cancelling">Cancelling...</span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -607,13 +636,43 @@
                     <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
 
                     <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">This will extend your due date by 3 days. Note that extensions are subject to availability and policy limits.</p>
-                    
-                    <div class="flex gap-3">
+
+                    <div id="extendFeedback" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-semibold"></div>
+
+                    <div x-data="{ extending: false }" class="flex gap-3">
                         <button @click="showExtendModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Cancel</button>
-                        <form :action="extendUrl" method="POST" class="flex-1">
-                            @csrf
-                            <button type="submit" class="w-full py-3 bg-accent-gradient text-white rounded-xl font-medium text-[0.88rem] hover:bg-theme-accent-hover transition-colors border-none">Confirm Extension</button>
-                        </form>
+                        <button @click="
+                            extending = true;
+                            document.getElementById('extendFeedback').classList.add('hidden');
+                            fetch(extendUrl, {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+                                    'X-Requested-With': 'XMLHttpRequest',
+                                    'Accept': 'application/json',
+                                },
+                            })
+                            .then(r => r.json())
+                            .then(data => {
+                                const fb = document.getElementById('extendFeedback');
+                                fb.classList.remove('hidden', 'bg-green-50', 'text-green-700', 'bg-red-50', 'text-crimson');
+                                if (data.status === 'success') {
+                                    fb.classList.add('bg-green-50', 'text-green-700');
+                                    fb.textContent = data.message;
+                                    setTimeout(() => { showExtendModal = false; window.location.reload(); }, 1500);
+                                } else {
+                                    fb.classList.add('bg-red-50', 'text-crimson');
+                                    fb.textContent = data.message || 'Something went wrong.';
+                                }
+                                extending = false;
+                            })
+                            .catch(() => { extending = false; })
+                        "
+                        :disabled="extending"
+                        class="flex-1 py-3 bg-accent-gradient text-white rounded-xl font-medium text-[0.88rem] transition-colors border-none disabled:opacity-60">
+                            <span x-show="!extending">Confirm Extension</span>
+                            <span x-show="extending">Requesting...</span>
+                        </button>
                     </div>
                 </div>
             </div>
