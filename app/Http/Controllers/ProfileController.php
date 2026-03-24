@@ -73,6 +73,7 @@ class ProfileController extends Controller
         $user->update([
             'email_notifications' => $request->boolean('email_notifications'),
             'email_bk_reminders' => $request->boolean('email_bk_reminders'),
+            'notify_on_booking_request' => $request->boolean('notify_on_booking_request'),
         ]);
 
         if ($request->ajax() || $request->wantsJson()) {

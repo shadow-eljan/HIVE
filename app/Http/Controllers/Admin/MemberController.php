@@ -212,6 +212,10 @@ class MemberController extends Controller
             'new_permissions' => $permissions
         ]);
 
+        if (request()->ajax()) {
+            return response()->json(['status' => 'success', 'message' => 'Permissions updated successfully.']);
+        }
+
         return redirect()->route('admin.members')->with('success', 'Permissions updated successfully.');
     }
 

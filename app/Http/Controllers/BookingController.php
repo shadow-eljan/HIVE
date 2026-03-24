@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Notifications\NewBookingRequest;
 use App\Notifications\BookingCancelled;
 use App\Notifications\ExtensionRequested;
+use App\Mail\AdminBookingRequestMail;
+use Illuminate\Support\Facades\Mail;
 
 
 class BookingController extends Controller
@@ -121,6 +123,11 @@ class BookingController extends Controller
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
 
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
+
             $msg = 'Seat booking request sent to admin!';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
@@ -226,6 +233,11 @@ class BookingController extends Controller
 
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
+
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
 
             $msg = 'Full table reservation request sent!';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
@@ -334,6 +346,11 @@ class BookingController extends Controller
 
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
+
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
 
             $msg = 'Book borrowing request sent to admin.';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
