@@ -249,17 +249,30 @@
                 <div class="text-[0.9rem] text-theme-text-muted font-medium">
                     Showing <strong class="text-theme-text-primary font-semibold">{{ $tables->count() }} tables</strong> for <span class="text-theme-text-primary font-semibold">{{ \Carbon\Carbon::parse($date)->format('M d') }}, {{ $startTime }}</span>
                 </div>
-                <div class="flex gap-2.5" x-cloak>
-                    <button @click="view = 'card'" 
-                            :class="view === 'card' ? 'bg-accent-gradient text-white border-amber shadow-btn-primary ring-4 ring-amber/10' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:bg-theme-surface hover:-translate-y-1 hover:shadow-md'"
-                            class="px-6 py-2.5 rounded-full text-[0.88rem] font-medium border-[1.5px] transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <div class="relative flex items-center bg-theme-surface border border-theme-border rounded-[12px] p-[8px] w-80" x-cloak>
+                    <!-- Sliding Pill -->
+                    <div class="absolute top-[8px] bottom-[8px] left-[8px] bg-white border border-theme-border shadow-sm rounded-[12px] transition-all duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]"
+                         :style="view === 'card' ? 'width: calc(50% - 8px); transform: translateX(0)' : 'width: calc(50% - 8px); transform: translateX(100%)'"></div>
+
+                    <button @click="view = 'card'"
+                            class="relative z-10 flex-1 px-4 py-1 rounded-md text-[0.82rem] font-medium transition-colors duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            :class="view === 'card' ? 'text-theme-text-primary' : 'text-theme-text-muted hover:text-theme-text-primary'">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                            <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
+                        </svg>
                         Cards
                     </button>
-                    <button @click="view = 'room'" 
-                            :class="view === 'room' ? 'bg-accent-gradient text-white border-amber shadow-btn-primary ring-4 ring-amber/10' : 'bg-theme-surface text-theme-text-muted border-theme-border hover:border-amber hover:bg-theme-surface hover:-translate-y-1 hover:shadow-md'"
-                            class="px-6 py-2.5 rounded-full text-[0.88rem] font-medium border-[1.5px] transition-all duration-300 ease-in-out active:scale-95 inline-flex items-center gap-2">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 16 16"><rect width="3" height="3" x="0" y="0" rx=".5"/><rect width="3" height="3" x="0" y="6.5" rx=".5"/><rect width="3" height="3" x="0" y="13" rx=".5"/><rect width="3" height="3" x="6.5" y="0" rx=".5"/><rect width="3" height="3" x="6.5" y="6.5" rx=".5"/><rect width="3" height="3" x="6.5" y="13" rx=".5"/><rect width="3" height="3" x="13" y="0" rx=".5"/><rect width="3" height="3" x="13" y="6.5" rx=".5"/><rect width="3" height="3" x="13" y="13" rx=".5"/></svg>
+                    <button @click="view = 'room'"
+                            class="relative z-10 flex-1 px-4 py-1 rounded-md text-[0.82rem] font-medium transition-colors duration-200 inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                            :class="view === 'room' ? 'text-theme-text-primary' : 'text-theme-text-muted hover:text-theme-text-primary'">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 16 16">
+                            <rect width="3" height="3" x="0" y="0" rx=".5"/><rect width="3" height="3" x="0" y="6.5" rx=".5"/>
+                            <rect width="3" height="3" x="0" y="13" rx=".5"/><rect width="3" height="3" x="6.5" y="0" rx=".5"/>
+                            <rect width="3" height="3" x="6.5" y="6.5" rx=".5"/><rect width="3" height="3" x="6.5" y="13" rx=".5"/>
+                            <rect width="3" height="3" x="13" y="0" rx=".5"/><rect width="3" height="3" x="13" y="6.5" rx=".5"/>
+                            <rect width="3" height="3" x="13" y="13" rx=".5"/>
+                        </svg>
                         Explore Room
                     </button>
                 </div>
@@ -292,7 +305,28 @@
             @endphp
 
             <!-- Card View -->
-            <div x-show="view === 'card'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+            <div x-show="view === 'card'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                {{-- Status Legend for Cards --}}
+                <div class="flex flex-wrap gap-8 pb-6 mb-8 border-b border-theme-border/60">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3.5 h-3.5 rounded bg-theme-surface border-2 border-theme-border"></div>
+                        <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Available</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3.5 h-3.5 rounded bg-crimson border-2 border-crimson shadow-btn-primary"></div>
+                        <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Selected</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3.5 h-3.5 rounded bg-theme-accent-bg border-2 border-theme-border"></div>
+                        <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Occupied</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-3.5 h-3.5 rounded bg-gray-200 border-2 border-gray-400"></div>
+                        <span class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Maintenance</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
                 @foreach($tables as $table)
                 @php
                     $is_active = $table->is_active ?? true;
@@ -407,13 +441,14 @@
                         </div>
                         <button @click="openReservationModal('{{ $table->id }}')" 
                                 :disabled="!selections['{{ $table->id }}'] || selections['{{ $table->id }}'].length === 0"
-                                class="px-6 py-2.5 bg-accent-gradient text-white rounded-lg text-sm font-semibold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 disabled:bg-theme-text-muted/20 disabled:cursor-not-allowed disabled:shadow-none active:scale-95">
+                                class="px-6 py-2.5 bg-transparent border-[1.5px] border-amber text-amber rounded-lg text-sm font-semibold hover:bg-amber/10 transition-all duration-200 disabled:border-theme-border disabled:text-theme-text-muted/40 disabled:cursor-not-allowed active:scale-95">
                             Reserve
                         </button>
                     </div>
                 </div>
                 @endforeach
             </div>
+        </div>
 
             <!-- Room View -->
             <div x-show="view === 'room'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="relative">
@@ -545,7 +580,7 @@
                         </div>
                         <button @click="openReservationModal()" 
                                 :disabled="totalSelectedSeats === 0"
-                                class="px-10 py-3 bg-accent-gradient text-white rounded-lg text-sm font-semibold shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 disabled:bg-theme-text-muted/20 disabled:cursor-not-allowed active:scale-95">
+                                class="px-10 py-3 bg-transparent border-[1.5px] border-amber text-amber rounded-lg text-sm font-semibold hover:bg-amber/10 transition-all duration-200 disabled:border-theme-border disabled:text-theme-text-muted/40 disabled:cursor-not-allowed active:scale-95">
                             RESERVE SELECTION
                         </button>
                     </div>
