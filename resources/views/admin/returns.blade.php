@@ -123,8 +123,8 @@
                                                                                 url: '{{ route('admin.extension.approve', $booking) }}',
                                                                                 onSuccess: (res) => { removed = true; }
                                                                             })" title="Approve Extension"
-                                                        class="p-3 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-white transition shadow-sm active:scale-95">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                        <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                         </svg>
@@ -133,8 +133,8 @@
                                                                                 url: '{{ route('admin.extension.reject', $booking) }}',
                                                                                 onSuccess: () => removed = true
                                                                             })" title="Reject Extension"
-                                                        class="p-3 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm active:scale-95">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                        <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                                 d="M6 18L18 6M6 6l12 12"></path>
                                                         </svg>
@@ -150,7 +150,7 @@
                                                                     fine: {{ $booking->calculateFine() }},
                                                                     returnUrl: '{{ route('admin.bookings.return', $booking) }}'
                                                                 })"
-                                                    class="px-5 py-2.5 bg-accent-gradient text-white text-[10px] font-bold uppercase rounded-xl shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-200 active:scale-95 inline-flex items-center gap-2 tracking-widest">
+                                                    class="px-5 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 active:scale-95 inline-flex items-center gap-2">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
@@ -238,11 +238,11 @@
                             <div class="flex gap-2 pt-2">
                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                 <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.approve', $booking) }}', onSuccess: (res) => { removed = true; } })"
-                                        class="flex-1 py-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        class="flex-1 py-3 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-amber hover:text-charcoal transition-all duration-300 active:scale-95 flex items-center justify-center">
                                     Approve Ext.
                                 </button>
                                 <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.reject', $booking) }}', onSuccess: () => removed = true })"
-                                        class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                        class="flex-1 py-3 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95 flex items-center justify-center">
                                     Reject Ext.
                                 </button>
                                 @endif
@@ -255,7 +255,7 @@
                                             fine: {{ $booking->calculateFine() }},
                                             returnUrl: '{{ route('admin.bookings.return', $booking) }}'
                                         })"
-                                    class="flex-1 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary flex items-center justify-center gap-1.5 focus:outline-none">
+                                    class="flex-1 py-3 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary hover:shadow-btn-primary-hover transition-all duration-300 flex items-center justify-center gap-2 active:scale-95">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                                     Scan & Return
                                 </button>

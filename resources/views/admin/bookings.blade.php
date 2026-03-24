@@ -224,15 +224,15 @@
                                             class="flex justify-end gap-3 transition-all duration-300">
                                             @if($booking->status === 'pending')
                                                 <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')" title="Approve Request"
-                                                    class="w-10 h-10 flex items-center justify-center bg-green-500 text-white rounded-xl hover:bg-green-600 transition shadow-md active:scale-95">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-green-500/10 text-green-600 border border-green-200 rounded-xl hover:bg-green-500 hover:text-white hover:shadow-lg hover:shadow-green-500/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-5 h-5 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M5 13l4 4L19 7"></path>
                                                     </svg>
                                                 </button>
                                                 <button type="button" onclick="openRejectModal('{{ route('admin.bookings.reject', $booking) }}', 'booking')" title="Reject Request"
-                                                    class="w-10 h-10 flex items-center justify-center bg-crimson text-white rounded-xl hover:bg-red-700 transition shadow-md active:scale-95">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-5 h-5 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M6 18L18 6M6 6l12 12"></path>
                                                     </svg>
@@ -247,7 +247,7 @@
                                                                             expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
                                                                             handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
                                                                         })"
-                                                    class="px-6 py-3 bg-accent-gradient text-white text-[10px] font-black uppercase rounded-full hover:shadow-btn-primary-hover hover:-translate-y-1 transition-all duration-300 shadow-btn-primary active:scale-95 tracking-widest whitespace-nowrap inline-flex items-center gap-2">
+                                                    class="px-5 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 active:scale-95 inline-flex items-center gap-2">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z">
@@ -258,15 +258,15 @@
 
                                             @elseif($booking->extension_requested && $booking->extension_status === 'pending')
                                                 <button type="button" onclick="openApproveModal('{{ route('admin.extension.approve', $booking) }}', 'extension')" title="Approve Extension"
-                                                    class="w-10 h-10 flex items-center justify-center bg-amber text-charcoal rounded-xl hover:bg-amber-dark transition shadow-md active:scale-95">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-5 h-5 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                                     </svg>
                                                 </button>
                                                 <button type="button" onclick="openRejectModal('{{ route('admin.extension.reject', $booking) }}', 'extension')" title="Reject Extension"
-                                                    class="w-10 h-10 flex items-center justify-center bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl hover:bg-gray-100 transition shadow-sm active:scale-95">
-                                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-5 h-5 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M6 18L18 6M6 6l12 12"></path>
                                                     </svg>
@@ -347,11 +347,11 @@
                             <div class="flex gap-2 pt-2">
                                 @if($booking->status === 'pending')
                                     <button type="button" onclick="openApproveModal('{{ route('admin.bookings.approve', $booking) }}', 'booking')"
-                                            class="flex-1 py-2.5 bg-green-500/10 text-green-600 border border-green-200 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                            class="flex-1 py-3 bg-green-500/10 text-green-600 border border-green-200 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-green-500 hover:text-white transition-all duration-300 active:scale-95 flex items-center justify-center">
                                         Approve
                                     </button>
                                     <button type="button" onclick="openRejectModal('{{ route('admin.bookings.reject', $booking) }}', 'booking')"
-                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                            class="flex-1 py-3 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95 flex items-center justify-center">
                                         Reject
                                     </button>
                                 @elseif($booking->status === 'handover_pending')
@@ -362,18 +362,18 @@
                                                 expectedIsbn: '{{ $booking->bookable->isbn ?? '' }}',
                                                 handoverUrl: '{{ route('admin.bookings.handover', $booking) }}'
                                             })"
-                                            class="flex-1 py-2.5 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary flex items-center justify-center gap-1.5 active:scale-95">
+                                            class="flex-1 py-3 bg-accent-gradient text-white rounded-xl text-[10px] font-bold uppercase tracking-widest shadow-btn-primary hover:shadow-btn-primary-hover transition-all duration-300 flex items-center justify-center gap-2 active:scale-95">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                                         Scan & Handover
                                     </button>
                                 @endif
                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                     <button type="button" onclick="openApproveModal('{{ route('admin.extension.approve', $booking) }}', 'extension')"
-                                            class="flex-1 py-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                            class="flex-1 py-3 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-amber hover:text-charcoal transition-all duration-300 active:scale-95 flex items-center justify-center">
                                         Approve Ext.
                                     </button>
                                     <button type="button" onclick="openRejectModal('{{ route('admin.extension.reject', $booking) }}', 'extension')"
-                                            class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl text-[10px] font-bold uppercase tracking-widest flex items-center justify-center">
+                                            class="flex-1 py-3 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95 flex items-center justify-center">
                                         Reject Ext.
                                     </button>
                                 @endif

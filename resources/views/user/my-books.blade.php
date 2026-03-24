@@ -210,17 +210,36 @@
                                         {{ $booking->bookable?->type ?? 'Unknown' }}
                                     </span>
                                 </div>
-                            </div>
+                            </td>
+                            <td class="px-8 py-6 text-right">
+                                <div class="flex justify-end items-center gap-3">
+                                    @if($booking->bookable?->type === 'Virtual')
+                                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="inline-flex items-center px-4 py-2 bg-charcoal text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 whitespace-nowrap">
+                                            Read
+                                        </a>
+                                    @else
+                                        @php
+                                            $diffInDays = now()->diffInDays($booking->end_time, false);
+                                            $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
+                                        @endphp
 
-                            {{-- Due date progress --}}
-                            @php
-                                $total = (int) $booking->start_time->diffInDays($booking->end_time) ?: 1;
-                                $remaining = (int) now()->diffInDays($booking->end_time, false);
-                                $percent = $booking->end_time->isPast() ? 100 : max(0, min(100, (1 - ($remaining / $total)) * 100));
-                            @endphp
-                            <div class="flex items-center gap-3 mb-4">
-                                <div class="flex-1 bg-theme-border/50 h-1.5 rounded-full overflow-hidden">
-                                    <div class="h-full {{ $booking->end_time->isPast() ? 'bg-crimson' : 'bg-amber' }}" style="width: {{ $percent }}%"></div>
+                                        @if($booking->extension_requested)
+                                            <span class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest opacity-60 cursor-not-allowed">
+                                                Pending
+                                            </span>
+                                        @elseif($canExtend)
+                                            <form action="{{ route('user.books.extend', $booking) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="px-4 py-2 bg-amber text-charcoal rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-amber-dark hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 whitespace-nowrap">
+                                                    Extend
+                                                </button>
+                                            </form>
+                                        @else
+                                            <button disabled class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest cursor-not-allowed opacity-40 transition-opacity" title="Available 2 days before due date">
+                                                Extend
+                                            </button>
+                                        @endif
+                                    @endif
                                 </div>
                                 <span class="text-[0.8125rem] font-semibold {{ $booking->end_time->isPast() ? 'text-crimson' : 'text-theme-text-secondary' }} shrink-0">
                                     {{ $booking->end_time->format('M d, Y') }}
@@ -251,7 +270,53 @@
                                 @endif
                             @endif
                         </div>
-                    @endforeach
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-theme-text-secondary text-sm leading-tight truncate">{{ $booking->bookable?->title ?? 'Untitled' }}</div>
+                            <div class="text-xs text-theme-text-muted italic opacity-80 mt-0.5">by {{ $booking->bookable?->author ?? 'Unknown' }}</div>
+                            <span class="mt-1.5 inline-block px-2 py-0.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-full text-[10px] font-bold uppercase tracking-wider">
+                                {{ $booking->bookable?->type ?? 'Unknown' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {{-- Due date progress --}}
+                    @php
+                        $total = (int) $booking->start_time->diffInDays($booking->end_time) ?: 1;
+                        $remaining = (int) now()->diffInDays($booking->end_time, false);
+                        $percent = $booking->end_time->isPast() ? 100 : max(0, min(100, (1 - ($remaining / $total)) * 100));
+                    @endphp
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="flex-1 bg-theme-border/50 h-1.5 rounded-full overflow-hidden">
+                            <div class="h-full {{ $booking->end_time->isPast() ? 'bg-crimson' : 'bg-amber' }}" style="width: {{ $percent }}%"></div>
+                        </div>
+                        <span class="text-[0.8125rem] font-semibold {{ $booking->end_time->isPast() ? 'text-crimson' : 'text-theme-text-secondary' }} shrink-0">
+                            {{ $booking->end_time->format('M d, Y') }}
+                            @if($booking->end_time->isPast()) <span class="text-[9px]">(Overdue)</span>@endif
+                        </span>
+                    </div>
+                    <div class="text-[10px] text-theme-text-muted font-semibold tracking-wide mb-4">{{ max(0, $remaining) }} days left</div>
+
+                    {{-- Action full-width --}}
+                    @if($booking->bookable?->type === 'Virtual')
+                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="w-full flex items-center justify-center py-3 bg-charcoal text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">
+                            Read Now
+                        </a>
+                    @else
+                        @php
+                            $diffInDays = now()->diffInDays($booking->end_time, false);
+                            $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
+                        @endphp
+                        @if($booking->extension_requested)
+                            <div class="w-full py-3 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-widest text-center opacity-60">Extension Pending</div>
+                        @elseif($canExtend)
+                            <form action="{{ route('user.books.extend', $booking) }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full py-3 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-amber-dark transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">Extend</button>
+                            </form>
+                        @else
+                            <div class="w-full py-3 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest text-center opacity-40">Extend (at 2 days remaining)</div>
+                        @endif
+                    @endif
                 </div>
             @else
                 <!-- Empty State -->
