@@ -149,9 +149,26 @@ class BookController extends Controller
             return redirect()->route('admin.books')->with('success', 'Book created.');
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Store Validation Failed: ', $e->errors());
+            
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Validation failed.',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+
             return redirect()->back()->withErrors($e->errors())->withInput();
         } catch (\Exception $e) {
             \Log::error('Book Creation Failed: ' . $e->getMessage());
+
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to create book: ' . $e->getMessage()
+                ], 500);
+            }
+
             return redirect()->back()->with('error', 'Failed to create book: ' . $e->getMessage())->withInput();
         }
     }
@@ -206,7 +223,27 @@ class BookController extends Controller
 
         } catch (\Illuminate\Validation\ValidationException $e) {
             \Log::error('Book Update Validation Failed for ID ' . $book->id . ': ', $e->errors());
+            
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Validation failed.',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+
             throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Book Update Failed for ID ' . $book->id . ': ' . $e->getMessage());
+
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to update book: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', 'Failed to update book: ' . $e->getMessage())->withInput();
         }
     }
 
