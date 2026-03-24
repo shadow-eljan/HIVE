@@ -234,7 +234,7 @@
                                                             @if(in_array($booking->status, ['pending', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;" 
                                                                         title="Cancel Reservation"
-                                                                        class="p-2.5 bg-crimson/10 text-crimson rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
+                                                                        class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
                                                                     <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                                                                 </button>
                                                             @endif
@@ -278,7 +278,7 @@
                                     </div>
                                     @if(in_array($booking->status, ['pending', 'approved']))
                                     <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;"
-                                            class="w-full py-2.5 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
+                                            class="w-full py-3 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95">
                                         Cancel Reservation
                                     </button>
                                     @endif
@@ -348,7 +348,7 @@
                                                             @if(in_array($borrowing->status, ['out', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
                                                                         title="Extend Due Date"
-                                                                        class="p-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl hover:bg-theme-accent hover:text-white hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
+                                                                        class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
                                                                     <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                                                 </button>
                                                             @endif
@@ -398,7 +398,7 @@
                                     </div>
                                     @if(in_array($borrowing->status, ['out', 'approved']))
                                     <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
-                                            class="w-full mt-2 py-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
+                                            class="w-full mt-2 py-3 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-amber-dark transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">
                                         Extend Due Date
                                     </button>
                                     @endif

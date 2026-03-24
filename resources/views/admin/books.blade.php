@@ -175,27 +175,25 @@
                                         <td class="px-8 py-6">
                                             <div
                                                 class="flex justify-end gap-3 transition-all duration-300">
-                                                @if($book->type === 'Physical')
                                                     <a href="{{ route('admin.books.borrowers', $book) }}"
-                                                        class="p-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm"
+                                                        class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn"
                                                         title="View Borrowers">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                                 d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                                                         </svg>
                                                     </a>
-                                                @endif
                                                 <button @click="openEdit({{ json_encode($book) }})"
-                                                    class="p-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent transition shadow-sm">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
                                                         </path>
                                                     </svg>
                                                 </button>
                                                 <button @click="triggerDelete({{ json_encode($book) }})"
-                                                    class="p-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
                                                         </path>
@@ -284,14 +282,14 @@
                              <div class="flex gap-2 pt-3 border-t border-theme-border/50">
                                  @if($book->type === 'Physical')
                                      <a href="{{ route('admin.books.borrowers', $book) }}"
-                                        class="flex-1 py-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm flex items-center justify-center">
+                                        class="flex-1 py-3 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal transition-all duration-300 shadow-sm flex items-center justify-center active:scale-95">
                                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
                                      </a>
                                  @endif
-                                 <button @click="openEdit({{ json_encode($book) }})" class="flex-1 py-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent transition shadow-sm flex items-center justify-center">
+                                 <button @click="openEdit({{ json_encode($book) }})" class="flex-1 py-3 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent transition-all duration-300 shadow-sm flex items-center justify-center active:scale-95">
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                  </button>
-                                 <button @click="triggerDelete({{ json_encode($book) }})" class="flex-1 py-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm flex items-center justify-center">
+                                 <button @click="triggerDelete({{ json_encode($book) }})" class="flex-1 py-3 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white transition-all duration-300 shadow-sm flex items-center justify-center active:scale-95">
                                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                  </button>
                              </div>
@@ -975,41 +973,43 @@
                     </div>
                 </div>
             </template>
-            <!-- Delete Modal -->
             <template x-teleport="body">
                 <div x-show="deleteModal"
                     class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="deleteModal = false">
-                    <div
-                        class="bg-theme-surface rounded-[2.5rem] w-full max-w-sm overflow-hidden shadow-2xl p-10 text-center border border-theme-border">
-                        <div
-                            class="w-20 h-20 bg-crimson/5 text-crimson rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-sm">
-                            <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                </path>
-                            </svg>
-                        </div>
-                        <h3 class="font-sans text-3xl font-bold text-theme-text-primary mb-2">Delete Asset?</h3>
-                        <p class="text-theme-text-muted font-bold text-[10px] uppercase tracking-widest mb-8">This action is
-                            permanent and cannot be undone.</p>
-
-                        <div class="flex gap-4">
-                            <button @click="deleteModal = false"
-                                class="flex-1 py-4 bg-theme-bg border border-theme-border text-theme-text-muted rounded-2xl font-black uppercase tracking-widest hover:text-theme-text-primary transition text-[10px]">Cancel</button>
-                            <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1" @submit.prevent="window.submitAjax({
-                                        url: $el.action,
-                                        method: 'DELETE',
-                                        onSuccess: () => { 
-                                            deleteModal = false; 
-                                            window.dispatchEvent(new CustomEvent('book-processed', { detail: { id: selectedBook.id } }));
-                                        }
-                                    })">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit"
-                                    class="w-full py-4 bg-crimson text-white rounded-2xl font-black uppercase tracking-widest hover:bg-red-700 transition shadow-lg shadow-crimson/20 text-[10px]">Confirm</button>
-                            </form>
+                    <div class="bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-theme-border font-sans"
+                         x-show="deleteModal"
+                         x-transition:enter="ease-out duration-300"
+                         x-transition:enter-start="opacity-0 scale-90 translate-y-4"
+                         x-transition:enter-end="opacity-100 scale-100 translate-y-0">
+                        
+                        <div class="p-8">
+                            <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight mb-4">Delete Asset?</h3>
+                            <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
+                            
+                            <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">
+                                Are you sure you want to permanently delete <span class="text-crimson font-bold" x-text="selectedBook.title"></span>? This cannot be undone.
+                            </p>
+        
+                            <div class="flex gap-3">
+                                <button type="button" @click="deleteModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">
+                                    Cancel
+                                </button>
+                                <form :action="'/admin/books/' + selectedBook.id" method="POST" class="flex-1 flex" @submit.prevent="window.submitAjax({
+                                            url: $el.action,
+                                            method: 'DELETE',
+                                            onSuccess: () => { 
+                                                deleteModal = false; 
+                                                window.dispatchEvent(new CustomEvent('book-processed', { detail: { id: selectedBook.id } }));
+                                            }
+                                        })">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">
+                                        Confirm Deletion
+                                    </button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>

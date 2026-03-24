@@ -134,7 +134,7 @@
                             <td class="px-8 py-6 text-right">
                                 <div class="flex justify-end items-center gap-3">
                                     @if($booking->bookable?->type === 'Virtual')
-                                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="inline-flex items-center px-4 py-2 bg-charcoal text-white rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-theme-accent-text transition-all shadow-sm hover:shadow-md active:scale-95">
+                                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="inline-flex items-center px-4 py-2 bg-charcoal text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-black hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 whitespace-nowrap">
                                             Read
                                         </a>
                                     @else
@@ -144,18 +144,18 @@
                                         @endphp
 
                                         @if($booking->extension_requested)
-                                            <span class="px-4 py-2 bg-theme-bg border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide opacity-75">
+                                            <span class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest opacity-60 cursor-not-allowed">
                                                 Pending
                                             </span>
                                         @elseif($canExtend)
                                             <form action="{{ route('user.books.extend', $booking) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="px-4 py-2 bg-amber text-charcoal rounded-lg text-xs font-bold uppercase tracking-wide hover:bg-amber-dark transition-all shadow-sm hover:shadow-md active:scale-95">
+                                                <button type="submit" class="px-4 py-2 bg-amber text-charcoal rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-amber-dark hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 whitespace-nowrap">
                                                     Extend
                                                 </button>
                                             </form>
                                         @else
-                                            <button disabled class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide cursor-not-allowed opacity-40 transition-opacity" title="Available 2 days before due date">
+                                            <button disabled class="px-4 py-2 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest cursor-not-allowed opacity-40 transition-opacity" title="Available 2 days before due date">
                                                 Extend
                                             </button>
                                         @endif
@@ -212,7 +212,7 @@
 
                     {{-- Action full-width --}}
                     @if($booking->bookable?->type === 'Virtual')
-                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="w-full flex items-center justify-center py-2.5 bg-charcoal text-white rounded-xl text-xs font-bold uppercase tracking-wide transition-all active:scale-95">
+                        <a href="{{ route('user.library.read', $booking->bookable_id) }}" class="w-full flex items-center justify-center py-3 bg-charcoal text-white rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-black transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">
                             Read Now
                         </a>
                     @else
@@ -221,14 +221,14 @@
                             $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
                         @endphp
                         @if($booking->extension_requested)
-                            <div class="w-full py-2.5 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-wide text-center opacity-75">Extension Pending</div>
+                            <div class="w-full py-3 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-widest text-center opacity-60">Extension Pending</div>
                         @elseif($canExtend)
                             <form action="{{ route('user.books.extend', $booking) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="w-full py-2.5 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-wide active:scale-95 transition-all">Extend</button>
+                                <button type="submit" class="w-full py-3 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-amber-dark transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">Extend</button>
                             </form>
                         @else
-                            <div class="w-full py-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-xs font-bold uppercase tracking-wide text-center opacity-40">Extend (available 2 days before due)</div>
+                            <div class="w-full py-3 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl text-[10px] font-bold uppercase tracking-widest text-center opacity-40">Extend (at 2 days remaining)</div>
                         @endif
                     @endif
                 </div>
