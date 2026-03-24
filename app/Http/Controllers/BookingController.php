@@ -13,6 +13,8 @@ use App\Models\User;
 use App\Notifications\NewBookingRequest;
 use App\Notifications\BookingCancelled;
 use App\Notifications\ExtensionRequested;
+use App\Mail\AdminBookingRequestMail;
+use Illuminate\Support\Facades\Mail;
 
 
 class BookingController extends Controller
@@ -43,9 +45,15 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // If it's today and in the very recent past (within 10 mins), just use now() to be safe
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Prevent duplicate booking of same seat
@@ -115,6 +123,11 @@ class BookingController extends Controller
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
 
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
+
             $msg = 'Seat booking request sent to admin!';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
@@ -150,9 +163,14 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Prevent duplicate booking of same table
@@ -216,6 +234,11 @@ class BookingController extends Controller
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
 
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
+
             $msg = 'Full table reservation request sent!';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
         } catch (\Exception $e) {
@@ -243,8 +266,14 @@ class BookingController extends Controller
 
             // Use provided start_date or default to today
             $startDate = $request->start_date ? \Carbon\Carbon::parse($request->start_date) : now();
-            $start = $startDate->setHour(9)->setMinute(0)->setSecond(0);
-            $end = $start->copy()->addDays($request->duration_days)->setHour(17)->setMinute(0);
+            
+            // If starting today, don't force 9 AM if it's already past 9 AM
+            if ($startDate->isToday() && now()->hour >= 9) {
+                $start = now()->startOfMinute();
+            } else {
+                $start = $startDate->setHour(9)->setMinute(0)->setSecond(0);
+            }
+            $end = $start->copy()->addDays((int)$request->duration_days)->setHour(17)->setMinute(0);
         } else {
             $request->validate([
                 'date'       => ['required', 'date', 'after_or_equal:today'],
@@ -257,9 +286,14 @@ class BookingController extends Controller
             $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Max borrowing time 1 week
@@ -288,6 +322,10 @@ class BookingController extends Controller
                     $query->where('type', 'Virtual');
                 })
                 ->whereIn('status', ['pending', 'approved', 'out', 'handover_pending'])
+                ->where(function($q) {
+                    $q->whereNull('end_time')
+                      ->orWhere('end_time', '>', now());
+                })
                 ->count();
 
             if ($activeVirtualCount >= 3) {
@@ -308,6 +346,11 @@ class BookingController extends Controller
 
             $admins = User::whereIn('role', ['admin', 'super_admin'])->get();
             Notification::send($admins, new NewBookingRequest($booking));
+
+            $emailAdmins = $admins->where('notify_on_booking_request', true);
+            if ($emailAdmins->isNotEmpty()) {
+                Mail::to($emailAdmins)->send(new AdminBookingRequestMail($booking));
+            }
 
             $msg = 'Book borrowing request sent to admin.';
             return $request->ajax() ? response()->json(['status' => 'success', 'message' => $msg]) : back()->with('success', $msg);
@@ -373,9 +416,12 @@ class BookingController extends Controller
             return back()->with('error', 'Extensions can only be requested when you have 2 or fewer days remaining.');
         }
 
-        // Cannot request if already pending
-        if ($booking->extension_requested && $booking->extension_status === 'pending') {
-            return back()->with('error', 'An extension request is already pending for this book.');
+        // Cannot request if already requested at all (1 time limit)
+        if ($booking->extension_requested) {
+            if ($booking->extension_status === 'pending') {
+                return back()->with('error', 'An extension request is already pending for this book.');
+            }
+            return back()->with('error', 'You can only request an extension 1 time per borrowing.');
         }
 
         $booking->update([

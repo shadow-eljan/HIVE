@@ -26,27 +26,15 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="mb-8 p-6 bg-green-50 border-2 border-green-100 rounded-3xl flex items-center text-green-700">
-                <div class="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
-                </div>
-                <p class="font-semibold text-sm uppercase tracking-wider">{{ session('success') }}</p>
-            </div>
-        @endif
+        {{-- AJAX Toast --}}
+        <div id="permissionsToast" class="hidden mb-8 p-6 rounded-3xl flex items-center text-sm font-semibold uppercase tracking-wider">
+            <div id="permissionsToastIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm shrink-0"></div>
+            <p id="permissionsToastMsg"></p>
+        </div>
 
-        @if(session('error'))
-            <div class="mb-8 p-6 bg-red-50 border-2 border-red-100 rounded-3xl flex items-center text-crimson">
-                <div class="w-10 h-10 bg-crimson rounded-xl flex items-center justify-center text-white mr-4 shadow-sm">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </div>
-                <p class="font-semibold text-sm uppercase tracking-wider">{{ session('error') }}</p>
-            </div>
-        @endif
-
-        <form action="{{ route('admin.members.permissions.update', $user) }}" method="POST">
+        <form id="permissionsForm" action="{{ route('admin.members.permissions.update', $user) }}" method="POST">
             @csrf
-            
+
             <div class="bg-theme-surface rounded-[2.5rem] shadow-xl border border-theme-border overflow-hidden">
                 <div class="p-10 border-b border-theme-border bg-theme-bg/30">
                     <h2 class="text-xl font-bold text-theme-text-primary tracking-tight flex items-center">
@@ -59,8 +47,6 @@
                 <div class="p-10 space-y-4">
                     @php
                         $defaults = ['can_manage_inventory', 'can_manage_tables', 'can_approve_bookings'];
-                        // If permissions is null, use defaults. If it's an empty array, it means they were stripped (but user asked for defaults)
-                        // Actually, if it's empty, we should probably follow user's "true by default" rule.
                         $currentPermissions = (is_null($user->permissions) || empty($user->permissions)) ? $defaults : $user->permissions;
                     @endphp
                     @foreach($availablePermissions as $permission => $label)
@@ -86,9 +72,9 @@
                                     <div class="text-[10px] uppercase font-semibold tracking-widest text-theme-text-muted mt-1 opacity-60">System Authority</div>
                                 </div>
                             </div>
-                            
+
                             <div class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" name="permissions[]" value="{{ $permission }}" 
+                                <input type="checkbox" name="permissions[]" value="{{ $permission }}"
                                        {{ in_array($permission, $currentPermissions) ? 'checked' : '' }}
                                        class="sr-only peer">
                                 <div class="w-14 h-8 bg-gray-200 border-2 border-transparent rounded-full peer peer-focus:ring-4 peer-focus:ring-amber/30 peer-checked:after:translate-x-[24px] after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-amber after:shadow-md"></div>
@@ -101,7 +87,7 @@
                     <a href="{{ route('admin.members') }}" class="px-8 py-5 bg-theme-surface border-2 border-theme-border text-theme-text-muted text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:text-theme-text-primary hover:border-theme-border/80 transition-all active:scale-95">
                         Discard Changes
                     </a>
-                    <button type="submit" class="px-10 py-5 bg-charcoal text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95">
+                    <button type="submit" id="permissionsSaveBtn" class="px-10 py-5 bg-charcoal text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95 flex items-center gap-2">
                         Save Changes
                     </button>
                 </div>
@@ -109,4 +95,60 @@
         </form>
     </div>
 </div>
+
+<script>
+    document.getElementById('permissionsForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const form      = e.target;
+        const btn       = document.getElementById('permissionsSaveBtn');
+        const toast     = document.getElementById('permissionsToast');
+        const toastMsg  = document.getElementById('permissionsToastMsg');
+        const toastIcon = document.getElementById('permissionsToastIcon');
+
+        // Loading state
+        btn.disabled = true;
+        btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg> Saving...`;
+
+        try {
+            const res  = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                },
+                body: new FormData(form),
+            });
+
+            const data = await res.json();
+
+            // Reset toast classes
+            toast.classList.remove('hidden', 'bg-green-50', 'text-green-700', 'border-green-100', 'bg-red-50', 'text-crimson', 'border-red-100', 'border-2');
+
+            if (data.status === 'success') {
+                toast.classList.add('bg-green-50', 'text-green-700', 'border-2', 'border-green-100');
+                toastIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm shrink-0 bg-green-500';
+                toastIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>`;
+            } else {
+                toast.classList.add('bg-red-50', 'text-crimson', 'border-2', 'border-red-100');
+                toastIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm shrink-0 bg-crimson';
+                toastIcon.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+            }
+
+            toastMsg.textContent = data.message;
+            toast.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Auto-hide after 4 seconds
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+
+        } catch (err) {
+            console.error(err);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Save Changes';
+        }
+    });
+</script>
 @endsection

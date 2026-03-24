@@ -28,6 +28,7 @@ class User extends Authenticatable
         'phone',
         'email_notifications',
         'email_bk_reminders',
+        'notify_on_booking_request',
         'status',
     ];
 
@@ -54,6 +55,7 @@ class User extends Authenticatable
             'permissions' => 'array',
             'email_notifications' => 'boolean',
             'email_bk_reminders' => 'boolean',
+            'notify_on_booking_request' => 'boolean',
         ];
     }
 
