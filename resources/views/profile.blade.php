@@ -398,7 +398,17 @@
                         },
                         body: formData
                     })
-                    .then(response => response.json())
+                    .then(async response => {
+                        const data = await response.json();
+                        if (!response.ok) {
+                            let message = data.message || 'Failed to update settings';
+                            if (data.errors) {
+                                message = Object.values(data.errors).flat().join(' ');
+                            }
+                            throw new Error(message);
+                        }
+                        return data;
+                    })
                     .then(data => {
                         window.dispatchEvent(new CustomEvent('notify', { 
                             detail: { message: data.message, type: 'success' } 
@@ -406,7 +416,7 @@
                     })
                     .catch(error => {
                         window.dispatchEvent(new CustomEvent('notify', { 
-                            detail: { message: 'Failed to update settings', type: 'error' } 
+                            detail: { message: error.message || 'Failed to update settings', type: 'error' } 
                         }));
                         e.target.checked = !e.target.checked;
                     })
@@ -429,7 +439,17 @@
                         },
                         body: formData
                     })
-                    .then(response => response.json())
+                    .then(async response => {
+                        const data = await response.json();
+                        if (!response.ok) {
+                            let message = data.message || 'Failed to update profile';
+                            if (data.errors) {
+                                message = Object.values(data.errors).flat().join(' ');
+                            }
+                            throw new Error(message);
+                        }
+                        return data;
+                    })
                     .then(data => {
                         window.dispatchEvent(new CustomEvent('notify', { 
                             detail: { message: data.message, type: 'success' } 
@@ -438,7 +458,7 @@
                     .catch(error => {
                         console.error(error);
                         window.dispatchEvent(new CustomEvent('notify', { 
-                            detail: { message: 'Failed to update profile', type: 'error' } 
+                            detail: { message: error.message || 'Failed to update profile', type: 'error' } 
                         }));
                     })
                     .finally(() => {
