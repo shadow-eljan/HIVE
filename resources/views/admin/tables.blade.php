@@ -184,7 +184,7 @@
                         <form :action="currentTable ? `/admin/tables/${currentTable.id}/unlock-all` : '#'" method="POST" class="flex-1"
                               @submit.prevent="window.submitAjax({
                                   url: $el.action,
-                                onSuccess: () => window.location.href = '/admin/tables?selected_table=' + currentTable.id
+                                  onSuccess: () => window.location.href = '/admin/tables?selected_table=' + currentTable.id
                               })">
                             @csrf
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-green-300 hover:text-green-600 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
@@ -201,7 +201,7 @@
                             <button type="submit" class="w-full py-3 bg-theme-bg border border-theme-border text-theme-text-muted rounded-xl font-semibold uppercase text-[10px] tracking-widest hover:border-red-300 hover:text-red-500 hover:bg-white hover:-translate-y-1 hover:shadow-md transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"></path></svg>
                                 Bulk Busy
-                            </button>
+                            </button>   
                         </form>
                     </div>
 
