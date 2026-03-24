@@ -174,7 +174,7 @@
                                         </td>
                                         <td class="px-8 py-6">
                                             <div
-                                                class="flex justify-end gap-3 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
+                                                class="flex justify-end gap-3 transition-all duration-300">
                                                 @if($book->type === 'Physical')
                                                     <a href="{{ route('admin.books.borrowers', $book) }}"
                                                         class="p-2.5 bg-amber/5 border border-amber/20 text-amber rounded-xl hover:bg-amber hover:text-white transition shadow-sm"
