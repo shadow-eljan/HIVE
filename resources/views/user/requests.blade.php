@@ -231,7 +231,7 @@
                                                     </td>
                                                     <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
-                                                            @if(in_array($booking->status, ['pending', 'approved']))
+                                                            @if($booking->status === 'pending')
                                                                 <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;" 
                                                                         title="Cancel Reservation"
                                                                         class="p-2.5 bg-crimson/10 text-crimson rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
@@ -276,7 +276,7 @@
                                     <div class="text-xs font-semibold text-theme-text-muted">
                                         {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }} — {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                                     </div>
-                                    @if(in_array($booking->status, ['pending', 'approved']))
+                                    @if($booking->status === 'pending')
                                     <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;"
                                             class="w-full py-2.5 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
                                         Cancel Reservation

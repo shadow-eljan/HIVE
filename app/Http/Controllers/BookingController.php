@@ -348,7 +348,7 @@ class BookingController extends Controller
         
         $booking = Booking::where('id', $request->booking_id)
             ->where('user_id', $request->user()->id)
-            ->whereIn('status', ['pending', 'approved'])
+            ->where('status', 'pending')
             ->firstOrFail();
 
         // If it's a table, also cancel automated seat bookings
