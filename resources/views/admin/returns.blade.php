@@ -117,7 +117,7 @@
                                         </td>
                                         <td class="px-8 py-6 text-right">
                                             <div
-                                                class="flex justify-end gap-3 translate-x-4 opacity-0 sm:opacity-0 max-sm:opacity-100 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                                                class="flex justify-end gap-3 transition-all duration-300">
                                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                                     <button type="button" @click="window.submitAjax({
                                                                                 url: '{{ route('admin.extension.approve', $booking) }}',

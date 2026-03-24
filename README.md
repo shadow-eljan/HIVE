@@ -9,8 +9,8 @@ Hive is a collaborative workspace and community club that provides members with 
 ## Features
 
 ### 🪑 Workspace Management
-- **Seat Booking**: Individual workstation reservations with real-time availability
-- **Coworking Table Booking**: Reserve entire collaborative workspace clusters
+- **Seat Booking**: Individual seat reservations with real-time availability
+- **Coworking Table Booking**: Reserve entire collaborative workspace tables
 - **Visual Floor Plan**: Interactive hexagonal grid showing live seat/table status
 - **Duration-Based Booking**: Flexible booking periods from 5 minutes to 3 hours
 - **Conflict Detection**: Prevents double-bookings with smart overlap validation
@@ -206,8 +206,8 @@ The HMS platform features a bold, modern design with:
 
 ### Core Tables
 - `users` - Member accounts and authentication
-- `seats` - Individual workstation inventory
-- `coworking_tables` - Collaborative workspace clusters
+- `seats` - Individual seat inventory
+- `coworking_tables` - Collaborative workspace tables
 - `books` - Library catalog with stock tracking
 - `bookings` - Polymorphic booking records for all asset types
 

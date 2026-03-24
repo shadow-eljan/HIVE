@@ -337,11 +337,11 @@
                         </div>
                     </div>
                     
-                    {{-- Visual Hub Section --}}
+                    {{-- Visual Table Section --}}
                     <div class="p-10 flex justify-center items-center bg-[#FAFAFA]">
                         <div class="relative w-80 h-80">
                             <svg class="w-full h-full" viewBox="0 0 320 320">
-                                <!-- HUB (Hexagon) -->
+                                <!-- TABLE (Hexagon) -->
                                 <polygon @click="toggleTable('{{ $table->id }}', {{ $is_active ? 'true' : 'false' }}, {{ $is_booked ? 'true' : 'false' }}, {{ $seats_json }})"
                                             :class="{
                                                 'stroke-amber fill-transparent hover:stroke-[#F59E0B] hover:stroke-4': !isTableSelected('{{ $table->id }}', {{ $seats_json }}) && getTableStatus('{{ $table->id }}', {{ $is_active ? 'true' : 'false' }}, {{ $is_booked ? 'true' : 'false' }}, {{ $seats_json }}) === 'available',
