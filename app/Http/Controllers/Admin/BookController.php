@@ -90,21 +90,31 @@ class BookController extends Controller
 
     public function index()
     {
-        $books = Book::latest()->withCount([
+        $showDeleted = request()->boolean('show_deleted', false);
+
+        $query = Book::withCount([
             'bookings as active_bookings_count' => function ($query) {
                 $query->where('status', 'out');
             },
             'bookings as total_bookings_count' => function ($query) {
                 $query->whereIn('status', ['pending', 'approved', 'handover_pending', 'out']);
             }
-        ])->paginate(10);
+        ]);
+
+        if (!$showDeleted) {
+            $query->active();
+        } else {
+            $query->where('is_deleted', true);
+        }
+
+        $books = $query->paginate(10)->appends(request()->query());
 
         foreach ($books as $book) {
             $book->remaining_stock = max(0, $book->stock - $book->active_bookings_count);
             $book->number_of_bookings = $book->total_bookings_count;
         }
 
-        return view('admin.books', compact('books'));
+        return view('admin.books', compact('books', 'showDeleted'));
     }
 
     public function create()
@@ -114,6 +124,7 @@ class BookController extends Controller
 
     public function store(Request $request)
     {
+      try {
         $data = $request->validate([
             'title'       => ['required', 'string', 'max:255'],
             'author'      => ['required', 'string', 'max:255'],
@@ -137,11 +148,31 @@ class BookController extends Controller
 
         $book = Book::create($data);
 
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Book created successfully.',
-            'book'    => $book,
-        ], 201);
+            return redirect()->route('admin.books')->with('success', 'Book created.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Book Store Validation Failed: ', $e->errors());
+            
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Validation failed.',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+
+            return redirect()->back()->withErrors($e->errors())->withInput();
+        } catch (\Exception $e) {
+            \Log::error('Book Creation Failed: ' . $e->getMessage());
+
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to create book: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', 'Failed to create book: ' . $e->getMessage())->withInput();
+        }
     }
 
     public function edit(Book $book)
@@ -151,6 +182,7 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book)
     {
+        try {
         $data = $request->validate([
             'title'       => ['required', 'string', 'max:255'],
             'author'      => ['required', 'string', 'max:255'],
@@ -178,21 +210,61 @@ class BookController extends Controller
 
         $book->update($data);
 
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Book updated successfully.',
-            'book'    => $book,
-        ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            \Log::error('Book Update Validation Failed for ID ' . $book->id . ': ', $e->errors());
+            
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Validation failed.',
+                    'errors' => $e->errors()
+                ], 422);
+            }
+
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Book Update Failed for ID ' . $book->id . ': ' . $e->getMessage());
+
+            if ($request->ajax() || $request->expectsJson()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Failed to update book: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()->with('error', 'Failed to update book: ' . $e->getMessage())->withInput();
+        }
     }
 
     public function destroy(Book $book)
     {
-        $book->delete();
+        // Soft delete: mark as deleted but keep data intact
+        $book->is_deleted = true;
+        $book->save();
 
-        return response()->json([
-            'status'  => 'success',
-            'message' => 'Book deleted successfully.',
-        ]);
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Book removed from catalog successfully.'
+            ]);
+        }
+
+        return redirect()->route('admin.books')->with('success', 'Book removed from catalog.');
+    }
+
+    public function restore(Book $book)
+    {
+        $book->is_deleted = false;
+        $book->save();
+
+        if (request()->ajax()) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Book restored to catalog.'
+            ]);
+        }
+
+        return redirect()->route('admin.books')->with('success', 'Book restored to catalog.');
     }
 
     public function borrowers(Book $book)

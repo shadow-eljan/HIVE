@@ -5,7 +5,7 @@
 @section('content')
 <div class="fixed inset-0 z-50 bg-charcoal flex flex-col overflow-hidden" x-data="pdfReader()" x-init="initData()">
     <!-- Reader Header -->
-    <div class="h-16 px-6 bg-charcoal border-b border-white/10 flex items-center justify-between relative z-10 shadow-2xl">
+    <div class="h-16 px-6 bg-charcoal border-b border-white/10 flex items-center justify-between relative z-10 shadow-2xl shrink-0">
         <div class="flex items-center gap-4">
             <a href="{{ route('user.books') }}" class="p-2 text-gray-400 hover:text-white transition">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
@@ -18,18 +18,8 @@
 
         <!-- Controls -->
         <div class="flex items-center gap-2 md:gap-6">
-            <div class="flex items-center bg-white/5 rounded-xl px-2 py-1 border border-white/5">
-                <button @click="prevPage()" :disabled="pageNum <= 1" class="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
-                </button>
-                <div class="flex items-center gap-1 px-2">
-                    <input type="number" x-model.number="pageNum" @change="queueRenderPage(pageNum)" 
-                           class="w-12 bg-transparent text-center text-white font-black text-xs border-none focus:ring-0 p-0">
-                    <span class="text-gray-500 font-bold text-[10px] uppercase">/ <span x-text="pageCount"></span></span>
-                </div>
-                <button @click="nextPage()" :disabled="pageNum >= pageCount" class="p-2 text-gray-400 hover:text-white disabled:opacity-30 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
-                </button>
+            <div class="flex items-center bg-white/5 rounded-xl px-4 py-2 border border-white/5">
+                <span class="text-gray-400 font-bold text-xs uppercase tracking-widest">Page <span x-text="pageNum" class="text-white"></span> / <span x-text="pageCount"></span></span>
             </div>
 
             <div class="hidden sm:flex items-center bg-white/5 rounded-xl px-2 py-1 border border-white/5">
@@ -50,30 +40,33 @@
     </div>
 
     <!-- Viewer Area -->
-    <div class="flex-1 overflow-auto bg-charcoal/50 p-4 md:p-8 flex justify-center custom-scrollbar" 
+    <div class="flex-1 overflow-auto bg-charcoal/50 p-4 md:p-8 flex flex-col items-center custom-scrollbar gap-8 relative" 
          id="viewer-container" 
          @contextmenu.prevent=""
          @keydown.window.ctrl.p.prevent=""
          @keydown.window.meta.p.prevent="">
-        <div class="relative shadow-2xl bg-white rounded-sm transition-all duration-300">
-            <canvas id="pdf-canvas" class="block"></canvas>
-            
-            <!-- Loading Overlay -->
-            <div x-show="loading" class="absolute inset-0 bg-charcoal flex flex-col items-center justify-center z-20">
-                <div class="w-12 h-12 border-4 border-amber border-t-transparent rounded-full animate-spin mb-4"></div>
-                <p class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Acquiring Content...</p>
-            </div>
+         
+        <!-- Loading Overlay -->
+        <div x-show="loading" class="fixed inset-0 bg-charcoal/80 backdrop-blur-sm flex flex-col items-center justify-center z-50">
+            <div class="w-12 h-12 border-4 border-amber border-t-transparent rounded-full animate-spin mb-4"></div>
+            <p class="text-[10px] font-black text-white uppercase tracking-[0.2em]">Loading Document...</p>
         </div>
+
+        <template x-for="i in pageCount" :key="i">
+            <div :id="'page-container-' + i" class="relative shadow-2xl bg-white rounded-sm transition-all duration-300 flex-shrink-0" style="width: min-content;">
+                <canvas :id="'pdf-canvas-' + i" class="block mx-auto"></canvas>
+            </div>
+        </template>
     </div>
 
-    <!-- Mobile Navigation Overlay (Visible on small screens) -->
+    <!-- Mobile Navigation Overlay (Visible on small screens) - Zoom Controls -->
     <div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-4 bg-charcoal/90 backdrop-blur-xl border border-white/10 p-2 rounded-2xl shadow-2xl">
-        <button @click="prevPage()" :disabled="pageNum <= 1" class="p-4 text-white hover:text-amber disabled:opacity-20 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"></path></svg>
+        <button @click="zoomOut()" class="p-4 text-white hover:text-amber transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4"></path></svg>
         </button>
-        <div class="w-px h-6 bg-white/10"></div>
-        <button @click="nextPage()" :disabled="pageNum >= pageCount" class="p-4 text-white hover:text-amber disabled:opacity-20 transition">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+        <span class="text-xs font-black text-white w-12 text-center" x-text="Math.round(scale * 100) + '%'"></span>
+        <button @click="zoomIn()" class="p-4 text-white hover:text-amber transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
         </button>
     </div>
 </div>
@@ -97,32 +90,46 @@
     function pdfReader() {
         return {
             pageNum: {{ $progress->last_page ?? 1 }},
-            pageRendering: false,
-            pageNumPending: null,
-            scale: 1.0,
-            canvas: null,
-            ctx: null,
+            scale: 0.75, // Default scale set to 75%
             pageCount: 0,
             loading: true,
             isFullscreen: false,
             isMobile: window.innerWidth < 768,
+            observer: null,
 
             initData() {
-                if (this.isMobile) this.scale = 1.0;
+                if (this.isMobile) this.scale = 0.5;
 
                 this.loadDocument();
 
                 window.addEventListener('resize', () => {
                     this.isMobile = window.innerWidth < 768;
                 });
+
+                // IntersectionObserver to track visible page
+                this.observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.id;
+                            const num = parseInt(id.replace('page-container-', ''));
+                            if (num && num !== this.pageNum) {
+                                this.pageNum = num;
+                                this.saveProgress();
+                            }
+                        }
+                    });
+                }, { threshold: 0.5 });
             },
 
             async loadDocument() {
                 try {
-                    const loadingTask = pdfjsLib.getDocument('{{ route('user.library.pdf', $book) }}');
+                    const loadingTask = pdfjsLib.getDocument('{{ route("user.library.pdf", $book) }}');
                     _pdfDoc = await loadingTask.promise;
                     this.pageCount = _pdfDoc.numPages;
-                    this.renderPage(this.pageNum);
+                    
+                    this.$nextTick(() => {
+                        this.renderAllPages();
+                    });
                 } catch (err) {
                     console.error('PDF.js Error:', err);
                     this.loading = false;
@@ -131,14 +138,40 @@
                 }
             },
 
-            async renderPage(num) {
-                this.pageRendering = true;
+            async renderAllPages() {
                 this.loading = true;
+                
+                // Allow UI to update with loading screen
+                await new Promise(r => setTimeout(r, 50)); 
+                
+                let renderedValidly = 0;
+                for(let i = 1; i <= this.pageCount; i++) {
+                    await this.renderPage(i);
+                    const container = document.getElementById('page-container-' + i);
+                    if (container && this.observer) {
+                        this.observer.observe(container);
+                        renderedValidly++;
+                    }
+                }
+                
+                this.loading = false;
+                
+                // Scroll to saved progress point
+                if(this.pageNum > 1) {
+                    this.$nextTick(() => {
+                        const target = document.getElementById('page-container-' + this.pageNum);
+                        if(target) target.scrollIntoView({ behavior: 'smooth' });
+                    });
+                }
+            },
 
+            async renderPage(num) {
                 try {
                     if (!_pdfDoc) return;
                     const page = await _pdfDoc.getPage(num);
-                    const canvas = document.getElementById('pdf-canvas');
+                    const canvas = document.getElementById('pdf-canvas-' + num);
+                    if (!canvas) return;
+                    
                     const ctx = canvas.getContext('2d');
                     const outputScale = window.devicePixelRatio || 1;
                     const viewport = page.getViewport({ scale: this.scale });
@@ -159,57 +192,26 @@
                     };
 
                     await page.render(renderContext).promise;
-                    this.pageRendering = false;
-                    this.loading = false;
-
-                    if (this.pageNumPending !== null) {
-                        this.renderPage(this.pageNumPending);
-                        this.pageNumPending = null;
-                    }
-
-                    this.saveProgress();
                 } catch (err) {
                     console.error('Error rendering page:', err);
-                    this.loading = false;
-                    alert(`Rendering error: ${err.message}. Please refresh or try another browser.`);
                 }
-            },
-
-            queueRenderPage(num) {
-                if (num < 1 || num > this.pageCount) return;
-                this.pageNum = num;
-                
-                if (this.pageRendering) {
-                    this.pageNumPending = num;
-                } else {
-                    this.renderPage(num);
-                }
-            },
-
-            prevPage() {
-                if (this.pageNum <= 1) return;
-                this.queueRenderPage(this.pageNum - 1);
-            },
-
-            nextPage() {
-                if (this.pageNum >= this.pageCount) return;
-                this.queueRenderPage(this.pageNum + 1);
             },
 
             zoomIn() {
+                if (this.scale >= 2.0) return;
                 this.scale += 0.25;
-                this.renderPage(this.pageNum);
+                this.renderAllPages();
             },
 
             zoomOut() {
                 if (this.scale <= 0.5) return;
                 this.scale -= 0.25;
-                this.renderPage(this.pageNum);
+                this.renderAllPages();
             },
 
             async saveProgress() {
                 try {
-                    await fetch('{{ route('user.library.progress') }}', {
+                    await fetch('{{ route("user.library.progress") }}', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

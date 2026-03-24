@@ -346,11 +346,25 @@
                                                     <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
                                                             @if(in_array($borrowing->status, ['out', 'approved']))
-                                                                <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
-                                                                        title="Extend Due Date"
-                                                                        class="p-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl hover:bg-theme-accent hover:text-white hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
-                                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                </button>
+                                                                @if($borrowing->extension_status === 'rejected')
+                                                                    <div class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-bold uppercase tracking-widest text-center cursor-not-allowed" title="Extension was rejected">Ext. Rejected</div>
+                                                                @elseif($borrowing->extension_status === 'approved')
+                                                                    <div class="px-3 py-1.5 bg-green-50 text-green-600 border border-green-200 rounded-lg text-xs font-bold uppercase tracking-widest text-center">Extended</div>
+                                                                @elseif($borrowing->extension_status === 'pending')
+                                                                    <div class="px-3 py-1.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-lg text-xs font-bold uppercase tracking-widest text-center opacity-75">Pending Ext.</div>
+                                                                @elseif(!$borrowing->extension_requested)
+                                                                    <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
+                                                                            title="Extend Due Date"
+                                                                            class="p-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl hover:bg-theme-accent hover:text-white hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
+                                                                        <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                                    </button>
+                                                                @else
+                                                                    <button @click="alert('You can only request an extension 1 time per borrowing.')" 
+                                                                            title="Extension Already Requested"
+                                                                            class="p-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl cursor-not-allowed opacity-50">
+                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                                                    </button>
+                                                                @endif
                                                             @endif
                                                         </div>
                                                     </td>
@@ -397,10 +411,29 @@
                                         Schedule: {{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }} — Due: {{ \Carbon\Carbon::parse($borrowing->end_time)->format('M d') }}
                                     </div>
                                     @if(in_array($borrowing->status, ['out', 'approved']))
-                                    <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
-                                            class="w-full mt-2 py-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
-                                        Extend Due Date
-                                    </button>
+                                        @if($borrowing->extension_status === 'rejected')
+                                            <div class="w-full mt-2 py-2.5 bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-bold uppercase tracking-widest text-center cursor-not-allowed" title="Extension was rejected">
+                                                Ext. Rejected
+                                            </div>
+                                        @elseif($borrowing->extension_status === 'approved')
+                                            <div class="w-full mt-2 py-2.5 bg-green-50 text-green-600 border border-green-200 rounded-xl text-xs font-bold uppercase tracking-widest text-center">
+                                                Extended
+                                            </div>
+                                        @elseif($borrowing->extension_status === 'pending')
+                                            <div class="w-full mt-2 py-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest text-center opacity-75">
+                                                Pending Ext.
+                                            </div>
+                                        @elseif(!$borrowing->extension_requested)
+                                            <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
+                                                    class="w-full mt-2 py-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
+                                                Extend Due Date
+                                            </button>
+                                        @else
+                                            <button @click="alert('You can only request an extension 1 time per borrowing.')"
+                                                    class="w-full mt-2 py-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest cursor-not-allowed opacity-50">
+                                                Extend Due Date (Max 1)
+                                            </button>
+                                        @endif
                                     @endif
                                 </div>
                                 @endforeach

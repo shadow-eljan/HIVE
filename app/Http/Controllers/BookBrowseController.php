@@ -8,7 +8,7 @@ class BookBrowseController extends Controller
 {
     public function index()
     {
-        $books = Book::with('bookings')->orderBy('title')->get();
+        $books = Book::active()->with('bookings')->orderBy('title')->get();
 
 
 
@@ -16,7 +16,7 @@ class BookBrowseController extends Controller
             // Match Admin Inventory Logic:
             // 1. "Active Bookings" (Borrowed) are those with status 'out'
             $activeBookingsCount = $book->bookings->where('status', 'out')->count();
-            
+
             // 2. "Remaining Stock" (Available) is Stock - Active Bookings
             $book->remaining_stock = max(0, $book->stock - $activeBookingsCount);
 
@@ -39,22 +39,22 @@ class BookBrowseController extends Controller
         $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_type', Book::class)
             ->whereIn('status', ['pending', 'approved', 'out'])
-            ->where(function($query) {
+            ->where(function ($query) {
                 // Choice 1: Physical books
-                $query->whereExists(function($q) {
+                $query->whereExists(function ($q) {
                     $q->select(\Illuminate\Support\Facades\DB::raw(1))
                         ->from('books')
                         ->whereColumn('books.id', 'bookings.bookable_id')
                         ->where('type', 'Physical');
                 })
-                // Choice 2: Virtual books that haven't expired
-                ->orWhere(function($sq) {
-                    $sq->whereExists(function($q) {
+                    // Choice 2: Virtual books that haven't expired
+                    ->orWhere(function ($sq) {
+                    $sq->whereExists(function ($q) {
                         $q->select(\Illuminate\Support\Facades\DB::raw(1))
                             ->from('books')
                             ->whereColumn('books.id', 'bookings.bookable_id')
                             ->where('type', 'Virtual');
-                    })->where(function($q) {
+                    })->where(function ($q) {
                         $q->whereNull('end_time')->orWhere('end_time', '>', now());
                     });
                 });
@@ -67,6 +67,7 @@ class BookBrowseController extends Controller
     public function show($id)
     {
         $book = Book::with('bookings')->findOrFail($id);
+        $bookDeleted = (bool) $book->is_deleted;
 
         // Match Admin Inventory Logic
         $activeBookingsCount = $book->bookings->where('status', 'out')->count();
@@ -86,27 +87,27 @@ class BookBrowseController extends Controller
         $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_id', $book->id)
             ->where('bookable_type', Book::class)
-            ->whereIn('status', ['pending', 'approved', 'out'])
-            ->where(function($query) {
-                $query->whereExists(function($q) {
+            ->whereIn('status', ['pending', 'approved', 'handover_pending', 'out'])
+            ->where(function ($query) {
+                $query->whereExists(function ($q) {
                     $q->select(\Illuminate\Support\Facades\DB::raw(1))
                         ->from('books')
                         ->whereColumn('books.id', 'bookings.bookable_id')
                         ->where('type', 'Physical');
-                })->orWhere(function($sq) {
-                    $sq->whereExists(function($q) {
+                })->orWhere(function ($sq) {
+                    $sq->whereExists(function ($q) {
                         $q->select(\Illuminate\Support\Facades\DB::raw(1))
                             ->from('books')
                             ->whereColumn('books.id', 'bookings.bookable_id')
                             ->where('type', 'Virtual');
-                    })->where(function($q) {
+                    })->where(function ($q) {
                         $q->whereNull('end_time')->orWhere('end_time', '>', now());
                     });
                 });
             })
             ->get();
 
-        return view('user.book-details', compact('book', 'userBookings'));
+        return view('user.book-details', compact('book', 'userBookings', 'bookDeleted'));
     }
 }
 
