@@ -6,13 +6,13 @@
     <div class="flex flex-col h-full bg-theme-bg overflow-hidden relative" x-data="createBookManager()">
         <!-- Background Overlay -->
         <div class="fixed inset-0 pointer-events-none z-0" style="background-image: url('{{ asset('images/hexagon-pattern.png') }}'); 
-                                                                            background-repeat: repeat; 
-                                                                            background-size: 750px; 
-                                                                            opacity: 0.085;"></div>
+                                                                background-repeat: repeat; 
+                                                                background-size: 750px; 
+                                                                opacity: 0.085;"></div>
 
         <div
-            class="flex-1 overflow-y-auto p-8 lg:p-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
-            <div class="max-w-7xl mx-auto">
+            class="flex-1 overflow-y-auto px-8 py-8 lg:px-10 lg:py-10 scrollbar-thin scrollbar-thumb-theme-border scrollbar-track-transparent relative z-10">
+            <div class="w-full">
                 <!-- Header -->
                 <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
                     <div>
@@ -59,11 +59,6 @@
                                     class="w-full pl-16 pr-8 py-4 bg-theme-surface border border-theme-border rounded-2xl focus:ring-2 focus:ring-amber focus:border-amber font-bold text-theme-text-primary placeholder:text-theme-text-muted/50 transition-all text-sm">
                             </div>
                             <div class="flex gap-4 w-full md:w-auto">
-                                <a href="{{ request('show_deleted') ? route('admin.books') : route('admin.books', ['show_deleted' => 1]) }}"
-                                    class="flex-1 md:flex-none px-6 py-4 border-theme-border bg-theme-surface rounded-2xl text-[10px] font-black uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px] text-theme-text-primary flex items-center justify-center gap-2 hover:bg-theme-accent-subtle transition">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request('show_deleted') ? 'bg-crimson' : 'bg-gray-400' }}"></span>
-                                    {{ request('show_deleted') ? 'BACK TO ACTIVE' : 'SHOW DELETED' }}
-                                </a>
                                 <select x-model="typeFilter"
                                     class="flex-1 md:flex-none px-6 py-4 border-theme-border bg-theme-surface rounded-2xl text-xs font-bold uppercase tracking-widest focus:ring-2 focus:ring-amber shadow-sm min-w-[140px] text-theme-text-primary">
                                     <option value="ALL">TYPE: ALL</option>
@@ -81,21 +76,21 @@
                     </div>
 
                     <!-- Enhanced Table -->
-                    <div class="overflow-x-auto">
+                    <div class="hidden xl:block overflow-x-auto">
                         <table class="w-full">
                             <thead class="bg-theme-bg/50">
                                 <tr>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Details</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Asset Type</th>
                                     <th
-                                        class="px-8 py-5 text-left text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-left text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Inventory Status</th>
                                     <th
-                                        class="px-8 py-5 text-right text-[10px] font-black text-theme-text-muted uppercase tracking-widest">
+                                        class="px-8 py-5 text-right text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                         Actions</th>
                                 </tr>
                             </thead>
@@ -108,12 +103,7 @@
                                         <td class="px-8 py-6">
                                             <div class="flex items-center gap-4">
                                                 <div
-                                                    class="w-12 aspect-[2/3] bg-theme-bg border border-theme-border rounded-xl overflow-hidden shrink-0 shadow-sm transition-transform group-hover:scale-105 relative">
-                                                    @if($book->is_deleted)
-                                                        <div class="absolute inset-0 bg-crimson/80 flex items-center justify-center z-10 backdrop-blur-[1px]">
-                                                            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                                                        </div>
-                                                    @endif
+                                                    class="w-12 aspect-[2/3] bg-theme-bg border border-theme-border rounded-xl overflow-hidden shrink-0 shadow-sm transition-transform group-hover:scale-105">
                                                     <template x-if="{{ $book->cover_image_url ? 'true' : 'false' }}">
                                                         <img src="{{ $book->cover_image_url }}"
                                                             class="w-full h-full object-cover">
@@ -133,11 +123,11 @@
                                                 </div>
                                                 <div>
                                                     <div
-                                                        class="font-bold text-theme-text-primary group-hover:text-amber transition-colors leading-tight text-lg">
+                                                        class="font-semibold text-theme-text-secondary group-hover:text-amber transition-colors leading-tight text-sm">
                                                         {{ $book->title }}
                                                     </div>
                                                     <div
-                                                        class="text-xs font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
+                                                        class="text-[10px] font-semibold text-theme-text-muted mt-1 uppercase tracking-wider">
                                                         by {{ $book->author }}</div>
                                                     @if($book->isbn)
                                                         <div class="text-[10px] font-medium text-theme-text-muted/60 mt-0.5">ISBN:
@@ -149,7 +139,7 @@
                                         </td>
                                         <td class="px-8 py-6">
                                             <span
-                                                class="px-3 py-1 text-[10px] font-bold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
+                                                class="px-3 py-1 text-[10px] font-semibold rounded-full tracking-wider border {{ $book->type === 'Virtual' ? 'bg-amber/10 text-amber border-amber/20' : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20' }}">
                                                 {{ strtoupper($book->type) }}
                                             </span>
                                         </td>
@@ -161,23 +151,23 @@
                                             @endphp
                                             <div class="flex flex-col gap-1.5">
                                                 <span
-                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-bold rounded-full w-fit tracking-wider
-                                                                                                                                                                {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
+                                                    class="inline-flex items-center px-3 py-1 text-[10px] font-semibold rounded-full w-fit tracking-wider
+                                                                                                                                        {{ $isAvailable ? 'bg-green-500/10 text-green-600 border border-green-200' : 'bg-crimson/10 text-crimson border border-crimson/20' }}">
                                                     <span
                                                         class="w-1.5 h-1.5 rounded-full bg-current mr-2 {{ $isAvailable ? 'animate-pulse' : '' }}"></span>
                                                     {{ $isAvailable ? 'AVAILABLE' : 'OUT OF STOCK' }}
                                                 </span>
                                                 @if(!$isVirtual)
                                                     <div
-                                                        class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">
+                                                        class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">
                                                         {{ $remainingStock }}/{{ $book->stock ?? 1 }} IN STOCK
                                                     </div>
                                                     <div
-                                                        class="text-[10px] font-bold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
+                                                        class="text-[10px] font-semibold mt-1 uppercase tracking-widest {{ $book->number_of_bookings >= $book->stock ? 'text-red-500' : 'text-blue-500' }}">
                                                         {{ $book->number_of_bookings }}/{{ $book->stock ?? 1 }} BOOKINGS
                                                     </div>
                                                 @else
-                                                    <div class="text-[10px] font-bold text-amber uppercase tracking-widest">
+                                                    <div class="text-[10px] font-semibold text-amber uppercase tracking-widest">
                                                         UNLIMITED DIGITAL</div>
                                                 @endif
                                             </div>
@@ -190,19 +180,25 @@
                                                         title="View Borrowers">
                                                         <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
-                                                            </path>
+                                                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
                                                         </svg>
-                                                    </button>
-                                                    <button @click="triggerDelete({{ json_encode($book) }})"
-                                                        class="p-2.5 bg-crimson/5 text-crimson border border-crimson/10 rounded-xl hover:bg-crimson hover:text-white transition shadow-sm">
-                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
-                                                            </path>
-                                                        </svg>
-                                                    </button>
-                                                @endif
+                                                    </a>
+                                                <button @click="openEdit({{ json_encode($book) }})"
+                                                    class="p-2.5 bg-theme-surface border border-theme-border text-theme-text-muted rounded-xl hover:bg-theme-accent-subtle hover:text-theme-accent hover:shadow-md hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                                                        </path>
+                                                    </svg>
+                                                </button>
+                                                <button @click="triggerDelete({{ json_encode($book) }})"
+                                                    class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                                        </path>
+                                                    </svg>
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>
@@ -312,9 +308,8 @@
             <!-- Asset Modal -->
             <template x-teleport="body">
                 <div x-show="bookModal"
-                    class="fixed inset-0 z-9999 flex items-start justify-center p-4 bg-charcoal/40 backdrop-blur-md overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
-                    x-cloak @click.self="bookModal = false">
-
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
+                    @click.self="bookModal = false">
                     <div class="bg-theme-surface rounded-3xl w-full max-w-md overflow-hidden shadow-2xl transform transition-all border border-theme-border"
                         x-show="bookModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
@@ -336,10 +331,10 @@
                             <div x-show="!editMode">
                                 <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data"
                                     class="space-y-6" @submit.prevent="window.submitAjax({
-                                                        url: $el.action,
-                                                        data: new FormData($el),
-                                                        onSuccess: () => { bookModal = false; window.location.reload(); }
-                                                    })">
+                                            url: $el.action,
+                                            data: new FormData($el),
+                                            onSuccess: () => { bookModal = false; window.location.reload(); }
+                                        })">
                                     @csrf
                                     <!-- Type Toggle -->
                                     <div class="bg-theme-bg p-2 rounded-2xl flex gap-2 mb-8 border border-theme-border">
@@ -367,13 +362,12 @@
                                             <input type="text" name="author" x-model="selectedBook.author"
                                                 placeholder="Author Name" required
                                                 class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
-                                            <input type="text" name="isbn" x-model="selectedBook.isbn"
+                                            <input type="text" name="isbn" x-model="selectedBook.isbn" 
                                                 :placeholder="selectedBook.type === 'Physical' ? 'ISBN *' : 'ISBN (Optional)'"
                                                 :required="selectedBook.type === 'Physical'"
                                                 class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                         </div>
                                     </div>
-
 
                                     <div class="grid grid-cols-2 gap-4 mt-4">
                                         <div x-show="selectedBook.type === 'Physical'">
@@ -430,10 +424,10 @@
                             <div x-show="editMode">
                                 <form :action="'/admin/books/' + selectedBook.id" method="POST"
                                     enctype="multipart/form-data" class="space-y-6" @submit.prevent="window.submitAjax({
-                                                        url: $el.action,
-                                                        data: new FormData($el),
-                                                        onSuccess: () => { bookModal = false; window.location.reload(); }
-                                                    })">
+                                            url: $el.action,
+                                            data: new FormData($el),
+                                            onSuccess: () => { bookModal = false; window.location.reload(); }
+                                        })">
                                     @csrf
                                     @method('PUT')
 
@@ -473,7 +467,7 @@
                                                         class="block text-[10px] font-black text-theme-text-muted mb-2 uppercase tracking-widest">
                                                         ISBN <span x-show="selectedBook.type === 'Physical'">*</span>
                                                     </label>
-                                                    <input type="text" name="isbn" x-model="selectedBook.isbn"
+                                                    <input type="text" name="isbn" x-model="selectedBook.isbn" 
                                                         :required="selectedBook.type === 'Physical'"
                                                         class="w-full px-4 py-4 bg-theme-bg border border-theme-border rounded-2xl font-bold text-theme-text-primary focus:ring-2 focus:ring-amber transition">
                                                 </div>
@@ -537,9 +531,8 @@
             <!-- Smart Catalog Modal � Redesigned -->
             <template x-teleport="body">
                 <div x-show="smartCatalogModal"
-                    class="fixed inset-0 z-9999 flex items-start justify-center p-4 bg-charcoal/40 backdrop-blur-md overflow-y-auto py-12 scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent"
-                    x-cloak @click.self="closeSmartCatalog()">
-
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
+                    @click.self="closeSmartCatalog()">
                     <div class="bg-theme-surface rounded-[2.5rem] w-full max-w-4xl overflow-hidden shadow-2xl border border-theme-border"
                         x-show="smartCatalogModal" x-transition:enter="ease-out duration-300"
                         x-transition:enter-start="opacity-0 scale-95 translate-y-4"
@@ -760,8 +753,8 @@
                                                         <span
                                                             class="px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider border"
                                                             :class="selectedBook.type === 'Virtual'
-                                                                                                    ? 'bg-amber/10 text-amber border-amber/20'
-                                                                                                    : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
+                                                                                        ? 'bg-amber/10 text-amber border-amber/20'
+                                                                                        : 'bg-theme-text-muted/10 text-theme-text-muted border-theme-text-muted/20'"
                                                             x-text="selectedBook.type"></span>
                                                     </div>
 
@@ -982,7 +975,7 @@
             </template>
             <template x-teleport="body">
                 <div x-show="deleteModal"
-                    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-md" x-cloak
+                    class="fixed inset-0 z-9999 flex items-center justify-center p-4 bg-charcoal/40 backdrop-blur-md" x-cloak
                     @click.self="deleteModal = false">
                     <div class="bg-theme-surface rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transform transition-all border border-theme-border font-sans"
                          x-show="deleteModal"
@@ -1205,14 +1198,6 @@
                         triggerDelete(book) {
                             this.selectedBook = { ...book };
                             this.deleteModal = true;
-                        },
-
-                        triggerRestore(book) {
-                            if (confirm(`Are you sure you want to restore "${book.title}" to the active catalog?`)) {
-                                window.submitAjax(`/admin/books/${book.id}/restore`, 'POST', { _token: '{{ csrf_token() }}' },
-                                    () => window.location.reload()
-                                );
-                            }
                         },
 
                         matchesSearch(title, author, type, isAvailable) {

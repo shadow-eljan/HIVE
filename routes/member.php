@@ -18,7 +18,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/library', [BookBrowseController::class, 'index'])->name('library');
         Route::get('/bookings', [SeatBrowseController::class, 'index'])->name('bookings');
-        Route::get('/my-requests', [MyRequestsController::class, 'index'])->name('requests');
+        Route::get('/requests', [MyRequestsController::class, 'index'])->name('requests');
         
         // PDF Reader Routes
         Route::get('/library/read/{book}', [BookReaderController::class, 'show'])->name('library.read');

@@ -199,7 +199,7 @@
                                                         $name = 'Full Table ' . ($booking->bookable->table_number ?? '?');
                                                     }
                                                 @endphp
-                                                <tr data-booking-id="{{ $booking->id }}" class="hover:bg-theme-accent-subtle/20 transition-colors group">
+                                                <tr class="hover:bg-theme-accent-subtle/20 transition-colors group">
                                                     <td class="px-8 py-6">
                                                         <div class="flex items-center gap-4">
                                                             <div class="w-11 h-16 bg-theme-bg/50 rounded-xl flex items-center justify-center text-theme-accent-text border border-theme-border group-hover:bg-theme-surface group-hover:shadow-sm transition-all">
@@ -231,7 +231,7 @@
                                                     </td>
                                                     <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
-                                                            @if($booking->status === 'pending')
+                                                            @if(in_array($booking->status, ['pending', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;" 
                                                                         title="Cancel Reservation"
                                                                         class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
@@ -263,7 +263,7 @@
                                         default => 'bg-theme-bg text-theme-text-muted border-theme-border'
                                     };
                                 @endphp
-                                <div data-booking-id="{{ $booking->id }}" class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
+                                <div class="p-5 space-y-3 hover:bg-theme-accent-subtle/20 transition-colors">
                                     <div class="flex items-start justify-between gap-3">
                                         <div>
                                             <div class="font-semibold text-theme-text-secondary text-sm">{{ $name }}</div>
@@ -276,7 +276,7 @@
                                     <div class="text-xs font-semibold text-theme-text-muted">
                                         {{ \Carbon\Carbon::parse($booking->start_time)->format('M d, H:i') }} — {{ \Carbon\Carbon::parse($booking->end_time)->format('H:i') }}
                                     </div>
-                                    @if($booking->status === 'pending')
+                                    @if(in_array($booking->status, ['pending', 'approved']))
                                     <button @click="selectedRequestId = '{{ $booking->id }}'; showCancelModal = true;"
                                             class="w-full py-3 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95">
                                         Cancel Reservation
@@ -351,25 +351,6 @@
                                                                         class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
                                                                     <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                                                 </button>
-                                                                @if($borrowing->extension_status === 'rejected')
-                                                                    <div class="px-3 py-1.5 bg-red-50 text-red-600 border border-red-200 rounded-lg text-xs font-bold uppercase tracking-widest text-center cursor-not-allowed" title="Extension was rejected">Ext. Rejected</div>
-                                                                @elseif($borrowing->extension_status === 'approved')
-                                                                    <div class="px-3 py-1.5 bg-green-50 text-green-600 border border-green-200 rounded-lg text-xs font-bold uppercase tracking-widest text-center">Extended</div>
-                                                                @elseif($borrowing->extension_status === 'pending')
-                                                                    <div class="px-3 py-1.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-lg text-xs font-bold uppercase tracking-widest text-center opacity-75">Pending Ext.</div>
-                                                                @elseif(!$borrowing->extension_requested)
-                                                                    <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
-                                                                            title="Extend Due Date"
-                                                                            class="p-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl hover:bg-theme-accent hover:text-white hover:shadow-lg hover:shadow-theme-accent/20 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 group/btn">
-                                                                        <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                    </button>
-                                                                @else
-                                                                    <button @click="alert('You can only request an extension 1 time per borrowing.')" 
-                                                                            title="Extension Already Requested"
-                                                                            class="p-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl cursor-not-allowed opacity-50">
-                                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                                                    </button>
-                                                                @endif
                                                             @endif
                                                         </div>
                                                     </td>
@@ -420,29 +401,6 @@
                                             class="w-full mt-2 py-3 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-amber-dark transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">
                                         Extend Due Date
                                     </button>
-                                        @if($borrowing->extension_status === 'rejected')
-                                            <div class="w-full mt-2 py-2.5 bg-red-50 text-red-600 border border-red-200 rounded-xl text-xs font-bold uppercase tracking-widest text-center cursor-not-allowed" title="Extension was rejected">
-                                                Ext. Rejected
-                                            </div>
-                                        @elseif($borrowing->extension_status === 'approved')
-                                            <div class="w-full mt-2 py-2.5 bg-green-50 text-green-600 border border-green-200 rounded-xl text-xs font-bold uppercase tracking-widest text-center">
-                                                Extended
-                                            </div>
-                                        @elseif($borrowing->extension_status === 'pending')
-                                            <div class="w-full mt-2 py-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest text-center opacity-75">
-                                                Pending Ext.
-                                            </div>
-                                        @elseif(!$borrowing->extension_requested)
-                                            <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
-                                                    class="w-full mt-2 py-2.5 bg-theme-accent-subtle text-theme-accent-text border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest active:scale-95 transition-all">
-                                                Extend Due Date
-                                            </button>
-                                        @else
-                                            <button @click="alert('You can only request an extension 1 time per borrowing.')"
-                                                    class="w-full mt-2 py-2.5 bg-theme-bg text-theme-text-muted border border-theme-border rounded-xl text-xs font-bold uppercase tracking-widest cursor-not-allowed opacity-50">
-                                                Extend Due Date (Max 1)
-                                            </button>
-                                        @endif
                                     @endif
                                 </div>
                                 @endforeach
@@ -586,42 +544,13 @@
 
                     <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">Are you sure you want to cancel this request? This action cannot be undone.</p>
                     
-                    <div x-data="{ cancelling: false }" class="flex gap-3">
+                    <div class="flex gap-3">
                         <button @click="showCancelModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Go Back</button>
-                        <button @click="
-                            cancelling = true;
-                            fetch(cancelUrl, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                    'Accept': 'application/json',
-                                    'Content-Type': 'application/json',
-                                },
-                                body: JSON.stringify({ booking_id: selectedRequestId })
-                            })
-                            .then(r => r.json())
-                            .then(data => {
-                                if (data.status === 'success') {
-                                    showCancelModal = false;
-                                    document.querySelectorAll('[data-booking-id]').forEach(el => {
-                                        if (el.dataset.bookingId == selectedRequestId) {
-                                            el.style.transition = 'opacity 0.3s, transform 0.3s';
-                                            el.style.opacity = '0';
-                                            el.style.transform = 'scale(0.95)';
-                                            setTimeout(() => el.remove(), 300);
-                                        }
-                                    });
-                                }
-                                cancelling = false;
-                            })
-                            .catch(() => { cancelling = false; })
-                        "
-                        :disabled="cancelling"
-                        class="flex-1 py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none disabled:opacity-60">
-                            <span x-show="!cancelling">Yes, Cancel</span>
-                            <span x-show="cancelling">Cancelling...</span>
-                        </button>
+                        <form :action="cancelUrl" method="POST" class="flex-1">
+                            @csrf
+                            <input type="hidden" name="booking_id" :value="selectedRequestId">
+                            <button type="submit" class="w-full py-3 bg-crimson text-white rounded-xl font-medium text-[0.88rem] hover:bg-red-700 transition-colors border-none">Yes, Cancel</button>
+                        </form>
                     </div>
                 </div>
             </div>
@@ -645,43 +574,13 @@
                     <div class="border-b border-dashed border-theme-border/40 mb-6"></div>
 
                     <p class="text-[0.875rem] px-1 text-theme-text-muted mb-8 leading-relaxed">This will extend your due date by 3 days. Note that extensions are subject to availability and policy limits.</p>
-
-                    <div id="extendFeedback" class="hidden mb-4 px-4 py-3 rounded-xl text-sm font-semibold"></div>
-
-                    <div x-data="{ extending: false }" class="flex gap-3">
+                    
+                    <div class="flex gap-3">
                         <button @click="showExtendModal = false" class="flex-1 py-3 bg-white border border-theme-border rounded-xl font-medium text-[0.88rem] text-theme-text-muted hover:text-theme-text-primary transition-colors">Cancel</button>
-                        <button @click="
-                            extending = true;
-                            document.getElementById('extendFeedback').classList.add('hidden');
-                            fetch(extendUrl, {
-                                method: 'POST',
-                                headers: {
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                                    'X-Requested-With': 'XMLHttpRequest',
-                                    'Accept': 'application/json',
-                                },
-                            })
-                            .then(r => r.json())
-                            .then(data => {
-                                const fb = document.getElementById('extendFeedback');
-                                fb.classList.remove('hidden', 'bg-green-50', 'text-green-700', 'bg-red-50', 'text-crimson');
-                                if (data.status === 'success') {
-                                    fb.classList.add('bg-green-50', 'text-green-700');
-                                    fb.textContent = data.message;
-                                    setTimeout(() => { showExtendModal = false; window.location.reload(); }, 1500);
-                                } else {
-                                    fb.classList.add('bg-red-50', 'text-crimson');
-                                    fb.textContent = data.message || 'Something went wrong.';
-                                }
-                                extending = false;
-                            })
-                            .catch(() => { extending = false; })
-                        "
-                        :disabled="extending"
-                        class="flex-1 py-3 bg-accent-gradient text-white rounded-xl font-medium text-[0.88rem] transition-colors border-none disabled:opacity-60">
-                            <span x-show="!extending">Confirm Extension</span>
-                            <span x-show="extending">Requesting...</span>
-                        </button>
+                        <form :action="extendUrl" method="POST" class="flex-1">
+                            @csrf
+                            <button type="submit" class="w-full py-3 bg-accent-gradient text-white rounded-xl font-medium text-[0.88rem] hover:bg-theme-accent-hover transition-colors border-none">Confirm Extension</button>
+                        </form>
                     </div>
                 </div>
             </div>
