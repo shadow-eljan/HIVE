@@ -43,9 +43,15 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        // If it's today and in the very recent past (within 10 mins), just use now() to be safe
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Prevent duplicate booking of same seat
@@ -150,9 +156,14 @@ class BookingController extends Controller
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Prevent duplicate booking of same table
@@ -243,8 +254,14 @@ class BookingController extends Controller
 
             // Use provided start_date or default to today
             $startDate = $request->start_date ? \Carbon\Carbon::parse($request->start_date) : now();
-            $start = $startDate->setHour(9)->setMinute(0)->setSecond(0);
-            $end = $start->copy()->addDays($request->duration_days)->setHour(17)->setMinute(0);
+            
+            // If starting today, don't force 9 AM if it's already past 9 AM
+            if ($startDate->isToday() && now()->hour >= 9) {
+                $start = now()->startOfMinute();
+            } else {
+                $start = $startDate->setHour(9)->setMinute(0)->setSecond(0);
+            }
+            $end = $start->copy()->addDays((int)$request->duration_days)->setHour(17)->setMinute(0);
         } else {
             $request->validate([
                 'date'       => ['required', 'date', 'after_or_equal:today'],
@@ -257,9 +274,14 @@ class BookingController extends Controller
             $end = \Carbon\Carbon::parse($request->end_date . ' ' . $request->end_time);
         }
 
-        if ($start->lt(now()->startOfMinute())) {
+        // Allow 10-minute grace period for same-day bookings
+        if ($start->lt(now()->subMinutes(10))) {
             $msg = 'Start time cannot be in the past.';
             return $request->ajax() ? response()->json(['status' => 'error', 'message' => $msg], 422) : back()->with('error', $msg);
+        }
+
+        if ($start->isPast()) {
+            $start = now()->startOfMinute();
         }
 
         // Hard Cap: Max borrowing time 1 week
@@ -288,6 +310,10 @@ class BookingController extends Controller
                     $query->where('type', 'Virtual');
                 })
                 ->whereIn('status', ['pending', 'approved', 'out', 'handover_pending'])
+                ->where(function($q) {
+                    $q->whereNull('end_time')
+                      ->orWhere('end_time', '>', now());
+                })
                 ->count();
 
             if ($activeVirtualCount >= 3) {
