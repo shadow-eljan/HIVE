@@ -399,9 +399,12 @@ class BookingController extends Controller
             return back()->with('error', 'Extensions can only be requested when you have 2 or fewer days remaining.');
         }
 
-        // Cannot request if already pending
-        if ($booking->extension_requested && $booking->extension_status === 'pending') {
-            return back()->with('error', 'An extension request is already pending for this book.');
+        // Cannot request if already requested at all (1 time limit)
+        if ($booking->extension_requested) {
+            if ($booking->extension_status === 'pending') {
+                return back()->with('error', 'An extension request is already pending for this book.');
+            }
+            return back()->with('error', 'You can only request an extension 1 time per borrowing.');
         }
 
         $booking->update([

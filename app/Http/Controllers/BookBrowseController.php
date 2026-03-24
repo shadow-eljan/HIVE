@@ -87,7 +87,7 @@ class BookBrowseController extends Controller
         $userBookings = \App\Models\Booking::where('user_id', \Illuminate\Support\Facades\Auth::id())
             ->where('bookable_id', $book->id)
             ->where('bookable_type', Book::class)
-            ->whereIn('status', ['pending', 'approved', 'out'])
+            ->whereIn('status', ['pending', 'approved', 'handover_pending', 'out'])
             ->where(function ($query) {
                 $query->whereExists(function ($q) {
                     $q->select(\Illuminate\Support\Facades\DB::raw(1))

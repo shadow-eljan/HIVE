@@ -4,8 +4,13 @@
 
 @section('content')
     @php
-        $isPending = $userBookings->where('status', 'pending')->first();
-        $isActive = $userBookings->whereIn('status', ['approved', 'out'])->first();
+        if (strtolower($book->type) === 'virtual') {
+            $isPending = $userBookings->where('status', 'pending')->first();
+            $isActive = $userBookings->whereIn('status', ['approved', 'out'])->first();
+        } else {
+            $isPending = $userBookings->whereIn('status', ['pending', 'approved', 'handover_pending'])->first();
+            $isActive = $userBookings->where('status', 'out')->first();
+        }
 
         $type = strtolower($book->type) === 'virtual' ? 'digital' : 'physical';
         $status = 'available';

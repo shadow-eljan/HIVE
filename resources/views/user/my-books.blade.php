@@ -153,9 +153,17 @@
                                                         $canExtend = $diffInDays <= 2 && !$booking->end_time->isPast();
                                                     @endphp
 
-                                                    @if($booking->extension_requested)
+                                                    @if($booking->extension_status === 'approved')
+                                                        <span class="px-4 py-2 bg-green-500/10 border border-green-200 text-green-600 rounded-lg text-xs font-bold uppercase tracking-wide opacity-90">
+                                                            Extended
+                                                        </span>
+                                                    @elseif($booking->extension_status === 'rejected')
+                                                        <span class="px-4 py-2 bg-red-500/10 border border-red-200 text-red-600 rounded-lg text-xs font-bold uppercase tracking-wide opacity-90 cursor-not-allowed" title="Extension was rejected">
+                                                            Ext. Rejected
+                                                        </span>
+                                                    @elseif($booking->extension_requested)
                                                         <span class="px-4 py-2 bg-theme-bg border border-theme-border text-theme-text-muted rounded-lg text-xs font-bold uppercase tracking-wide opacity-75">
-                                                            Pending
+                                                            Pending Ext.
                                                         </span>
                                                     @elseif($canExtend)
                                                         <form action="{{ route('user.books.extend', $booking) }}" method="POST">
