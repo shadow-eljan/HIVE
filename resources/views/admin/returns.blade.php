@@ -121,6 +121,8 @@
                                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
                                                     <button type="button" @click="window.submitAjax({
                                                                                 url: '{{ route('admin.extension.approve', $booking) }}',
+                                                                                confirmTitle: 'Approve Extension?',
+                                                                                confirmText: 'Are you sure you want to grant this member an extension for their return?',
                                                                                 onSuccess: (res) => { removed = true; }
                                                                             })" title="Approve Extension"
                                                         class="p-2.5 bg-amber/10 text-amber border border-amber/20 rounded-xl hover:bg-amber hover:text-charcoal hover:shadow-lg hover:shadow-amber/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
@@ -131,6 +133,9 @@
                                                     </button>
                                                     <button type="button" @click="window.submitAjax({
                                                                                 url: '{{ route('admin.extension.reject', $booking) }}',
+                                                                                confirmTitle: 'Reject Extension?',
+                                                                                confirmText: 'Are you sure you want to deny this extension request?',
+                                                                                confirmType: 'danger',
                                                                                 onSuccess: () => removed = true
                                                                             })" title="Reject Extension"
                                                         class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
@@ -237,11 +242,22 @@
                             {{-- Actions --}}
                             <div class="flex gap-2 pt-2">
                                 @if($booking->extension_requested && $booking->extension_status === 'pending')
-                                <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.approve', $booking) }}', onSuccess: (res) => { removed = true; } })"
+                                <button type="button" @click="window.submitAjax({ 
+                                    url: '{{ route('admin.extension.approve', $booking) }}', 
+                                    confirmTitle: 'Approve Extension?',
+                                    confirmText: 'Are you sure you want to approve this extension?',
+                                    onSuccess: (res) => { removed = true; } 
+                                })"
                                         class="flex-1 py-3 bg-amber/10 text-amber border border-amber/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-amber hover:text-charcoal transition-all duration-300 active:scale-95 flex items-center justify-center">
                                     Approve Ext.
                                 </button>
-                                <button type="button" @click="window.submitAjax({ url: '{{ route('admin.extension.reject', $booking) }}', onSuccess: () => removed = true })"
+                                <button type="button" @click="window.submitAjax({ 
+                                    url: '{{ route('admin.extension.reject', $booking) }}', 
+                                    confirmTitle: 'Reject Extension?',
+                                    confirmText: 'Are you sure you want to deny this extension?',
+                                    confirmType: 'danger',
+                                    onSuccess: () => removed = true 
+                                })"
                                         class="flex-1 py-3 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95 flex items-center justify-center">
                                     Reject Ext.
                                 </button>

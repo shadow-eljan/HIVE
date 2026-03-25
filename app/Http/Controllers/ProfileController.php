@@ -48,8 +48,15 @@ class ProfileController extends Controller
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'digits:10', 'regex:/^9[78]\d{8}$/'],
+            'phone' => [
+                'nullable', 
+                'string', 
+                'digits:10', 
+                'regex:/^9[78]\d{8}$/',
+                Rule::unique('users')->ignore($user->id)
+            ],
         ], [
+            'phone.unique' => 'This phone number is already associated with another account.',
             'phone.regex' => 'The phone number must be a valid 10-digit Nepal mobile number.',
             'phone.digits' => 'The phone number must be exactly 10 digits.',
         ]);

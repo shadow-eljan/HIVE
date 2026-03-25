@@ -8,7 +8,7 @@
         <!-- Header -->
         <div class="mb-12 flex items-center justify-between">
             <div>
-                <a href="{{ route('admin.members') }}" class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest flex items-center hover:text-theme-text-primary transition mb-4">
+                <a href="{{ route('admin.members') }}" class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest flex items-center hover:text-theme-text-secondary transition mb-4">
                     <svg class="w-3 h-3 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"></path></svg>
                     Back to Member Management
                 </a>
@@ -27,7 +27,7 @@
         </div>
 
         {{-- AJAX Toast --}}
-        <div id="permissionsToast" class="hidden mb-8 p-6 rounded-3xl flex items-center text-sm font-semibold uppercase tracking-wider">
+        <div id="permissionsToast" class="hidden mb-8 p-6 rounded-3xl items-center text-sm font-semibold uppercase tracking-wider">
             <div id="permissionsToastIcon" class="w-10 h-10 rounded-xl flex items-center justify-center text-white mr-4 shadow-sm shrink-0"></div>
             <p id="permissionsToastMsg"></p>
         </div>
@@ -37,7 +37,7 @@
 
             <div class="bg-theme-surface rounded-[2.5rem] shadow-xl border border-theme-border overflow-hidden">
                 <div class="p-10 border-b border-theme-border bg-theme-bg/30">
-                    <h2 class="text-xl font-bold text-theme-text-primary tracking-tight flex items-center">
+                    <h2 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight flex items-center">
                         <svg class="w-6 h-6 mr-3 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
                         Administrative Capabilities
                     </h2>
@@ -68,7 +68,7 @@
                                     @endif
                                 </div>
                                 <div>
-                                    <div class="font-bold text-theme-text-secondary tracking-tight group-hover:text-amber transition-colors">{{ $label }}</div>
+                                    <div class="font-semibold text-theme-text-secondary tracking-tight group-hover:text-amber transition-colors">{{ $label }}</div>
                                     <div class="text-[10px] uppercase font-semibold tracking-widest text-theme-text-muted mt-1 opacity-60">System Authority</div>
                                 </div>
                             </div>
@@ -84,12 +84,16 @@
                 </div>
 
                 <div class="p-10 bg-theme-bg/10 border-t border-theme-border flex justify-end gap-4">
-                    <a href="{{ route('admin.members') }}" class="px-8 py-5 bg-theme-surface border-2 border-theme-border text-theme-text-muted text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:text-theme-text-primary hover:border-theme-border/80 transition-all active:scale-95">
+                    <a href="{{ route('admin.members') }}" class="px-8 py-5 bg-theme-surface border-2 border-theme-border text-theme-text-muted text-[10px] font-bold uppercase tracking-widest rounded-2xl hover:border-theme-border/80 hover:-translate-y-0.5 transition-all active:scale-95">
                         Discard Changes
                     </a>
-                    <button type="submit" id="permissionsSaveBtn" class="px-10 py-5 bg-charcoal text-white text-[10px] font-bold uppercase tracking-[0.2em] rounded-2xl hover:bg-amber hover:text-charcoal transition-all shadow-xl hover:shadow-amber/20 active:scale-95 flex items-center gap-2">
+                    <button type="submit" id="permissionsSaveBtn" class="px-10 py-4 bg-accent-gradient text-white text-sm font-semibold rounded-xl hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 shadow-btn-primary active:scale-95"    >
                         Save Changes
                     </button>
+
+                    <!-- <button type="submit" class="px-10 py-4 bg-accent-gradient text-white text-sm font-semibold rounded-xl hover:shadow-btn-primary-hover hover:-translate-y-0.5 transition-all duration-300 shadow-btn-primary active:scale-95">
+                                Save Settings
+                            </button> -->
                 </div>
             </div>
         </form>

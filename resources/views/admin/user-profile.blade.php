@@ -20,7 +20,8 @@
                 </a>
                 <div>
                     <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-1" style="letter-spacing: -0.03em; line-height: 1.1">Member Profile</h1>
-                    <p class="text-sm text-theme-text-muted">Viewing details for <span class="text-theme-text-secondary font-semibold">{{ $user->name }}</span></p>
+                    <h2 class="font-sans text-2xl font-semibold text-theme-text-secondary tracking-tight mb-2">{{ $user->name }}</h2>
+                    <div class="text-sm text-theme-text-muted">{{ $user->email }}</div>
                 </div>
             </div>
             
@@ -47,25 +48,25 @@
                     </div>
                     
                     <div class="absolute bottom-4 right-4 translate-x-1/4 translate-y-1/4">
-                        <span class="px-5 py-2 rounded-full text-[10px] font-semibold uppercase tracking-[0.2em] border-2 border-theme-surface shadow-xl
+                        <span class="px-2 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest border-2 border-theme-surface shadow-xl
                             {{ $user->isAdmin() ? 'bg-amber text-white' : 'bg-charcoal text-white' }}">
                             {{ str_replace('_', ' ', $user->role) }}
                         </span>
                     </div>
                 </div>
 
-                <h2 class="font-display text-4xl font-bold text-theme-text-primary tracking-tight mb-2 uppercase">{{ $user->name }}</h2>
-                <div class="text-theme-text-muted font-semibold text-lg mb-12">{{ $user->email }}</div>
+                <h2 class="font-sans text-2xl font-semibold text-theme-text-secondary tracking-tight mb-2">{{ $user->name }}</h2>
+                <div class="text-sm text-theme-text-muted mb-12">{{ $user->email }}</div>
 
                 <!-- Info Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
                     <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
-                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Phone Number</span>
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-2">Phone Number</span>
                         <span class="text-base font-bold text-theme-text-secondary">{{ $user->phone ?? 'Not Registered' }}</span>
                     </div>
                     
                     <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
-                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Account Status</span>
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-2">Account Status</span>
                         <div class="flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full {{ $user->status !== 'inactive' ? 'bg-green-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]' }}"></span>
                             <span class="text-base font-bold text-theme-text-secondary capitalize">{{ $user->status ?? 'Active' }}</span>
@@ -73,12 +74,7 @@
                     </div>
 
                     <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
-                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Community ID</span>
-                        <span class="text-sm font-bold text-theme-text-secondary font-mono tracking-tighter">{{ $user->google_id ? substr($user->google_id, 0, 12).'...' : 'Local Account' }}</span>
-                    </div>
-
-                    <div class="p-6 bg-theme-bg/30 rounded-3xl border border-theme-border flex flex-col items-center text-center">
-                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-3">Member Since</span>
+                        <span class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest mb-2">Member Since</span>
                         <span class="text-base font-bold text-theme-text-secondary">{{ $user->created_at->format('M Y') }}</span>
                     </div>
                 </div>
@@ -93,20 +89,20 @@
             
             <div class="relative z-10">
                 <div class="mb-10 text-center">
-                    <h3 class="font-display text-2xl font-bold text-theme-text-primary tracking-tight uppercase">Booking Analytics</h3>
-                    <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-[0.2em] mt-2">Member Utilization Records</p>
+                    <h3 class="font-sans text-2xl font-semibold text-theme-text-primary tracking-tight">Booking Analytics</h3>
+                    <p class="text-sm text-theme-text-muted mt-2">Member Utilization Records</p>
                 </div>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
                     <!-- Booking Type -->
                     <div class="flex flex-col items-center">
-                        <h4 class="text-[9px] font-bold text-theme-text-muted uppercase tracking-[0.15em] mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Asset Distribution</h4>
+                        <h4 class="text-[9px] font-semibold text-theme-text-muted uppercase tracking-widest mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Asset Distribution</h4>
                         <div id="typeChart" class="w-full max-w-[280px]"></div>
                     </div>
 
                     <!-- Approval Status -->
                     <div class="flex flex-col items-center">
-                        <h4 class="text-[9px] font-bold text-theme-text-muted uppercase tracking-[0.15em] mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Outcome Summary</h4>
+                        <h4 class="text-[9px] font-semibold text-theme-text-muted uppercase tracking-widest mb-8 text-center border border-theme-border px-4 py-1.5 rounded-full bg-theme-bg/50">Outcome Summary</h4>
                         <div id="statusChart" class="w-full max-w-[280px]"></div>
                     </div>
                 </div>
