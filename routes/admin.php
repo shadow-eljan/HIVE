@@ -42,6 +42,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('/seats/{seat}/set-status', [CoworkingTableController::class, 'setSeatStatus'])->name('tables.setSeatStatus');
     Route::post('/tables/{coworkingTable}/unlock-all', [CoworkingTableController::class, 'unlockAllSeats'])->name('tables.unlockAll');
     Route::post('/tables/{coworkingTable}/maintenance', [CoworkingTableController::class, 'flagMaintenance'])->name('tables.maintenance');
+    Route::get('/tables/{coworkingTable}/bookings', [CoworkingTableController::class, 'bookings'])->name('tables.bookings');
     Route::post('/workspace/lockdown', [CoworkingTableController::class, 'toggleLockdown'])->name('workspace.lockdown');
     
     // Book Management

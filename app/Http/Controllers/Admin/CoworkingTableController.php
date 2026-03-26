@@ -149,6 +149,40 @@ class CoworkingTableController extends Controller
         ]);
     }
 
+    public function bookings(CoworkingTable $coworkingTable)
+    {
+        $seatIds = $coworkingTable->seats()->pluck('id');
+
+        $bookings = \App\Models\Booking::with('user', 'bookable')
+            ->where(function ($query) use ($coworkingTable, $seatIds) {
+                $query->where(function ($q) use ($coworkingTable) {
+                    $q->where('bookable_type', CoworkingTable::class)
+                      ->where('bookable_id', $coworkingTable->id);
+                })->orWhere(function ($q) use ($seatIds) {
+                    $q->where('bookable_type', \App\Models\Seat::class)
+                      ->whereIn('bookable_id', $seatIds);
+                });
+            })
+            ->whereIn('status', ['approved', 'completed', 'cancelled', 'rejected', 'pending'])
+            ->orderBy('start_time', 'desc')
+            ->get();
+
+        // Filter out auto-generated seat bookings if a full table booking exists
+        $bookings = $bookings->filter(function ($booking) use ($bookings, $coworkingTable) {
+            if ($booking->bookable_type === \App\Models\Seat::class) {
+                return !$bookings->contains(function ($tableBooking) use ($booking, $coworkingTable) {
+                    return $tableBooking->bookable_type === CoworkingTable::class &&
+                           $tableBooking->bookable_id === $coworkingTable->id &&
+                           $tableBooking->user_id === $booking->user_id &&
+                           $tableBooking->start_time == $booking->start_time;
+                });
+            }
+            return true;
+        });
+
+        return view('admin.table-bookings', compact('coworkingTable', 'bookings'));
+    }
+
     public function toggleLockdown(Request $request)
     {
         $currentState = PlatformSetting::get('workspace_lockdown', false);
