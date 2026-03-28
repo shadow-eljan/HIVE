@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\CoworkingTable;
 use App\Models\PlatformSetting;
+use App\Models\Seat;
+use App\Models\Booking;
 
 class SeatBrowseController extends Controller
 {
@@ -61,6 +63,33 @@ class SeatBrowseController extends Controller
             $userBusySlots = array_values(array_unique($userBusySlots));
         }
 
+        // Calculate 7-day availability map
+        $availabilityMap = [];
+        $totalSeatsCount = Seat::count();
+        $totalDailyMinutes = $totalSeatsCount * 10 * 60; // 10h library day
+        
+        for ($i = 0; $i < 7; $i++) {
+            $day = now()->addDays($i)->format('Y-m-d');
+            $dailyBookings = Booking::whereDate('start_time', $day)
+                ->whereIn('status', ['approved', 'pending', 'out', 'handover_pending'])
+                ->whereIn('bookable_type', [Seat::class, CoworkingTable::class])
+                ->get();
+            
+            $totalBookedMinutes = 0;
+            foreach ($dailyBookings as $b) {
+                $duration = $b->start_time->diffInMinutes($b->end_time);
+                if ($b->bookable_type === CoworkingTable::class) {
+                    $seatCount = $b->bookable ? $b->bookable->seats()->count() : 6; // Default to 6 if table relationship is missing
+                    $totalBookedMinutes += ($duration * $seatCount);
+                } else {
+                    $totalBookedMinutes += $duration;
+                }
+            }
+
+            $rate = ($totalDailyMinutes > 0) ? ($totalBookedMinutes / $totalDailyMinutes) : 0;
+            $availabilityMap[$day] = ($rate < 0.3) ? 'high' : (($rate < 0.7) ? 'mid' : 'low');
+        }
+
         // Check operating hours for UI warning
         $warning = null;
         $openTime = $requestedStart->copy()->setTime(8, 0, 0);
@@ -88,11 +117,12 @@ class SeatBrowseController extends Controller
                     ];
                 })->values(),
                 'busySlots' => $userBusySlots,
+                'availabilityMap' => $availabilityMap,
                 'warning' => $warning,
             ]);
         }
 
-        return view('user.bookings', compact('tables', 'date', 'startTime', 'duration', 'warning', 'userBusySlots'));
+        return view('user.bookings', compact('tables', 'date', 'startTime', 'duration', 'warning', 'userBusySlots', 'availabilityMap'));
     }
 }
 

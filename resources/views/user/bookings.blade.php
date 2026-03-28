@@ -10,6 +10,7 @@
     window.__bookingDuration = '{{ $duration }}';
     window.__bookingCsrf = '{{ csrf_token() }}';
     window.__bookingBusySlots = @json($userBusySlots ?? []);
+    window.__bookingAvailabilityMap = @json($availabilityMap ?? []);
 
     function bookingApp() {
         return {
@@ -249,6 +250,7 @@
             isLoading: false,
             debounceTimer: null,
             busySlots: window.__bookingBusySlots,
+            availabilityMap: window.__bookingAvailabilityMap,
 
             selectedDate: '{{ $date }}',
             selectedDateLabel: '{{ \Carbon\Carbon::parse($date)->format("D d M") }}',
@@ -261,14 +263,14 @@
             ],
 
             get calDays() {
-                const days = [], labels = ['Mo','Tu','We','Th','Fr','Sa','Su'], pool = ['high','high','mid','high','low','high','mid'];
+                const days = [], labels = ['Mo','Tu','We','Th','Fr','Sa','Su'];
                 for (let i = 0; i < 7; i++) {
                     const d = new Date(); d.setDate(d.getDate() + i);
                     const yyyy = d.getFullYear();
                     const mm = String(d.getMonth() + 1).padStart(2, '0');
                     const dd = String(d.getDate()).padStart(2, '0');
                     const dateStr = `${yyyy}-${mm}-${dd}`;
-                    days.push({ date: dateStr, day: d.getDate(), label: labels[(d.getDay()+6)%7], past: false, avail: pool[i] });
+                    days.push({ date: dateStr, day: d.getDate(), label: labels[(d.getDay()+6)%7], past: false, avail: this.availabilityMap[dateStr] || 'high' });
                 }
                 return days;
             },
@@ -317,6 +319,7 @@
                 .then(data => {
                     history.replaceState({}, '', window.location.pathname + '?' + params.toString());
                     this.busySlots = data.busySlots ?? [];
+                    this.availabilityMap = data.availabilityMap ?? this.availabilityMap;
                     window.dispatchEvent(new CustomEvent('tablesUpdated', { detail: {
                         tables: data.tables, date: this.selectedDate,
                         startTime: this.selectedTime, duration: this.selectedDuration,
