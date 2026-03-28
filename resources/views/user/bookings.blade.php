@@ -71,8 +71,8 @@
                     const occupied = seat.is_booked;
 
                     const g = document.createElementNS(NS, 'g');
+                    g.setAttribute('class', 'transition-all duration-300');
                     g.setAttribute('transform', `rotate(${rot}, ${x}, ${y})`);
-                    g.style.cursor = isMaintenance ? 'not-allowed' : (occupied ? 'not-allowed' : 'pointer');
                     g.addEventListener('click', () => { if (!isMaintenance) this.toggleSeat(tableId, seat.seat_number, occupied); });
 
                     const rect = document.createElementNS(NS, 'rect');
@@ -80,46 +80,35 @@
                     rect.setAttribute('width', 32); rect.setAttribute('height', 32);
                     rect.setAttribute('rx', 6);
                     
+                    let rectClasses = 'transition-all duration-200 ';
                     if (isMaintenance) {
-                        rect.setAttribute('fill', '#E5E7EB');
-                        rect.setAttribute('stroke', '#9CA3AF');
-                        rect.setAttribute('stroke-width', '2');
+                        rectClasses += 'fill-gray-200 stroke-gray-400 stroke-2';
                     } else if (selected) {
-                        rect.setAttribute('fill', '#DC2626');
-                        rect.setAttribute('stroke', '#DC2626');
-                        rect.setAttribute('stroke-width', '3');
+                        rectClasses += 'fill-crimson/80 stroke-crimson stroke-3';
                     } else if (occupied) {
-                        rect.setAttribute('fill', 'var(--accent-bg)');
-                        rect.setAttribute('stroke', 'var(--border)');
-                        rect.setAttribute('stroke-width', '2');
+                        rectClasses += 'fill-theme-accent-bg stroke-theme-border stroke-2 cursor-not-allowed';
                     } else {
-                        rect.setAttribute('fill', 'var(--surface)');
-                        rect.setAttribute('stroke', 'var(--border)');
-                        rect.setAttribute('stroke-width', '2');
+                        rectClasses += 'fill-theme-surface stroke-theme-border stroke-2 cursor-pointer hover:fill-amber/20 hover:stroke-amber';
                     }
+                    rect.setAttribute('class', rectClasses);
 
                     const text = document.createElementNS(NS, 'text');
                     text.setAttribute('x', x); text.setAttribute('y', y + 2);
                     text.setAttribute('text-anchor', 'middle');
                     text.setAttribute('dominant-baseline', 'middle');
                     text.setAttribute('transform', `rotate(${-rot}, ${x}, ${y + 2})`);
-                    text.setAttribute('font-size', '10');
-                    text.setAttribute('font-weight', '600');
-                    text.setAttribute('pointer-events', 'none');
                     
+                    let textClasses = 'text-[10px] font-semibold pointer-events-none transition-all ';
                     if (isMaintenance) {
-                        text.setAttribute('fill', '#9CA3AF');
-                        text.setAttribute('opacity', '1');
+                        textClasses += 'fill-gray-400!';
                     } else if (selected) {
-                        text.setAttribute('fill', '#fff');
-                        text.setAttribute('opacity', '1');
+                        textClasses += 'fill-white font-bold';
                     } else if (occupied) {
-                        text.setAttribute('fill', 'var(--text-muted)');
-                        text.setAttribute('opacity', '0.5');
+                        textClasses += 'fill-theme-text-muted opacity-50';
                     } else {
-                        text.setAttribute('fill', 'var(--text-muted)');
-                        text.setAttribute('opacity', '1');
+                        textClasses += 'fill-theme-text-muted';
                     }
+                    text.setAttribute('class', textClasses);
                     
                     text.textContent = 'S' + seat.seat_number;
 
@@ -273,7 +262,11 @@
                 const days = [], labels = ['Mo','Tu','We','Th','Fr','Sa','Su'], pool = ['high','high','mid','high','low','high','mid'];
                 for (let i = 0; i < 7; i++) {
                     const d = new Date(); d.setDate(d.getDate() + i);
-                    days.push({ date: d.toISOString().split('T')[0], day: d.getDate(), label: labels[(d.getDay()+6)%7], past: false, avail: pool[i] });
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    const dateStr = `${yyyy}-${mm}-${dd}`;
+                    days.push({ date: dateStr, day: d.getDate(), label: labels[(d.getDay()+6)%7], past: false, avail: pool[i] });
                 }
                 return days;
             },
@@ -295,7 +288,12 @@
                 friday.setDate(today.getDate() + ((5-today.getDay()+7)%7 || 7));
                 const map = { now:{date:today,time:this._roundToNext30(),dur:60}, tomorrow:{date:tomorrow,time:'9:00',dur:60}, friday:{date:friday,time:'9:00',dur:60} };
                 const pick = map[which];
-                this.selectedDate = pick.date.toISOString().split('T')[0];
+                
+                const yyyy = pick.date.getFullYear();
+                const mm = String(pick.date.getMonth() + 1).padStart(2, '0');
+                const dd = String(pick.date.getDate()).padStart(2, '0');
+                this.selectedDate = `${yyyy}-${mm}-${dd}`;
+                
                 this.selectedTime = pick.time; this.selectedDuration = pick.dur;
                 const labels = ['Su','Mo','Tu','We','Th','Fr','Sa'];
                 this.selectedDateLabel = labels[pick.date.getDay()]+' '+pick.date.getDate()+' '+pick.date.toLocaleString('en',{month:'short'});
