@@ -1,4 +1,4 @@
-﻿@extends('layouts.user')
+@extends('layouts.user')
 
 @section('title', 'Table Reservations – HMS Platform')
 
@@ -9,6 +9,7 @@
     window.__bookingStartTime = '{{ $startTime }}';
     window.__bookingDuration = '{{ $duration }}';
     window.__bookingCsrf = '{{ csrf_token() }}';
+    window.__bookingBusySlots = @json($userBusySlots ?? []);
 
     function bookingApp() {
         return {
@@ -247,6 +248,7 @@
             quickActive: null,
             isLoading: false,
             debounceTimer: null,
+            busySlots: window.__bookingBusySlots,
 
             selectedDate: '{{ $date }}',
             selectedDateLabel: '{{ \Carbon\Carbon::parse($date)->format("D d M") }}',
@@ -272,8 +274,8 @@
             },
 
             get timeSlots() {
-                const taken = ['8:00','8:30','9:00','12:00','12:30'], slots = [];
-                for (let h = 8; h < 20; h++) ['00','30'].forEach(m => slots.push({ time: h+':'+m, taken: taken.includes(h+':'+m) }));
+                const busy = this.busySlots || [], slots = [];
+                for (let h = 8; h < 20; h++) ['00','30'].forEach(m => slots.push({ time: h+':'+m, taken: busy.includes(h+':'+m) }));
                 return slots;
             },
 
@@ -314,6 +316,7 @@
                 .then(r => r.json())
                 .then(data => {
                     history.replaceState({}, '', window.location.pathname + '?' + params.toString());
+                    this.busySlots = data.busySlots ?? [];
                     window.dispatchEvent(new CustomEvent('tablesUpdated', { detail: {
                         tables: data.tables, date: this.selectedDate,
                         startTime: this.selectedTime, duration: this.selectedDuration,

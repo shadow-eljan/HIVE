@@ -43,6 +43,24 @@ class SeatBrowseController extends Controller
             }
         }
 
+        $userBusySlots = [];
+        if (auth()->check()) {
+            $userBookings = \App\Models\Booking::where('user_id', auth()->id())
+                ->whereIn('status', ['approved', 'pending', 'out', 'handover_pending'])
+                ->whereDate('start_time', $date)
+                ->get();
+                
+            foreach ($userBookings as $b) {
+                $curr = $b->start_time->copy()->startOfMinute();
+                $endLimit = $b->end_time->copy()->startOfMinute();
+                while ($curr->lt($endLimit)) {
+                    $userBusySlots[] = $curr->format('G:i');
+                    $curr->addMinutes(30);
+                }
+            }
+            $userBusySlots = array_values(array_unique($userBusySlots));
+        }
+
         // Check operating hours for UI warning
         $warning = null;
         $openTime = $requestedStart->copy()->setTime(8, 0, 0);
@@ -69,11 +87,12 @@ class SeatBrowseController extends Controller
                         })->values(),
                     ];
                 })->values(),
+                'busySlots' => $userBusySlots,
                 'warning' => $warning,
             ]);
         }
 
-        return view('user.bookings', compact('tables', 'date', 'startTime', 'duration', 'warning'));
+        return view('user.bookings', compact('tables', 'date', 'startTime', 'duration', 'warning', 'userBusySlots'));
     }
 }
 
