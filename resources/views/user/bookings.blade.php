@@ -1,4 +1,4 @@
-@extends('layouts.user')
+﻿@extends('layouts.user')
 
 @section('title', 'Table Reservations – HMS Platform')
 
@@ -302,7 +302,7 @@
 
             _roundToNext30() { const n = new Date(), m = n.getMinutes(), h = n.getHours(); return m < 30 ? h+':30' : (h+1)+':00'; },
 
-            triggerFetch() { clearTimeout(this.debounceTimer); this.debounceTimer = setTimeout(() => this.fetchTables(), 400); },
+            triggerFetch() { clearTimeout(this.debounceTimer); this.debounceTimer = setTimeout(() => this.fetchTables(), 50); },
 
             fetchTables() {
                 if (!this.selectedDate || !this.selectedTime || !this.selectedDuration) return;
