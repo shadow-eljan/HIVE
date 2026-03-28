@@ -57,6 +57,27 @@ class SeatBrowseController extends Controller
             $warning = "Note: The selected time is outside operating hours (8:00 AM - 6:00 PM). Bookings may be rejected.";
         }
 
+        if ($request->expectsJson()) {
+            return response()->json([
+                'tables' => $tables->map(function ($table) {
+                    return [
+                        'id'           => $table->id,
+                        'table_number' => $table->table_number,
+                        'is_active'    => $table->is_active,
+                        'is_booked'    => $table->is_booked,
+                        'seats'        => $table->seats->map(function ($seat) {
+                            return [
+                                'id'          => $seat->id,
+                                'seat_number' => $seat->seat_number,
+                                'is_booked'   => $seat->is_booked,
+                            ];
+                        })->values(),
+                    ];
+                })->values(),
+                'warning' => $warning,
+            ]);
+        }
+
         return view('user.bookings', compact('tables', 'date', 'startTime', 'duration', 'warning'));
     }
 }
