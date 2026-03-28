@@ -1,4 +1,4 @@
-﻿@extends('layouts.user')
+@extends('layouts.user')
 
 @section('title', 'Table Reservations – HMS Platform')
 
@@ -56,11 +56,75 @@
                 return pts.join(' ');
             },
 
-            // Port of PHP seatPosition() — augments each seat with pos:{x,y,rotation}
-            seatsWithPos(seats, cx, cy, radius) {
-                return seats.map((seat, i) => {
+            renderSeats(el, seats, cx, cy, radius, tableId) {
+                while (el.firstChild) el.removeChild(el.firstChild);
+                const NS = 'http://www.w3.org/2000/svg';
+                const table = this.tablesData.find(t => t.id == tableId);
+                const isMaintenance = table ? this.getTableStatus(tableId, table.is_active, table.is_booked, table.seats) === 'maintenance' : false;
+
+                seats.forEach((seat, i) => {
                     const a = (Math.PI / 3) * i;
-                    return Object.assign({}, seat, { pos: { x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a), rotation: (a * 180 / Math.PI) + 90 } });
+                    const x = cx + radius * Math.cos(a);
+                    const y = cy + radius * Math.sin(a);
+                    const rot = (a * 180 / Math.PI) + 90;
+                    const selected = this.isSeatSelected(tableId, seat.seat_number);
+                    const occupied = seat.is_booked;
+
+                    const g = document.createElementNS(NS, 'g');
+                    g.setAttribute('transform', `rotate(${rot}, ${x}, ${y})`);
+                    g.style.cursor = isMaintenance ? 'not-allowed' : (occupied ? 'not-allowed' : 'pointer');
+                    g.addEventListener('click', () => { if (!isMaintenance) this.toggleSeat(tableId, seat.seat_number, occupied); });
+
+                    const rect = document.createElementNS(NS, 'rect');
+                    rect.setAttribute('x', x - 16); rect.setAttribute('y', y - 16);
+                    rect.setAttribute('width', 32); rect.setAttribute('height', 32);
+                    rect.setAttribute('rx', 6);
+                    
+                    if (isMaintenance) {
+                        rect.setAttribute('fill', '#E5E7EB');
+                        rect.setAttribute('stroke', '#9CA3AF');
+                        rect.setAttribute('stroke-width', '2');
+                    } else if (selected) {
+                        rect.setAttribute('fill', '#DC2626');
+                        rect.setAttribute('stroke', '#DC2626');
+                        rect.setAttribute('stroke-width', '3');
+                    } else if (occupied) {
+                        rect.setAttribute('fill', 'var(--accent-bg)');
+                        rect.setAttribute('stroke', 'var(--border)');
+                        rect.setAttribute('stroke-width', '2');
+                    } else {
+                        rect.setAttribute('fill', 'var(--surface)');
+                        rect.setAttribute('stroke', 'var(--border)');
+                        rect.setAttribute('stroke-width', '2');
+                    }
+
+                    const text = document.createElementNS(NS, 'text');
+                    text.setAttribute('x', x); text.setAttribute('y', y + 2);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'middle');
+                    text.setAttribute('transform', `rotate(${-rot}, ${x}, ${y + 2})`);
+                    text.setAttribute('font-size', '10');
+                    text.setAttribute('font-weight', '600');
+                    text.setAttribute('pointer-events', 'none');
+                    
+                    if (isMaintenance) {
+                        text.setAttribute('fill', '#9CA3AF');
+                        text.setAttribute('opacity', '1');
+                    } else if (selected) {
+                        text.setAttribute('fill', '#fff');
+                        text.setAttribute('opacity', '1');
+                    } else if (occupied) {
+                        text.setAttribute('fill', 'var(--text-muted)');
+                        text.setAttribute('opacity', '0.5');
+                    } else {
+                        text.setAttribute('fill', 'var(--text-muted)');
+                        text.setAttribute('opacity', '1');
+                    }
+                    
+                    text.textContent = 'S' + seat.seat_number;
+
+                    g.appendChild(rect); g.appendChild(text);
+                    el.appendChild(g);
                 });
             },
 
@@ -183,7 +247,6 @@
                     this.bookingDuration  = e.detail.duration;
                     this.warning          = e.detail.warning ?? null;
                     this.selections       = {};
-                    this.$nextTick(() => this.notify('Tables updated for new time slot.', 'success', 'Availability refreshed'));
                 });
             }
         };
@@ -258,7 +321,6 @@
                         startTime: this.selectedTime, duration: this.selectedDuration,
                         warning: data.warning ?? null,
                     }}));
-                    setTimeout(() => { this.collapsed = true; }, 300);
                 })
                 .catch(() => window.dispatchEvent(new CustomEvent('notify', { detail: { message: 'Could not refresh tables. Please reload.', type: 'error', title: 'Error' } })))
                 .finally(() => { this.isLoading = false; });
@@ -577,33 +639,8 @@
                                         text-anchor="middle"
                                         dominant-baseline="middle" x-text="table.table_number"></text>
                                 
-                                <template x-for="sd in seatsWithPos(table.seats, 160, 160, 115)" :key="sd.id">
-                                <g class="transition-all duration-300" 
-                                    @click="toggleSeat(table.id, sd.seat_number, sd.is_booked)"
-                                    :transform="'rotate(' + sd.pos.rotation + ', ' + sd.pos.x + ', ' + sd.pos.y + ')'">
-                                    
-                                    <rect class="transition-all duration-200"
-                                            :class="{
-                                                'fill-theme-accent-bg stroke-theme-border stroke-2 cursor-not-allowed': sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                'fill-theme-surface stroke-theme-border stroke-2 cursor-pointer hover:fill-amber/20 hover:stroke-amber': !sd.is_booked && !isSeatSelected(table.id, sd.seat_number) && getTableStatus(table.id, table.is_active, table.is_booked, table.seats) !== 'maintenance',
-                                                'fill-crimson/80 stroke-crimson stroke-3': isSeatSelected(table.id, sd.seat_number),
-                                                'fill-gray-200 stroke-gray-400 stroke-2': getTableStatus(table.id, table.is_active, table.is_booked, table.seats) === 'maintenance'
-                                            }"
-                                            fill="transparent"
-                                            :x="sd.pos.x - 16" :y="sd.pos.y - 16" width="32" height="32" rx="6" />
-                                    
-                                    <text :x="sd.pos.x" :y="sd.pos.y + 2" 
-                                            class="text-[10px] font-semibold pointer-events-none transition-all"
-                                            :class="{
-                                                'fill-white font-bold': isSeatSelected(table.id, sd.seat_number),
-                                                'fill-theme-text-muted opacity-50': sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                'fill-theme-text-muted': !sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                'fill-gray-400!': getTableStatus(table.id, table.is_active, table.is_booked, table.seats) === 'maintenance'
-                                            }"
-                                            text-anchor="middle"
-                                            :transform="'rotate(' + (-sd.pos.rotation) + ', ' + sd.pos.x + ', ' + (sd.pos.y + 2) + ')'" x-text="'S' + sd.seat_number"></text>
-                                </g>
-                                </template>
+                                <g x-init="renderSeats($el, table.seats, 160, 160, 115, table.id)"
+                                   x-effect="renderSeats($el, table.seats, 160, 160, 115, table.id); renderSeats($el, table.seats, 160, 160, 115, table.id)"></g>
                             </svg>
                         </div>
                         <p class="mt-2 text-center text-[0.68rem] font-medium text-theme-text-muted/60 tracking-wide">
@@ -701,33 +738,8 @@
                                             text-anchor="middle"
                                             dominant-baseline="middle" x-text="table.table_number"></text>
                                         
-                                        <template x-for="sd in seatsWithPos(table.seats, 110, 110, 88)" :key="sd.id">
-                                        <g class="transition-all duration-300" 
-                                            @click="toggleSeat(table.id, sd.seat_number, sd.is_booked)"
-                                            :transform="'rotate(' + sd.pos.rotation + ', ' + sd.pos.x + ', ' + sd.pos.y + ')'">
-                                            
-                                            <rect class="transition-all duration-200"
-                                                :class="{
-                                                    'fill-theme-accent-bg stroke-theme-border stroke-2 cursor-not-allowed': sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                    'fill-white stroke-theme-border stroke-2 cursor-pointer hover:fill-amber/20 hover:stroke-amber': !sd.is_booked && !isSeatSelected(table.id, sd.seat_number) && getTableStatus(table.id, table.is_active, table.is_booked, table.seats) !== 'maintenance',
-                                                    'fill-crimson/80 stroke-crimson stroke-3': isSeatSelected(table.id, sd.seat_number),
-                                                    'fill-gray-200 stroke-gray-400 stroke-2': getTableStatus(table.id, table.is_active, table.is_booked, table.seats) === 'maintenance'
-                                                }"
-                                                fill="transparent"
-                                                :x="sd.pos.x - 14" :y="sd.pos.y - 14" width="28" height="28" rx="4" />
-                                            
-                                            <text :x="sd.pos.x" :y="sd.pos.y + 1" 
-                                                class="text-[9px] font-semibold pointer-events-none transition-all"
-                                                :class="{
-                                                    'fill-white font-bold': isSeatSelected(table.id, sd.seat_number),
-                                                    'fill-theme-text-muted opacity-50': sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                    'fill-theme-text-muted': !sd.is_booked && !isSeatSelected(table.id, sd.seat_number),
-                                                    'fill-gray-400!': getTableStatus(table.id, table.is_active, table.is_booked, table.seats) === 'maintenance'
-                                                }"
-                                                text-anchor="middle"
-                                                :transform="'rotate(' + (-sd.pos.rotation) + ', ' + sd.pos.x + ', ' + (sd.pos.y + 1) + ')'" x-text="'S' + sd.seat_number"></text>
-                                        </g>
-                                        </template>
+                                        <g x-init="renderSeats($el, table.seats, 110, 110, 88, table.id)"
+                                           x-effect="renderSeats($el, table.seats, 110, 110, 88, table.id)"></g>
                                     </svg>
                             </div>
                             </template>
