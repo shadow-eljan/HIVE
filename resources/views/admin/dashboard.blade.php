@@ -13,13 +13,13 @@
 
     <div class="w-full relative z-10">
         <!-- Header -->
-        <div class="mb-10">
+        <div class="mb-6">
             <h1 class="font-sans text-4xl font-semibold text-theme-text-primary mb-2" style="letter-spacing: -0.03em; line-height: 1.1">Admin Dashboard</h1>
             <p class="text-sm text-theme-text-muted">Real-time platform telemetry and administrative control center.</p>
         </div>
 
         <!-- Stats Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <!-- Pending Approvals -->
             <div onclick="window.location='{{ route('admin.bookings') }}'" class="bg-theme-surface rounded-2xl p-5 border border-theme-border hover:border-amber shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300 cursor-pointer group relative overflow-hidden flex flex-col">
                 <div class="absolute right-0 top-0 w-24 h-24 bg-theme-bg rounded-full blur-2xl -mr-8 -mt-8 pointer-events-none"></div>
@@ -70,10 +70,10 @@
         </div>
 
         <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
             <!-- Line Chart -->
-            <div class="lg:col-span-2 bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm flex flex-col">
-                <div class="flex justify-between items-center mb-10">
+            <div class="lg:col-span-2 bg-theme-surface rounded-[1.25rem] p-6 border border-theme-border shadow-sm flex flex-col">
+                <div class="flex justify-between items-center mb-6">
                     <div>
                         <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-1">Booking Volume</h2>
                         <p class="text-[10px] font-semibold text-theme-text-muted uppercase tracking-widest">7-Day Rolling Analytics</p>
@@ -90,7 +90,7 @@
                     </div>
                 </div>
 
-                <div class="w-full h-[300px] mt-auto flex items-end justify-between px-4 pb-2 border-b border-theme-border">
+                <div class="w-full h-[180px] mt-auto flex items-end justify-between px-4 pb-2 border-b border-theme-border">
                     @foreach($dates as $index => $date)
                     <div class="flex-1 flex flex-col items-center group relative">
                         <!-- Tooltip -->
@@ -104,9 +104,9 @@
                         </div>
 
                         @php
-                            $bookHeight = ($bookData[$index] * 20) + 10;
-                            $tableHeight = ($tableData[$index] * 20) + 10;
-                            $maxHeight = 250;
+                            $bookHeight = ($bookData[$index] * 12) + 10;
+                            $tableHeight = ($tableData[$index] * 12) + 10;
+                            $maxHeight = 140;
                             $bookHeight = min($bookHeight, $maxHeight);
                             $tableHeight = min($tableHeight, $maxHeight);
                         @endphp
@@ -121,13 +121,13 @@
             </div>
 
             <!-- Recent Activity -->
-            <div class="bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm">
-                <div class="flex items-center justify-between mb-8">
+            <div class="bg-theme-surface rounded-[1.25rem] p-6 border border-theme-border shadow-sm flex flex-col h-full max-h-[320px]">
+                <div class="flex items-center justify-between mb-4">
                     <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight">Recent Activity</h2>
                     <span class="text-[10px] font-black text-amber uppercase tracking-widest">Live</span>
                 </div>
 
-                <div class="space-y-6">
+                <div class="space-y-3 overflow-y-auto pr-2 custom-scrollbar flex-1">
                     @forelse($recentActivity as $activity)
                     <div class="flex gap-4 relative">
                         @if(!$loop->last)
@@ -154,8 +154,8 @@
         <!-- Top Members & Collections -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- Top Members -->
-            <div class="bg-theme-surface rounded-[1.25rem] p-8 border border-theme-border shadow-sm">
-                <div class="flex items-center justify-between mb-8">
+            <div class="bg-theme-surface rounded-[1.25rem] p-6 border border-theme-border shadow-sm">
+                <div class="flex items-center justify-between mb-4">
                     <div>
                         <h2 class="font-sans text-xl font-bold text-theme-text-primary tracking-tight mb-1">Top Active Members</h2>
                         <p class="text-[10px] font-bold text-theme-text-muted uppercase tracking-widest">Lifetime Engagement</p>
