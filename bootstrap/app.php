@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\SuperAdminMiddleware;
+use App\Models\Book;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -9,7 +10,11 @@ use Illuminate\Support\Facades\DB;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
+        then: function () {
+             Route::middleware('web')
+                ->prefix('hivetest')
+                ->group(base_path('routes/web.php'));
+        },
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
@@ -34,7 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $schedule->call(function () {
             DB::table('bookings')
                 ->join('books', 'bookings.bookable_id', '=', 'books.id')
-                ->where('bookings.bookable_type', \App\Models\Book::class)
+                ->where('bookings.bookable_type', Book::class)
                 ->where('books.type', 'Virtual')
                 ->whereIn('bookings.status', ['approved', 'out'])
                 ->where('bookings.end_time', '<', now())
