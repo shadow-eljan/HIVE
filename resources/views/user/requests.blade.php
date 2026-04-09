@@ -345,6 +345,13 @@
                                                     </td>
                                                     <td class="px-8 py-6 text-right">
                                                         <div class="flex justify-end gap-2">
+                                                            @if($borrowing->status === 'pending')
+                                                                <button @click="selectedRequestId = '{{ $borrowing->id }}'; showCancelModal = true;"
+                                                                        title="Cancel Borrow Request"
+                                                                        class="p-2.5 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl hover:bg-crimson hover:text-white hover:shadow-lg hover:shadow-crimson/20 hover:-translate-y-0.5 transition-all duration-300 shadow-sm active:scale-95 group/btn">
+                                                                    <svg class="w-4 h-4 transition-transform group-hover/btn:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                                                                </button>
+                                                            @endif
                                                             @if(in_array($borrowing->status, ['out', 'approved']))
                                                                 <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;" 
                                                                         title="Extend Due Date"
@@ -396,6 +403,12 @@
                                     <div class="text-xs font-semibold text-theme-text-muted mt-2">
                                         Schedule: {{ \Carbon\Carbon::parse($borrowing->start_time)->format('M d, Y') }} — Due: {{ \Carbon\Carbon::parse($borrowing->end_time)->format('M d') }}
                                     </div>
+                                    @if($borrowing->status === 'pending')
+                                    <button @click="selectedRequestId = '{{ $borrowing->id }}'; showCancelModal = true;"
+                                            class="w-full py-3 mt-2 bg-crimson/10 text-crimson border border-crimson/20 rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-crimson hover:text-white transition-all duration-300 active:scale-95">
+                                        Cancel Borrow Request
+                                    </button>
+                                    @endif
                                     @if(in_array($borrowing->status, ['out', 'approved']))
                                     <button @click="selectedRequestId = '{{ $borrowing->id }}'; extendUrl = '{{ route('user.books.extend', $borrowing->id) }}'; showExtendModal = true;"
                                             class="w-full mt-2 py-3 bg-amber text-charcoal rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-amber-dark transition-all duration-300 shadow-sm hover:shadow-md active:scale-95">
