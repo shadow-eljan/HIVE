@@ -176,35 +176,66 @@
                 var startTime = this.bookingStartTime;
                 var duration = this.bookingDuration;
 
-                if (self.currentTableId) {
-                    fetch('/tables/' + self.currentTableId + '/book', {
+                var tablesToProcess = self.currentTableId ? [self.currentTableId] : Object.keys(self.selections);
+                
+                var tablesToBook = [];
+                var seatsToBook = [];
+
+                tablesToProcess.forEach(tableId => {
+                    var tbl = self.tablesData.find(t => t.id == tableId);
+                    if (!tbl) return;
+                    if (!self.selections[tableId] || self.selections[tableId].length === 0) return;
+
+                    // Only do a table-level booking if ALL seats are selected AND no seats are currently occupied by someone else
+                    if (self.isTableSelected(tableId, tbl.seats) && tbl.seats.every(s => !s.is_booked)) {
+                        tablesToBook.push(tableId);
+                    } else {
+                        self.selections[tableId].forEach(seatNum => {
+                            var seatObj = tbl.seats.find(s => s.seat_number == seatNum);
+                            if (seatObj) seatsToBook.push(seatObj.id);
+                        });
+                    }
+                });
+
+                if (tablesToBook.length === 0 && seatsToBook.length === 0) { 
+                    self.notify('No seats selected.', 'error', 'Selection Required'); 
+                    self.isSubmitting = false; 
+                    return; 
+                }
+
+                var successCount = 0, errors = [], completed = 0;
+                var totalActions = tablesToBook.length + seatsToBook.length;
+
+                function checkCompleted() {
+                    if (completed === totalActions) {
+                        self.isSubmitting = false;
+                        if (successCount > 0) {
+                            self.notify(errors.length === 0 ? 'Successfully booked your selection!' : 'Booked some items. Some failed:\n' + errors.join('\n'), errors.length === 0 ? 'success' : 'error', errors.length === 0 ? 'Success' : 'Partial Success');
+                            self.selections = {}; self.showConfirmModal = false;
+                        } else { self.notify('Booking failed:\n' + errors.join('\n'), 'error', 'Error'); }
+                    }
+                }
+
+                // Call /tables endpoint
+                tablesToBook.forEach(tableId => {
+                    fetch('/tables/' + tableId + '/book', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': window.__bookingCsrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                         body: JSON.stringify({ date, start_time: startTime, duration })
                     })
                     .then(r => r.json().then(data => ({ ok: r.ok, data })))
                     .then(result => {
-                        if (result.ok) { self.notify(result.data.message || 'Table reservation request sent!', 'success', 'Reservation Sent'); self.selections = {}; self.showConfirmModal = false; }
-                        else { self.notify('Table booking failed: ' + (result.data.message || 'Unknown error'), 'error', 'Error'); }
+                        if (result.ok) { successCount++; }
+                        else { var msg = result.data.message || 'Unknown error'; if (result.data.errors) msg = Object.values(result.data.errors).flat().join(', '); errors.push('Table ' + self.getTableNum(tableId) + ': ' + msg); }
                     })
-                    .catch(() => self.notify('Network error during table booking.', 'error', 'Error'))
-                    .finally(() => { self.isSubmitting = false; });
-                    return;
-                }
-
-                var seatsToBook = [];
-                Object.keys(self.selections).forEach(tableId => {
-                    var tbl = self.tablesData.find(t => t.id == tableId);
-                    if (!tbl) return;
-                    self.selections[tableId].forEach(seatNum => {
-                        var seatObj = tbl.seats.find(s => s.seat_number == seatNum);
-                        if (seatObj) seatsToBook.push(seatObj.id);
+                    .catch(() => errors.push('Table ' + self.getTableNum(tableId) + ': Network error'))
+                    .finally(() => {
+                        completed++;
+                        checkCompleted();
                     });
                 });
 
-                if (seatsToBook.length === 0) { self.notify('No seats selected.', 'error', 'Selection Required'); self.isSubmitting = false; return; }
-
-                var successCount = 0, errors = [], completed = 0;
+                // Call /seats endpoint
                 seatsToBook.forEach(seatId => {
                     fetch('/seats/' + seatId + '/book', {
                         method: 'POST',
@@ -219,13 +250,7 @@
                     .catch(() => errors.push('Seat ' + seatId + ': Network error'))
                     .finally(() => {
                         completed++;
-                        if (completed === seatsToBook.length) {
-                            self.isSubmitting = false;
-                            if (successCount > 0) {
-                                self.notify(errors.length === 0 ? 'Successfully booked ' + successCount + ' seats!' : 'Booked ' + successCount + ' seats. Some failed:\n' + errors.join('\n'), errors.length === 0 ? 'success' : 'error', errors.length === 0 ? 'Success' : 'Partial Success');
-                                self.selections = {}; self.showConfirmModal = false;
-                            } else { self.notify('Booking failed:\n' + errors.join('\n'), 'error', 'Error'); }
-                        }
+                        checkCompleted();
                     });
                 });
             },
