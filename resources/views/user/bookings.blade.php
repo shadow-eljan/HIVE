@@ -302,7 +302,7 @@
 
             get timeSlots() {
                 const busy = this.busySlots || [], slots = [];
-                for (let h = 8; h < 20; h++) ['00','30'].forEach(m => slots.push({ time: h+':'+m, taken: busy.includes(h+':'+m) }));
+                for (let h = 8; h < 18; h++) ['00','30'].forEach(m => slots.push({ time: h+':'+m, taken: busy.includes(h+':'+m) }));
                 return slots;
             },
 
