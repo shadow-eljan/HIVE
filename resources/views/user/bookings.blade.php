@@ -355,7 +355,7 @@
                 .finally(() => { this.isLoading = false; });
             },
 
-            init() { if (this.selectedDate && this.selectedTime && this.selectedDuration) this.collapsed = true; }
+            init() {}
         };
     }
 </script>
@@ -386,12 +386,7 @@
 
                 {{-- Expanded filter panel --}}
                 <div x-show="!collapsed"
-                     x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 -translate-y-2"
-                     x-transition:enter-end="opacity-100 translate-y-0"
-                     x-transition:leave="transition ease-in duration-200"
-                     x-transition:leave-start="opacity-100 translate-y-0"
-                     x-transition:leave-end="opacity-0 -translate-y-2"
+                     x-collapse.duration.300ms
                      class="bg-theme-surface border border-theme-border rounded-2xl shadow-sm overflow-hidden">
 
                     {{-- Quick picks --}}
@@ -504,9 +499,7 @@
 
                 {{-- Collapsed summary bar (shows once a date has been selected and bar is collapsed) --}}
                 <div x-show="collapsed"
-                     x-transition:enter="transition ease-out duration-300"
-                     x-transition:enter-start="opacity-0 translate-y-1"
-                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-collapse.duration.200ms
                      x-cloak
                      class="bg-theme-surface border border-theme-border rounded-2xl px-5 py-3 flex items-center justify-between shadow-sm">
                     <div class="flex items-center gap-2 text-[0.85rem] font-semibold text-theme-text-primary flex-wrap">
